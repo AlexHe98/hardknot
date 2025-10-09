@@ -312,12 +312,16 @@ if __name__ == "__main__":
         snappyKnot = overlay( *braids )
         print( "{} crossings.".format(
             len( snappyKnot.crossings ) ) )
-        print( snappyKnot.simplify() )
+        snappyKnot.view().window.mainloop()
+
+        # Try to simplify.
+        print( snappyKnot.simplify("global") )
         numCrossings = len( snappyKnot.crossings )
         print( "{} crossings.".format(numCrossings) )
         if numCrossings > 0:
             print()
             print("Found a hard diagram!")
+            snappyKnot.view().window.mainloop()
 
             # PD code
             pd = snappyKnot.PD_code( min_strand_index=1 )
