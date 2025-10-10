@@ -99,66 +99,63 @@ def _braidSlideImpl( braid, pos ):
     if abs( braid[index[0]] ) != abs( braid[index[2]] ):
         # No "slide" move.
         return False
-    left = abs( braid[index[0]] )
-    right = abs( braid[index[1]] )
-    #TODO Should be able to make this independent of (right - left).
-    if right - left == 1:
+    first = abs( braid[index[0]] )
+    second = abs( braid[index[1]] )
+    if abs( first - second ) == 1:
+        # Possible "slide" move.
         if sign( braid[index[0]] ) == sign( braid[index[1]] ):
+            # One example of a "slide" move that is available in this case:
             #
-            #   |   |   |
-            #    \ /    |
-            #     /     |
-            #    / \    |
-            #   |   \   |
-            #   |    \ /
-            #   |     /
-            #   |    / \
-            #   |   /   |
-            #    \ /    |
-            #     X     |
-            #    / \    |
-            #   |   |   |
+            #   |   |   |       |   |   |
+            #    \ /    |       |    \ /
+            #     /     |       |     X
+            #    / \    |       |    / \
+            #   |   \   |       |   /   |
+            #   |    \ /         \ /    |
+            #   |     /   <--->   /     |
+            #   |    / \         / \    |
+            #   |   /   |       |   \   |
+            #    \ /    |       |    \ /
+            #     X     |       |     /
+            #    / \    |       |    / \
+            #   |   |   |       |   |   |
             #
             newCrossings = []
             newCrossings.append(
-                    sign( braid[index[2]] ) * right )
+                    sign( braid[index[2]] ) * second )
             newCrossings.append( braid[index[0]] )
             newCrossings.append( braid[index[1]] )
             for i in range(3):
                 braid[index[i]] = newCrossings[i]
             return True
         elif sign( braid[index[1]] ) == sign( braid[index[2]] ):
+            # One example of a "slide" move that is available in this case:
             #
-            #   |   |   |
-            #    \ /    |
-            #     X     |
-            #    / \    |
-            #   |   \   |
-            #   |    \ /
-            #   |     /
-            #   |    / \
-            #   |   /   |
-            #    \ /    |
-            #     /     |
-            #    / \    |
-            #   |   |   |
+            #   |   |   |       |   |   |
+            #    \ /    |       |    \ /
+            #     X     |       |     /
+            #    / \    |       |    / \
+            #   |   \   |       |   /   |
+            #   |    \ /         \ /    |
+            #   |     /   <--->   /     |
+            #   |    / \         / \    |
+            #   |   /   |       |   \   |
+            #    \ /    |       |    \ /
+            #     /     |       |     X
+            #    / \    |       |    / \
+            #   |   |   |       |   |   |
             #
             newCrossings = []
             newCrossings.append( braid[index[1]] )
             newCrossings.append( braid[index[2]] )
             newCrossings.append(
-                    sign( braid[index[0]] ) * right )
+                    sign( braid[index[0]] ) * second )
             for i in range(3):
                 braid[index[i]] = newCrossings[i]
             return True
         else:
-            # No slide move available.
+            # No "slide" move.
             return False
-    elif right - left == -1:
-        # We have left and right the wrong way around.
-        left, right = right, left
-        #TODO
-        raise NotImplementedError()
     else:
         # No "slide" move.
         return False
