@@ -1,0 +1,187 @@
+"""
+Generate interesting braids whose closures are unknotted.
+
+Based on algorithms presented in "Learning to Unknot" by Sergei Gukov, James
+Halverson, Fabian Ruehle and Piotr Sułkowski.
+"""
+from regina import *
+from braid import braidWidth
+
+
+def uniform( n, start=0 ):
+    return start + RandomEngine.rand(n)
+
+
+def randomMarkovMove(braid):
+    """
+    Performs a random Markov move on the given braid word.
+
+    This routine modifies the given braid word directly.
+
+    The Markov move is sampled as follows:
+    --> With probability 0.5, we perform a stabilisation move.
+    --> With probability 0.5, we perform a conjugation by a uniformly-sampled
+        generator of the braid group on the current number of strands.
+
+    Pre-condition:
+    --> The given braid word is nonempty.
+    """
+    width = braidWidth(braid)
+    randSign = (-1)**uniform(2)
+    if uniform(2) == 0:
+        # Stabilisation.
+        braid.append( randSign*width )
+    else:
+        # Conjugation.
+        gen = randSign * uniform( width-1, start=1 )
+        braid.insert( 0, gen )
+        braid.append(-gen)
+    return
+
+
+def braidSlide(braid):
+    """
+    Cycles through the given braid word from a start position sampled
+    uniformly at random, and performs the first "slide" move that it finds
+    on the given braid.
+
+    If no such "slide" move exists, then this routine does nothing.
+    Otherwise, this routine modifies the given braid word directly.
+
+    Pre-condition:
+    --> The given braid word is nonempty.
+    """
+    start = uniform( len(braid) )
+    #TODO
+
+    # Cycle through the braid.
+    while pos != start:
+        #TODO
+        raise NotImplementedError()
+    return
+
+
+def _braidSlideImpl( braid, pos ):
+    r"""
+    Tries to perform a "slide" move on the given braid word at the given
+    position.
+
+    One example of such a "slide" move is shown below (the X indicates that
+    it does not matter whether the crossing is positive or negative):
+
+                |   |   |       |   |   |
+                 \ /    |       |    \ /
+        pos       /     |       |     X
+                 / \    |       |    / \
+                |   \   |       |   /   |
+                |    \ /         \ /    |
+        pos+1   |     /   <--->   /     |
+                |    / \         / \    |
+                |   /   |       |   \   |
+                 \ /    |       |    \ /
+        pos+2     X     |       |     /
+                 / \    |       |    / \
+                |   |   |       |   |   |
+
+    If no such "slide" move exists, then this routine does nothing to the
+    given braid word, and simply returns False. Otherwise, this routine
+    directly modifies the given braid word by the requested "slide" move, and
+    then returns True.
+
+    Pre-condition:
+    --> The given braid word is nonempty.
+    --> pos >= 0
+    --> pos < len(braid)
+    """
+    index = [ (pos + i) % len(braid) for i in range(3) ]
+
+    # Does a "slide" move exist?
+    if abs( braid[index[0]] ) != abs( braid[index[2]] ):
+        # No "slide" move.
+        return False
+    left = abs( braid[index[0]] )
+    right = abs( braid[index[1]] )
+    #TODO Should be able to make this independent of (right - left).
+    if right - left == 1:
+        if sign( braid[index[0]] ) == sign( braid[index[1]] ):
+            #
+            #   |   |   |
+            #    \ /    |
+            #     /     |
+            #    / \    |
+            #   |   \   |
+            #   |    \ /
+            #   |     /
+            #   |    / \
+            #   |   /   |
+            #    \ /    |
+            #     X     |
+            #    / \    |
+            #   |   |   |
+            #
+            newCrossings = []
+            newCrossings.append(
+                    sign( braid[index[2]] ) * right )
+            newCrossings.append( braid[index[0]] )
+            newCrossings.append( braid[index[1]] )
+            for i in range(3):
+                braid[index[i]] = newCrossings[i]
+            return True
+        elif sign( braid[index[1]] ) == sign( braid[index[2]] ):
+            #
+            #   |   |   |
+            #    \ /    |
+            #     X     |
+            #    / \    |
+            #   |   \   |
+            #   |    \ /
+            #   |     /
+            #   |    / \
+            #   |   /   |
+            #    \ /    |
+            #     /     |
+            #    / \    |
+            #   |   |   |
+            #
+            newCrossings = []
+            newCrossings.append( braid[index[1]] )
+            newCrossings.append( braid[index[2]] )
+            newCrossings.append(
+                    sign( braid[index[0]] ) * right )
+            for i in range(3):
+                braid[index[i]] = newCrossings[i]
+            return True
+        else:
+            # No slide move available.
+            return False
+    elif right - left == -1:
+        # We have left and right the wrong way around.
+        left, right = right, left
+        #TODO
+        raise NotImplementedError()
+    else:
+        # No "slide" move.
+        return False
+
+    # Should never reach this point.
+    raise RuntimeError()
+
+
+def sign(crossing):
+    """
+    Returns the sign of the given braid word crossing.
+    """
+    if crossing > 0:
+        return 1
+    elif crossing < 0:
+        return -1
+    else:
+        raise ValueError("A crossing cannot be 0.")
+
+
+if __name__ == "__main__":
+    braid = [1]
+    print(braid)
+    for _ in range(16):
+        randomMarkovMove(braid)
+        print(braid)

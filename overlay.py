@@ -18,10 +18,6 @@ def compose(*knots):
     return overlay( *[ k.braid_word() for k in knots ] )
 
 
-def braidWidth(word):
-    return max( abs(w) for w in word ) + 1
-
-
 def overlay(*braids):
     return snappy.Link( overlayPD(*braids) )
 
