@@ -181,7 +181,76 @@ def sign(crossing):
         raise ValueError("A crossing cannot be 0.")
 
 
+#TODO Double-check that signs are handled correctly everywhere.
+def simplify(braid):
+    """
+    Simplifies the given braid word by repeatedly removing inverses and
+    destablising, until no further such simplifications are possible.
+
+    If no simplifications are possible at all, then this routine leaves the
+    given braid word untouched, and returns False. Otherwise, this routine
+    applies the simplifications directly to the given braid word, and then
+    returns True.
+    """
+    simplified = False
+    simplifiedNow = True
+    working = list(braid)
+    while simplifiedNow:
+        simplifiedNow = False
+        if removeInverses(working):
+            simplified = True
+            simplifiedNow = True
+        if destabilise(working):
+            simplified = True
+            simplifiedNow = True
+
+    # If necessary, apply simplifications to the given braid word.
+    if simplified:
+        #NOTE This is a slightly bonkers use of list slicing.
+        braid[:] = working
+    return simplified
+
+
+def removeInverses(braid):
+    """
+    Repeatedly removes inverses from the given braid word, until no further
+    such removals are possible.
+
+    If no such removals are possible at all, then this routine leaves the
+    given braid word untouched, and returns False. Otherwise, this routine
+    applies the removals directly to the given braid word, and then returns
+    True.
+    """
+    #TODO
+    return False
+
+
+def destabilise(braid):
+    """
+    Repeatedly destabilises the given braid word, until no further such moves
+    are possible.
+
+    If no such moves are possible at all, then this routine leaves the given
+    braid word untouched, and returns False. Otherwise, this routine applies
+    the destablisation moves directly to the given braid word, and then
+    returns True.
+    """
+    #TODO Do this repeatedly
+    doomed = braidWidth(braid) - 1
+    count = 0
+    for i, x in enumerate(braid):
+        if abs(x) == doomed:
+            if count == 0:
+                position = i
+            count += 1
+    if count == 1:
+        braid.pop(position)
+        return True
+    return False
+
+
 if __name__ == "__main__":
+    RandomEngine.reseedWithHardware()
     braid = [1]
     print(braid)
     print()
@@ -191,3 +260,5 @@ if __name__ == "__main__":
         braidSlide(braid)
         print(braid)
         print()
+    print( simplify(braid) )
+    print(braid)
