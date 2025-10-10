@@ -52,12 +52,16 @@ def braidSlide(braid):
     --> The given braid word is nonempty.
     """
     start = uniform( len(braid) )
-    #TODO
+    if _braidSlideImpl( braid, start ):
+        return
 
-    # Cycle through the braid.
+    # We didn't find a braid slide right away, so try cycling through the
+    # rest of the braid word.
+    pos = ( start + 1 ) % len(braid)
     while pos != start:
-        #TODO
-        raise NotImplementedError()
+        if _braidSlideImpl( braid, pos ):
+            return
+        pos = ( pos + 1 ) % len(braid)
     return
 
 
@@ -89,10 +93,11 @@ def _braidSlideImpl( braid, pos ):
     then returns True.
 
     Pre-condition:
-    --> The given braid word is nonempty.
     --> pos >= 0
     --> pos < len(braid)
     """
+    if len(braid) < 3:
+        return
     index = [ (pos + i) % len(braid) for i in range(3) ]
 
     # Does a "slide" move exist?
@@ -179,6 +184,10 @@ def sign(crossing):
 if __name__ == "__main__":
     braid = [1]
     print(braid)
-    for _ in range(16):
+    print()
+    for _ in range(6):
         randomMarkovMove(braid)
         print(braid)
+        braidSlide(braid)
+        print(braid)
+        print()
