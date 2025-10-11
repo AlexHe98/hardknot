@@ -269,10 +269,21 @@ def destabilise(braid):
                 braid.pop( position[side] )
                 simplified = True
                 simplifiedNow = True
-
-                # The position that we found on the other side might no
-                # longer be valid.
-                break
+                if side == 0:
+                    # We have destabilised on the right. The position we
+                    # found on the left side (if any) might no longer be
+                    # valid.
+                    break
+                else:
+                    # We have destabilised on the left, so we need to relabel
+                    # all the generators.
+                    for i, x in enumerate(braid):
+                        if x > 1:
+                            braid[i] -= 1
+                        elif x < -1:
+                            braid[i] += 1
+                        else:
+                            raise ValueError()
 
     # Handle the special case where we have just one crossing.
     if len(braid) == 1:
