@@ -250,19 +250,34 @@ def destabilise(braid):
     """
     simplified = False
     simplifiedNow = True
-    while braid and simplifiedNow:
+    while braidWidth(braid) > 2 and simplifiedNow:
         simplifiedNow = False
-        doomed = braidWidth(braid) - 1
-        count = 0
+
+        # Look for possible destabilisation on both the right and left sides
+        # of the braid.
+        doomed = [ braidWidth(braid) - 1, 1 ]
+        count = [0,0]
+        position = [None,None]
         for i, x in enumerate(braid):
-            if abs(x) == doomed:
-                if count == 0:
-                    position = i
-                count += 1
-        if count == 1:
-            braid.pop(position)
-            simplified = True
-            simplifiedNow = True
+            for side in range(2):
+                if abs(x) == doomed[side]:
+                    if count[side] == 0:
+                        position[side] = i
+                    count[side] += 1
+        for side in range(2):
+            if count[side] == 1:
+                braid.pop( position[side] )
+                simplified = True
+                simplifiedNow = True
+
+                # The position that we found on the other side might no
+                # longer be valid.
+                break
+
+    # Handle the special case where we have just one crossing.
+    if len(braid) == 1:
+        braid.pop()
+        simplified = True
     return simplified
 
 
