@@ -266,23 +266,23 @@ def destabilise(braid):
     return simplified
 
 
-def randomUnknotBraid(minLength):
+def randomUnknotBraid(minWidth):
     """
-    Generates a random braid word of length at least minLength, such that the
+    Generates a random braid word of width at least minWidth, such that the
     the closure of the braid is unknotted.
     """
-    n = minLength
+    movesToPerform = minWidth
     while True:
-        braid = [1]
-        for _ in range(n):
+        braid = [ i for i in range( 1, 1+minWidth ) ]
+        for _ in range(movesToPerform):
             randomMarkovMove(braid)
             braidSlide(braid)
         simplify(braid)
 
-        # Is the generated braid word long enough?
-        if len(braid) < minLength:
+        # Does the generated braid word have enough width?
+        if braidWidth(braid) < minWidth:
             # No. Try harder next time around.
-            n += 1
+            movesToPerform += 1
         else:
             return braid
 
@@ -292,5 +292,5 @@ def randomUnknotBraid(minLength):
 
 if __name__ == "__main__":
     RandomEngine.reseedWithHardware()
-    minLength = int( argv[1] )
-    print( randomUnknotBraid(minLength) )
+    minWidth = int( argv[1] )
+    print( randomUnknotBraid(minWidth) )

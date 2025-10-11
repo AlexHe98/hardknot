@@ -4,4 +4,6 @@ Helper routines for braid words.
 
 
 def braidWidth(word):
-    return max( abs(w) for w in word ) + 1
+    if word:
+        return max( abs(w) for w in word ) + 1
+    return 0
