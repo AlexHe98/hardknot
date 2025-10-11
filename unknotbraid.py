@@ -20,8 +20,8 @@ def randomMarkovMove(braid):
     This routine modifies the given braid word directly.
 
     The Markov move is sampled as follows:
-    --> With probability 0.5, we perform a stabilisation move.
-    --> With probability 0.5, we perform a conjugation by a uniformly-sampled
+    --> With probability 0.25, we perform a stabilisation move.
+    --> With probability 0.75, we perform a conjugation by a uniformly-sampled
         generator of the braid group on the current number of strands.
 
     Pre-condition:
@@ -29,7 +29,7 @@ def randomMarkovMove(braid):
     """
     width = braidWidth(braid)
     randSign = (-1)**uniform(2)
-    if uniform(2) == 0:
+    if uniform(4) == 0:
         # Stabilisation.
         braid.append( randSign*width )
     else:
