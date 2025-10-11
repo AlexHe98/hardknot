@@ -181,7 +181,6 @@ def sign(crossing):
         raise ValueError("A crossing cannot be 0.")
 
 
-#TODO Double-check that signs are handled correctly everywhere.
 def simplify(braid):
     """
     Simplifies the given braid word by repeatedly removing inverses and
@@ -221,8 +220,21 @@ def removeInverses(braid):
     applies the removals directly to the given braid word, and then returns
     True.
     """
-    #TODO
-    return False
+    simplified = False
+    simplifiedNow = True
+    while simplifiedNow:
+        simplifiedNow = False
+        pos = 0
+        while len(braid) > 1 and pos < len(braid):
+            if braid[pos] == -braid[pos-1]:
+                # Cancel out 
+                braid.pop(pos)
+                braid.pop(pos-1)
+                simplified = True
+                simplifiedNow = True
+            else:
+                pos += 1
+    return simplified
 
 
 def destabilise(braid):
@@ -235,18 +247,22 @@ def destabilise(braid):
     the destablisation moves directly to the given braid word, and then
     returns True.
     """
-    #TODO Do this repeatedly
-    doomed = braidWidth(braid) - 1
-    count = 0
-    for i, x in enumerate(braid):
-        if abs(x) == doomed:
-            if count == 0:
-                position = i
-            count += 1
-    if count == 1:
-        braid.pop(position)
-        return True
-    return False
+    simplified = False
+    simplifiedNow = True
+    while braid and simplifiedNow:
+        simplifiedNow = False
+        doomed = braidWidth(braid) - 1
+        count = 0
+        for i, x in enumerate(braid):
+            if abs(x) == doomed:
+                if count == 0:
+                    position = i
+                count += 1
+        if count == 1:
+            braid.pop(position)
+            simplified = True
+            simplifiedNow = True
+    return simplified
 
 
 if __name__ == "__main__":
@@ -254,7 +270,7 @@ if __name__ == "__main__":
     braid = [1]
     print(braid)
     print()
-    for _ in range(6):
+    for _ in range(16):
         randomMarkovMove(braid)
         print(braid)
         braidSlide(braid)
