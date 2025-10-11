@@ -6,6 +6,8 @@ from sys import argv
 import snappy
 from spherogram.links.tangles import BraidTangle, join_strands
 from regina import *
+from braid import braidWidth
+from unknotbraid import randomUnknotBraid
 
 
 def compose(*knots):
@@ -289,22 +291,16 @@ def _overlayPDImpl( braid, threads, numSummands, widths ):
     raise RuntimeError()
 
 
-#TODO This gives very naive braids whose closures are unknotted. But it may
-#   be helpful to come up with more complicated braids.
-def testBraid(numStrands):
-    return [ i for i in range( 1, numStrands ) ]
-
-
 if __name__ == "__main__":
     # Repurpose composite knot code for generating hard unknots.
-    numStrands = int( argv[1] )
+    minStrands = int( argv[1] )
     numOverlays = int( argv[2] )
-    if numStrands < 3:
+    if minStrands < 3:
         print("Too few strands!")
     elif numOverlays < 2:
         print("Too few overlays!" )
     else:
-        braids = [ testBraid(numStrands) for _ in range(numOverlays) ]
+        braids = [ randomUnknotBraid(minStrands) for _ in range(numOverlays) ]
         snappyKnot = overlay( *braids )
         print( "{} crossings.".format(
             len( snappyKnot.crossings ) ) )
