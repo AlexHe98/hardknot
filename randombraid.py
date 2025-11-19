@@ -13,6 +13,30 @@ def uniform( n, start=0 ):
     return start + RandomEngine.rand(n)
 
 
+def randomStabilise(braid):
+    """
+    Performs a random stabilisation move on the given braid word.
+
+    The braid word should be given as a list of nonzero integers. This
+    routine directly modifies the given braid word.
+    """
+    side = uniform(2)
+    randSign = (-1)**uniform(2)
+    pos = uniform( 1 + len(braid) )
+    if side == 0:
+        # Stabilise on the right side of the braid.
+        braid.insert( pos, randSign * braidWidth(braid) )
+    else:
+        # Stabilise on the left side of the braid.
+        for i, s in enumerate(braid):
+            if s > 0:
+                braid[i] = s + 1
+            else:
+                braid[i] = s - 1
+        braid.insert( pos, randSign )
+    return
+
+
 def randomMarkovMove(braid):
     """
     Performs a random Markov move on the given braid word.
@@ -27,14 +51,12 @@ def randomMarkovMove(braid):
     Pre-condition:
     --> The given braid word is nonempty.
     """
-    width = braidWidth(braid)
-    randSign = (-1)**uniform(2)
     if uniform(4) == 0:
-        #TODO Make a random stabilise routine.
-        # Stabilisation.
-        braid.append( randSign*width )
+        randomStabilise(braid)
     else:
         # Conjugation.
+        width = braidWidth(braid)
+        randSign = (-1)**uniform(2)
         gen = randSign * uniform( width-1, start=1 )
         braid.insert( 0, gen )
         braid.append(-gen)
@@ -306,9 +328,7 @@ def randomBraid( minWidth, initBraid=[] ):
         width = braidWidth(initBraid)
         if width >= minWidth:
             break
-        #TODO Make a random stabilise routine.
-        randSign = (-1)**uniform(2)
-        initBraid.append( randSign*width )
+        randomStabilise(initBraid)
     movesToPerform = minWidth
     while True:
         braid = list(initBraid)
