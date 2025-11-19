@@ -1,8 +1,8 @@
 """
-Generate interesting braids whose closures are unknotted.
+Randomise a given braid word.
 
-Based on algorithms presented in "Learning to Unknot" by Sergei Gukov, James
-Halverson, Fabian Ruehle and Piotr Sułkowski.
+Adapted from algorithms presented in "Learning to Unknot" by Sergei Gukov,
+James Halverson, Fabian Ruehle and Piotr Sułkowski.
 """
 from sys import argv
 from regina import *
@@ -30,6 +30,7 @@ def randomMarkovMove(braid):
     width = braidWidth(braid)
     randSign = (-1)**uniform(2)
     if uniform(4) == 0:
+        #TODO Make a random stabilise routine.
         # Stabilisation.
         braid.append( randSign*width )
     else:
@@ -292,20 +293,31 @@ def destabilise(braid):
     return simplified
 
 
-def randomUnknotBraid(minWidth):
+def randomBraid( minWidth, initBraid=[] ):
     """
     Generates a random braid word of width at least minWidth, such that the
-    the closure of the braid is unknotted.
+    the closure of the returned braid is isotopic to the closure of the
+    initBraid.
     """
+    # Immediately stabilise until we get to the minimum width, and then try
+    # to randomise.
+    initBraid = list(initBraid) # Just to be safe, make a copy.
+    while True:
+        width = braidWidth(initBraid)
+        if width >= minWidth:
+            break
+        #TODO Make a random stabilise routine.
+        randSign = (-1)**uniform(2)
+        initBraid.append( randSign*width )
     movesToPerform = minWidth
     while True:
-        braid = [ i for i in range( 1, 1+minWidth ) ]
+        braid = list(initBraid)
         for _ in range(movesToPerform):
             randomMarkovMove(braid)
             braidSlide(braid)
         simplify(braid)
 
-        # Does the generated braid word have enough width?
+        # Does the randomised braid word have enough width?
         if braidWidth(braid) < minWidth:
             # No. Try harder next time around.
             movesToPerform += 1
@@ -319,4 +331,5 @@ def randomUnknotBraid(minWidth):
 if __name__ == "__main__":
     RandomEngine.reseedWithHardware()
     minWidth = int( argv[1] )
-    print( randomUnknotBraid(minWidth) )
+    initBraid = [ int(a) for a in argv[2:] ]
+    print( randomBraid( minWidth, initBraid ) )
