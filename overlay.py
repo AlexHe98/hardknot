@@ -25,6 +25,23 @@ def overlay(*braids):
 
 
 def overlayPD( *braids, marionette=False ):
+    numSummands = len(braids)
+    widths = [ braidWidth(b) for b in braids ]
+    strands = [ (0,ii) for ii in range( widths[0] ) ]
+    compBraid = overlayBraids( *braids, marionette )
+
+    # To build the desired composite knot, we take appropriate pairs of
+    # strands of compBraid and join them to each other (rather than simply
+    # closing up the strands like we would if we were constructing the braid
+    # closure).
+    return _overlayPDImpl( compBraid, strands, numSummands, widths )
+
+
+def overlayBraids( *braids, marionette=False ):
+    """
+    Returns the braid constructed by overlaying the given braids and
+    interleaving their strands.
+    """
     # Create a composite knot by overlaying the given braids on each other,
     # and interleaving the strands.
     numSummands = len(braids)
@@ -75,12 +92,7 @@ def overlayPD( *braids, marionette=False ):
                     prefix.append(-s)
             suffix = [ -c for c in reversed(prefix) ]
             compBraid += prefix + [newCrossing] + suffix
-
-    # To build the desired composite knot, we take appropriate pairs of
-    # strands of compBraid and join them to each other (rather than simply
-    # closing up the strands like we would if we were constructing the braid
-    # closure).
-    return _overlayPDImpl( compBraid, strands, numSummands, widths )
+    return compBraid
 
 
 def _interleaveRight( i, widths, strands, rightmost, braid ):

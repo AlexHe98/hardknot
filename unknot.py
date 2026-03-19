@@ -1,0 +1,187 @@
+"""
+Construct candidate hard diagrams of unknots using the knob and bite
+construction.
+"""
+from braid import doubleBraid
+from overlay import overlayBraids
+
+
+def knobAndBitePD( firstBraid, secondBraid ):
+    """
+    Returns a PD code for the knot constructed using the knob and bite
+    construction with the given braids.
+    """
+    braids = [ firstBraid, secondBraid ]
+    widths = [ 2 * braidWidth(b) for b in braids ]
+    strands = [ (0,ii) for ii in range( widths[0] ) ]
+
+    # overlayBraids() populates the strands list.
+    overlaidBraid = overlayBraids( *[ doubleBraid(b) for b in braids ] )
+    return _knobAndBitePDImpl( overlaidBraid, strands, widths )
+
+
+def _knobAndBitePDImpl( braid, threads, widths ):
+    # Crossings coming from the braid word are indexed in the same order as
+    # their corresponding elements in the braid word. We then have 13
+    # additional crossings to realise the knob and bite construction.
+    totalCrossings = len(braid) + 13
+    pd = [ [None,None,None,None] for _ in range(totalCrossings) ]
+    overcrossingSwap = set()
+
+    # Traverse "threads" of the braid. (Here we use the word "thread" to
+    # distinguish them from "strands" of the knot diagram.)
+    currentThread = 0
+    totalStrands = 1
+    downwards = True
+    while True:     # Loop to traverse threads.
+        backtrack = None
+        if downwards:
+            # Traverse currentThread downwards.
+            for i in range( len(braid) ):
+                s = braid[i]
+
+                # We have reached a crossing that exchanges threads
+                # (|s| - 1) and |s|.
+                if s > 0:
+                    # Positive crossing.
+                    if currentThread == s - 1:
+                        # Undercrossing strand.
+                        pd[i][0] = totalStrands
+                        totalStrands += 1
+                        pd[i][2] = totalStrands
+                        backtrack = (i,2)
+                        currentThread += 1
+                        # This strand is coming in from above, so the
+                        # overcrossing strand won't need to be fixed
+                        # later.
+                    elif currentThread == s:
+                        # Overcrossing strand.
+                        # We assume for now that the undercrossing strand
+                        # will come in from above, and we will fix this
+                        # later if necessary.
+                        pd[i][3] = totalStrands
+                        totalStrands += 1
+                        pd[i][1] = totalStrands
+                        backtrack = (i,1)
+                        currentThread -= 1
+                elif s < 0:
+                    # Negative crossing.
+                    if currentThread == -s - 1:
+                        # Overcrossing strand.
+                        # We assume for now that the undercrossing strand
+                        # will come in from above, and we will fix this
+                        # later if necessary.
+                        pd[i][1] = totalStrands
+                        totalStrands += 1
+                        pd[i][3] = totalStrands
+                        backtrack = (i,3)
+                        currentThread += 1
+                    elif currentThread == -s:
+                        # Undercrossing strand.
+                        pd[i][0] = totalStrands
+                        totalStrands += 1
+                        pd[i][2] = totalStrands
+                        backtrack = (i,2)
+                        currentThread -= 1
+                        # This strand is coming in from above, so the
+                        # overcrossing strand won't need to be fixed
+                        # later.
+                else:
+                    raise ValueError()
+        else:
+            # Traverse currentThread upwards.
+            for i in range( len(braid) - 1, -1, -1 ):
+                s = braid[i]
+
+                # We have reached a crossing that exchanges threads
+                # (|s| - 1) and |s|.
+                if s > 0:
+                    # Positive crossing.
+                    if currentThread == s - 1:
+                        # Overcrossing strand.
+                        # We assume for now that the undercrossing strand
+                        # will come in from above, and we will fix this
+                        # later if necessary.
+                        pd[i][1] = totalStrands
+                        totalStrands += 1
+                        pd[i][3] = totalStrands
+                        backtrack = (i,3)
+                        currentThread += 1
+                    elif currentThread == s:
+                        # Undercrossing strand.
+                        pd[i][0] = totalStrands
+                        totalStrands += 1
+                        pd[i][2] = totalStrands
+                        backtrack = (i,2)
+                        currentThread -= 1
+                        # This strand is coming in from below, so we will
+                        # need to fix the overcrossing strand later.
+                        overcrossingSwap.add(i)
+                elif s < 0:
+                    # Negative crossing.
+                    if currentThread == -s - 1:
+                        # Undercrossing strand.
+                        pd[i][0] = totalStrands
+                        totalStrands += 1
+                        pd[i][2] = totalStrands
+                        backtrack = (i,2)
+                        currentThread += 1
+                        # This strand is coming in from below, so we will
+                        # need to fix the overcrossing strand later.
+                        overcrossingSwap.add(i)
+                    elif currentThread == -s:
+                        # Overcrossing strand.
+                        # We assume for now that the undercrossing strand
+                        # will come in from above, and we will fix this
+                        # later if necessary.
+                        pd[i][3] = totalStrands
+                        totalStrands += 1
+                        pd[i][1] = totalStrands
+                        backtrack = (i,1)
+                        currentThread -= 1
+                else:
+                    raise ValueError()
+
+        # We are now at the bottom (if traversing downwards) or top (if
+        # traversing upwards) of the braid. Do we now go through the
+        # additional 13 crossings, or do we simply continue traversing?
+        if currentThread == 0:
+            #TODO
+            raise NotImplementedError()
+        elif currentThread == 1:
+            #TODO
+            raise NotImplementedError()
+        elif currentThread == 2:
+            #TODO
+            raise NotImplementedError()
+        elif currentThread == 3:
+            #TODO
+            raise NotImplementedError()
+
+        # We are now at the bottom (if traversing downwards) or top (if
+        # traversing upwards) of the braid. Do we turn around and join to
+        # an adjacent thread, or do we continue traversing?
+        if currentThread in joinedLeft:
+            downwards = not downwards
+            currentThread += 1
+        elif currentThread in joinedRight:
+            downwards = not downwards
+            currentThread -= 1
+
+        # Are we done?
+        if downwards and currentThread == 0:
+            # We are back to the start, so we need to backtrack and fix the
+            # most recent strand.
+            totalStrands -= 1
+            pd[ backtrack[0] ][ backtrack[1] ] = 1
+
+            # We might also need to fix some overcrossing strands.
+            for i in overcrossingSwap:
+                pd[i][1], pd[i][3] = pd[i][3], pd[i][1]
+
+            # All done!
+            return pd
+
+    # End of traversal loop.
+    # We should never reach this point.
+    raise RuntimeError()
