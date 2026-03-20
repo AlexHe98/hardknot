@@ -174,8 +174,6 @@ def _knobAndBitePDImpl( braid, threads, widths ):
                 downwards = False
                 currentThread = 2
             elif currentThread == 2:
-                #TODO
-
                 # Overcrossing strand at extra crossing 9.
                 # We assume for now that the undercrossing strand will come in
                 # from extra crossing 6, and we will fix this later if
@@ -187,39 +185,78 @@ def _knobAndBitePDImpl( braid, threads, widths ):
                 backtrack = (i,3)
 
                 # Undercrossing strand at extra crossing 10.
-                # No adjustment needed for the overcrossing strand.
+                # We will need to adjust the overcrossing strand later.
                 i = braidCrossings + 10
                 pd[i][0] = totalStrands
                 totalStrands += 1
                 pd[i][2] = totalStrands
                 backtrack = (i,2)
+                overcrossingSwap.add(i)
 
                 # Overcrossing strand at extra crossing 11.
                 # We assume for now that the undercrossing strand will come in
                 # from extra crossing 8, and we will fix this later if
                 # necessary.
                 i = braidCrossings + 11
-                pd[i][3] = totalStrands
-                totalStrands += 1
                 pd[i][1] = totalStrands
-                backtrack = (i,1)
+                totalStrands += 1
+                pd[i][3] = totalStrands
+                backtrack = (i,3)
 
                 # Undercrossing strand at extra crossing 12.
-                # No adjustment needed for the overcrossing strand.
+                # We will need to adjust the overcrossing strand later.
                 i = braidCrossings + 12
                 pd[i][0] = totalStrands
                 totalStrands += 1
                 pd[i][2] = totalStrands
                 backtrack = (i,2)
+                overcrossingSwap.add(i)
 
                 # We now want to traverse upwards along thread 1.
                 downwards = False
                 currentThread = 1
-                #TODO
-                raise NotImplementedError()
             elif currentThread == 3:
-                #TODO
-                raise NotImplementedError()
+                # Undercrossing strand at extra crossing 1.
+                # We will need to adjust the overcrossing strand later.
+                i = braidCrossings + 1
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
+                backtrack = (i,2)
+                overcrossingSwap.add(i)
+
+                # Overcrossing strand at extra crossing 2.
+                # We assume for now that the undercrossing strand will come in
+                # from extra crossing 5, and we will fix this later if
+                # necessary.
+                i = braidCrossings + 2
+                pd[i][3] = totalStrands
+                totalStrands += 1
+                pd[i][1] = totalStrands
+                backtrack = (i,1)
+
+                # Undercrossing strand at extra crossing 3.
+                # We will need to adjust the overcrossing strand later.
+                i = braidCrossings + 3
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
+                backtrack = (i,2)
+                overcrossingSwap.add(i)
+
+                # Overcrossing strand at extra crossing 4.
+                # We assume for now that the undercrossing strand will come in
+                # from extra crossing 7, and we will fix this later if
+                # necessary.
+                i = braidCrossings + 4
+                pd[i][3] = totalStrands
+                totalStrands += 1
+                pd[i][1] = totalStrands
+                backtrack = (i,1)
+
+                # We now want to traverse upwards along thread 0.
+                downwards = False
+                currentThread = 0
         else:
             # Traverse currentThread upwards.
             for i in range( braidCrossings - 1, -1, -1 ):
