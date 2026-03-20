@@ -24,7 +24,8 @@ def _knobAndBitePDImpl( braid, threads, widths ):
     # Crossings coming from the braid word are indexed in the same order as
     # their corresponding elements in the braid word. We then have 13
     # additional crossings to realise the knob and bite construction.
-    totalCrossings = len(braid) + 13
+    braidCrossings = len(braid)
+    totalCrossings = braidCrossings + 13
     pd = [ [None,None,None,None] for _ in range(totalCrossings) ]
     overcrossingSwap = set()
 
@@ -37,7 +38,7 @@ def _knobAndBitePDImpl( braid, threads, widths ):
         backtrack = None
         if downwards:
             # Traverse currentThread downwards.
-            for i in range( len(braid) ):
+            for i in range(braidCrossings):
                 s = braid[i]
 
                 # We have reached a crossing that exchanges threads
@@ -88,9 +89,140 @@ def _knobAndBitePDImpl( braid, threads, widths ):
                         # later.
                 else:
                     raise ValueError()
+
+            # We have now traversed all the way down to the bottom of the
+            # braid. Before we continue traversing, we might need to go
+            # through some of the 13 extra crossings.
+            if currentThread == 0:
+                # Overcrossing strand at extra crossing 4.
+                # We assume for now that the undercrossing strand will come in
+                # from extra crossing 7, and we will fix this later if
+                # necessary.
+                i = braidCrossings + 4
+                pd[i][1] = totalStrands
+                totalStrands += 1
+                pd[i][3] = totalStrands
+                backtrack = (i,3)
+
+                # Undercrossing strand at extra crossing 3.
+                # No adjustment needed for the overcrossing strand.
+                i = braidCrossings + 3
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
+                backtrack = (i,2)
+
+                # Overcrossing strand at extra crossing 2.
+                # We assume for now that the undercrossing strand will come in
+                # from extra crossing 5, and we will fix this later if
+                # necessary.
+                i = braidCrossings + 2
+                pd[i][1] = totalStrands
+                totalStrands += 1
+                pd[i][3] = totalStrands
+                backtrack = (i,3)
+
+                # Undercrossing strand at extra crossing 1.
+                # No adjustment needed for the overcrossing strand.
+                i = braidCrossings + 1
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
+                backtrack = (i,2)
+
+                # We now want to traverse upwards along thread 3.
+                downwards = False
+                currentThread = 3
+            elif currentThread == 1:
+                # Undercrossing strand at extra crossing 12.
+                # No adjustment needed for the overcrossing strand.
+                i = braidCrossings + 12
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
+                backtrack = (i,2)
+
+                # Overcrossing strand at extra crossing 11.
+                # We assume for now that the undercrossing strand will come in
+                # from extra crossing 8, and we will fix this later if
+                # necessary.
+                i = braidCrossings + 11
+                pd[i][3] = totalStrands
+                totalStrands += 1
+                pd[i][1] = totalStrands
+                backtrack = (i,1)
+
+                # Undercrossing strand at extra crossing 10.
+                # No adjustment needed for the overcrossing strand.
+                i = braidCrossings + 10
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
+                backtrack = (i,2)
+
+                # Overcrossing strand at extra crossing 9.
+                # We assume for now that the undercrossing strand will come in
+                # from extra crossing 6, and we will fix this later if
+                # necessary.
+                i = braidCrossings + 9
+                pd[i][3] = totalStrands
+                totalStrands += 1
+                pd[i][1] = totalStrands
+                backtrack = (i,1)
+
+                # We now want to traverse upwards along thread 2.
+                downwards = False
+                currentThread = 2
+            elif currentThread == 2:
+                #TODO
+
+                # Overcrossing strand at extra crossing 9.
+                # We assume for now that the undercrossing strand will come in
+                # from extra crossing 6, and we will fix this later if
+                # necessary.
+                i = braidCrossings + 9
+                pd[i][1] = totalStrands
+                totalStrands += 1
+                pd[i][3] = totalStrands
+                backtrack = (i,3)
+
+                # Undercrossing strand at extra crossing 10.
+                # No adjustment needed for the overcrossing strand.
+                i = braidCrossings + 10
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
+                backtrack = (i,2)
+
+                # Overcrossing strand at extra crossing 11.
+                # We assume for now that the undercrossing strand will come in
+                # from extra crossing 8, and we will fix this later if
+                # necessary.
+                i = braidCrossings + 11
+                pd[i][3] = totalStrands
+                totalStrands += 1
+                pd[i][1] = totalStrands
+                backtrack = (i,1)
+
+                # Undercrossing strand at extra crossing 12.
+                # No adjustment needed for the overcrossing strand.
+                i = braidCrossings + 12
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
+                backtrack = (i,2)
+
+                # We now want to traverse upwards along thread 1.
+                downwards = False
+                currentThread = 1
+                #TODO
+                raise NotImplementedError()
+            elif currentThread == 3:
+                #TODO
+                raise NotImplementedError()
         else:
             # Traverse currentThread upwards.
-            for i in range( len(braid) - 1, -1, -1 ):
+            for i in range( braidCrossings - 1, -1, -1 ):
                 s = braid[i]
 
                 # We have reached a crossing that exchanges threads
@@ -142,31 +274,32 @@ def _knobAndBitePDImpl( braid, threads, widths ):
                 else:
                     raise ValueError()
 
-        # We are now at the bottom (if traversing downwards) or top (if
-        # traversing upwards) of the braid. Do we now go through the
-        # additional 13 crossings, or do we simply continue traversing?
-        if currentThread == 0:
-            #TODO
-            raise NotImplementedError()
-        elif currentThread == 1:
-            #TODO
-            raise NotImplementedError()
-        elif currentThread == 2:
-            #TODO
-            raise NotImplementedError()
-        elif currentThread == 3:
-            #TODO
-            raise NotImplementedError()
+            # We have now traversed all the way up to the top of the braid.
+            # Before we continue traversing, we might need to go through some
+            # of the 13 extra crossings.
+            if currentThread == 0:
+                #TODO
+                raise NotImplementedError()
+            elif currentThread == 1:
+                #TODO
+                raise NotImplementedError()
+            elif currentThread == 2:
+                #TODO
+                raise NotImplementedError()
+            elif currentThread == 3:
+                #TODO
+                raise NotImplementedError()
 
-        # We are now at the bottom (if traversing downwards) or top (if
-        # traversing upwards) of the braid. Do we turn around and join to
-        # an adjacent thread, or do we continue traversing?
-        if currentThread in joinedLeft:
-            downwards = not downwards
-            currentThread += 1
-        elif currentThread in joinedRight:
-            downwards = not downwards
-            currentThread -= 1
+        #TODO
+        ## We are now at the bottom (if traversing downwards) or top (if
+        ## traversing upwards) of the braid. Do we turn around and join to
+        ## an adjacent thread, or do we continue traversing?
+        #if currentThread in joinedLeft:
+        #    downwards = not downwards
+        #    currentThread += 1
+        #elif currentThread in joinedRight:
+        #    downwards = not downwards
+        #    currentThread -= 1
 
         # Are we done?
         if downwards and currentThread == 0:
