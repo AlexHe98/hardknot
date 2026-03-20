@@ -22,10 +22,10 @@ def knobAndBitePD( firstBraid, secondBraid ):
 
 def _knobAndBitePDImpl( braid, threads, widths ):
     # Crossings coming from the braid word are indexed in the same order as
-    # their corresponding elements in the braid word. We then have 13
+    # their corresponding elements in the braid word. We then have 9
     # additional crossings to realise the knob and bite construction.
     braidCrossings = len(braid)
-    totalCrossings = braidCrossings + 13
+    totalCrossings = braidCrossings + 9
     pd = [ [None,None,None,None] for _ in range(totalCrossings) ]
     overcrossingSwap = set()
 
@@ -96,31 +96,28 @@ def _knobAndBitePDImpl( braid, threads, widths ):
             if currentThread == 0:
                 # Overcrossing strand at extra crossing 4.
                 # We assume for now that the undercrossing strand will come in
-                # from extra crossing 7, and we will fix this later if
+                # from extra crossing 8, and we will fix this later if
                 # necessary.
                 i = braidCrossings + 4
                 pd[i][1] = totalStrands
                 totalStrands += 1
                 pd[i][3] = totalStrands
-                backtrack = (i,3)
 
-                # Undercrossing strand at extra crossing 3.
-                # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 3
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                backtrack = (i,2)
-
-                # Overcrossing strand at extra crossing 2.
+                # Overcrossing strand at extra crossing 3.
                 # We assume for now that the undercrossing strand will come in
-                # from extra crossing 5, and we will fix this later if
+                # from extra crossing 7, and we will fix this later if
                 # necessary.
-                i = braidCrossings + 2
+                i = braidCrossings + 3
                 pd[i][1] = totalStrands
                 totalStrands += 1
                 pd[i][3] = totalStrands
-                backtrack = (i,3)
+
+                # Undercrossing strand at extra crossing 2.
+                # No adjustment needed for the overcrossing strand.
+                i = braidCrossings + 2
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
 
                 # Undercrossing strand at extra crossing 1.
                 # No adjustment needed for the overcrossing strand.
@@ -134,37 +131,34 @@ def _knobAndBitePDImpl( braid, threads, widths ):
                 downwards = False
                 currentThread = 3
             elif currentThread == 1:
-                # Undercrossing strand at extra crossing 12.
+                # Undercrossing strand at extra crossing 8.
                 # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 12
+                i = braidCrossings + 8
                 pd[i][0] = totalStrands
                 totalStrands += 1
                 pd[i][2] = totalStrands
-                backtrack = (i,2)
 
-                # Overcrossing strand at extra crossing 11.
+                # Undercrossing strand at extra crossing 7.
+                # No adjustment needed for the overcrossing strand.
+                i = braidCrossings + 7
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
+
+                # Overcrossing strand at extra crossing 6.
                 # We assume for now that the undercrossing strand will come in
-                # from extra crossing 8, and we will fix this later if
+                # from extra crossing 2, and we will fix this later if
                 # necessary.
-                i = braidCrossings + 11
+                i = braidCrossings + 6
                 pd[i][3] = totalStrands
                 totalStrands += 1
                 pd[i][1] = totalStrands
-                backtrack = (i,1)
 
-                # Undercrossing strand at extra crossing 10.
-                # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 10
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                backtrack = (i,2)
-
-                # Overcrossing strand at extra crossing 9.
+                # Overcrossing strand at extra crossing 5.
                 # We assume for now that the undercrossing strand will come in
-                # from extra crossing 6, and we will fix this later if
+                # from extra crossing 1, and we will fix this later if
                 # necessary.
-                i = braidCrossings + 9
+                i = braidCrossings + 5
                 pd[i][3] = totalStrands
                 totalStrands += 1
                 pd[i][1] = totalStrands
@@ -174,43 +168,40 @@ def _knobAndBitePDImpl( braid, threads, widths ):
                 downwards = False
                 currentThread = 2
             elif currentThread == 2:
-                # Overcrossing strand at extra crossing 9.
+                # Overcrossing strand at extra crossing 5.
                 # We assume for now that the undercrossing strand will come in
-                # from extra crossing 6, and we will fix this later if
+                # from extra crossing 1, and we will fix this later if
                 # necessary.
-                i = braidCrossings + 9
+                i = braidCrossings + 5
                 pd[i][1] = totalStrands
                 totalStrands += 1
                 pd[i][3] = totalStrands
-                backtrack = (i,3)
 
-                # Undercrossing strand at extra crossing 10.
-                # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 10
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                backtrack = (i,2)
-                overcrossingSwap.add(i)
-
-                # Overcrossing strand at extra crossing 11.
+                # Overcrossing strand at extra crossing 6.
                 # We assume for now that the undercrossing strand will come in
-                # from extra crossing 8, and we will fix this later if
+                # from extra crossing 2, and we will fix this later if
                 # necessary.
-                i = braidCrossings + 11
+                i = braidCrossings + 6
                 pd[i][1] = totalStrands
                 totalStrands += 1
                 pd[i][3] = totalStrands
-                backtrack = (i,3)
 
-                # Undercrossing strand at extra crossing 12.
+                # Undercrossing strand at extra crossing 7.
                 # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 12
+                i = braidCrossings + 7
                 pd[i][0] = totalStrands
                 totalStrands += 1
                 pd[i][2] = totalStrands
-                backtrack = (i,2)
                 overcrossingSwap.add(i)
+
+                # Undercrossing strand at extra crossing 8.
+                # We will need to adjust the overcrossing strand later.
+                i = braidCrossings + 8
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
+                overcrossingSwap.add(i)
+                backtrack = (i,2)
 
                 # We now want to traverse upwards along thread 1.
                 downwards = False
@@ -222,31 +213,28 @@ def _knobAndBitePDImpl( braid, threads, widths ):
                 pd[i][0] = totalStrands
                 totalStrands += 1
                 pd[i][2] = totalStrands
-                backtrack = (i,2)
                 overcrossingSwap.add(i)
 
-                # Overcrossing strand at extra crossing 2.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 5, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 2
-                pd[i][3] = totalStrands
-                totalStrands += 1
-                pd[i][1] = totalStrands
-                backtrack = (i,1)
-
-                # Undercrossing strand at extra crossing 3.
+                # Undercrossing strand at extra crossing 2.
                 # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 3
+                i = braidCrossings + 2
                 pd[i][0] = totalStrands
                 totalStrands += 1
                 pd[i][2] = totalStrands
-                backtrack = (i,2)
-                overcrossingSwap.add(i)
+                overCrossingSwap.add(i)
+
+                # Overcrossing strand at extra crossing 3.
+                # We assume for now that the undercrossing strand will come in
+                # from extra crossing 7, and we will fix this later if
+                # necessary.
+                i = braidCrossings + 3
+                pd[i][3] = totalStrands
+                totalStrands += 1
+                pd[i][1] = totalStrands
 
                 # Overcrossing strand at extra crossing 4.
                 # We assume for now that the undercrossing strand will come in
-                # from extra crossing 7, and we will fix this later if
+                # from extra crossing 8, and we will fix this later if
                 # necessary.
                 i = braidCrossings + 4
                 pd[i][3] = totalStrands
@@ -315,6 +303,29 @@ def _knobAndBitePDImpl( braid, threads, widths ):
             # Before we continue traversing, we might need to go through some
             # of the 13 extra crossings.
             if currentThread == 0:
+                # Undercrossing strand at extra crossing 4.
+                # We will need to adjust the overcrossing strand later.
+                i = braidCrossings + 4
+                pd[i][0] = totalStrands
+                totalStrands += 1
+                pd[i][2] = totalStrands
+                overcrossingSwap.add(i)
+
+                # Overcrossing strand at extra crossing 8.
+                # We assume for now that the undercrossing strand will come in
+                # from the bottom of thread 1, and we will fix this later if
+                # necessary.
+                i = braidCrossings + 8
+                pd[i][1] = totalStrands
+                totalStrands += 1
+                pd[i][3] = totalStrands
+
+                #TODO
+
+                # We now want to traverse downwards along thread 2.
+                downwards = True
+                currentThread = 2
+
                 #TODO
                 raise NotImplementedError()
             elif currentThread == 1:
