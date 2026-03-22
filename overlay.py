@@ -7,7 +7,8 @@ import snappy
 from spherogram.links.tangles import BraidTangle, join_strands
 from regina import *
 from braid import braidWidth
-from unknotbraid import randomUnknotBraid
+#TODO
+#from unknotbraid import randomUnknotBraid
 
 
 def compose(*knots):
@@ -328,46 +329,47 @@ def _overlayPDImpl( braid, threads, numSummands, widths ):
     raise RuntimeError()
 
 
-if __name__ == "__main__":
-    # Repurpose composite knot code for generating hard unknots.
-    minStrands = int( argv[1] )
-    numOverlays = int( argv[2] )
-    attempts = int( argv[3] )
-    if minStrands < 3:
-        print("Too few strands!")
-    elif numOverlays < 2:
-        print("Too few overlays!" )
-    else:
-        RandomEngine.reseedWithHardware()
-
-        # Make multiple attempts.
-        for a in range( 1, 1+attempts ):
-            print( "Attempt #{}".format(a) )
-            braids = [ randomUnknotBraid(minStrands)
-                      for _ in range(numOverlays) ]
-            snappyKnot = overlay( *braids )
-            print( "{} crossings.".format(
-                len( snappyKnot.crossings ) ) )
-            #snappyKnot.view().window.mainloop()
-
-            # Try to simplify.
-            snappyKnot.simplify("global")
-            #print( snappyKnot.simplify("global") )
-            numCrossings = len( snappyKnot.crossings )
-            #print( "{} crossings.".format(numCrossings) )
-            print()
-            if numCrossings > 0:
-                print("Found a hard diagram!")
-                snappyKnot.view().window.mainloop()
-
-                # PD code
-                pd = snappyKnot.PD_code( min_strand_index=1 )
-                print(pd)
-
-                # Regina knot signature
-                reginaKnot = Link.fromPD(pd)
-                if not reginaKnot.complement().isSolidTorus():
-                    # Sanity check.
-                    print("Unexpected nontrivial knot!")
-                print( reginaKnot.knotSig() )
-                print()
+#TODO
+#if __name__ == "__main__":
+#    # Repurpose composite knot code for generating hard unknots.
+#    minStrands = int( argv[1] )
+#    numOverlays = int( argv[2] )
+#    attempts = int( argv[3] )
+#    if minStrands < 3:
+#        print("Too few strands!")
+#    elif numOverlays < 2:
+#        print("Too few overlays!" )
+#    else:
+#        RandomEngine.reseedWithHardware()
+#
+#        # Make multiple attempts.
+#        for a in range( 1, 1+attempts ):
+#            print( "Attempt #{}".format(a) )
+#            braids = [ randomUnknotBraid(minStrands)
+#                      for _ in range(numOverlays) ]
+#            snappyKnot = overlay( *braids )
+#            print( "{} crossings.".format(
+#                len( snappyKnot.crossings ) ) )
+#            #snappyKnot.view().window.mainloop()
+#
+#            # Try to simplify.
+#            snappyKnot.simplify("global")
+#            #print( snappyKnot.simplify("global") )
+#            numCrossings = len( snappyKnot.crossings )
+#            #print( "{} crossings.".format(numCrossings) )
+#            print()
+#            if numCrossings > 0:
+#                print("Found a hard diagram!")
+#                snappyKnot.view().window.mainloop()
+#
+#                # PD code
+#                pd = snappyKnot.PD_code( min_strand_index=1 )
+#                print(pd)
+#
+#                # Regina knot signature
+#                reginaKnot = Link.fromPD(pd)
+#                if not reginaKnot.complement().isSolidTorus():
+#                    # Sanity check.
+#                    print("Unexpected nontrivial knot!")
+#                print( reginaKnot.knotSig() )
+#                print()

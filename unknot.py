@@ -2,7 +2,7 @@
 Construct candidate hard diagrams of unknots using the knob and bite
 construction.
 """
-from braid import doubleBraid
+from braid import braidWidth, doubleBraid
 from overlay import overlayBraids
 
 
