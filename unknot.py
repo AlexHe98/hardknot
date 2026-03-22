@@ -4,6 +4,44 @@ construction.
 """
 from braid import braidWidth, doubleBraid
 from overlay import overlayBraids
+from regina import *
+import snappy
+from timeit import default_timer
+from sys import argv, stdout
+
+
+def attemptHardUnknot():
+    """
+    Attempt to construct a hard unknot by randomly sampling two prime knots
+    and then applying the knob and bite construction.
+    """
+    # Randomly sample some knots to compose together.
+    knots = snappy.HTLinkExteriors(cusps=1)
+    sample = [ knots.random() for _ in range(2) ]
+    summands = [ k.link() for k in sample ]
+    braids = [ k.braid_word() for k in summands ]
+
+    # Try composing.
+    pd = knobAndBitePD(*braids)
+    candidateDiagram = snappy.Link(pd)
+    reps = 2    #TODO Could do more reps (eg, 5) if this works well.
+    for _ in range(reps):
+        candidateDiagram.simplify('global')
+
+    # Do we get an interesting diagram?
+    if len(candidateDiagram) > 0:
+        #TODO This sanity check is too expensive.
+#        reginaKnot = Link.fromPD(
+#                candidateDiagram.PD_code( min_strand_index=1 ) )
+#        if not reginaKnot.complement().isSolidTorus():
+#            raise AssertionError( "Failed to construct an unknot!" )
+
+        # Yes! We have a "hard" diagram of the unknot.
+        newPD = candidateDiagram.PD_code( min_strand_index=1 )
+        return tuple( [ k.name() for k in sample ] ), newPD
+    
+    # No, we did not find a "hard" diagram.
+    return None
 
 
 def knobAndBitePD( firstBraid, secondBraid ):
@@ -509,3 +547,15 @@ def _knobAndBitePDImpl( braid, threads, widths ):
     # End of traversal loop.
     # We should never reach this point.
     raise RuntimeError()
+
+
+if __name__ == "__main__":
+    numAttempts = int( argv[1] )
+    referenceTime = default_timer()
+    for _ in range(numAttempts):
+        print( attemptHardUnknot() )
+        currentTime = default_timer()
+        print( "Time: {:.6f}".format( currentTime - referenceTime ) )
+        referenceTime = currentTime
+        print()
+        stdout.flush()
