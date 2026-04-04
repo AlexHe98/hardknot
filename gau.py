@@ -52,7 +52,7 @@ if __name__ == "__main__":
 
     # Write to file.
     filepath = argv[2]
-    with open( filepath, 'x' ) as newGauFile:
+    with open( filepath, 'x', newline='\r\n' ) as newGauFile:
         newGauFile.write( "GaussCode={}\n".format(
             ",".join( [ str(i) for i in gauss ] ) ) )
         newGauFile.write( "Indices={}".format(
