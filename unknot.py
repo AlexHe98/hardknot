@@ -8,6 +8,7 @@ from regina import *
 import snappy
 from timeit import default_timer
 from sys import argv, stdout
+from simplify import simplifyLevel
 
 
 def attemptHardUnknot():
@@ -24,9 +25,15 @@ def attemptHardUnknot():
     # Try composing.
     pd = knobAndBitePD(*braids)
     candidateDiagram = snappy.Link(pd)
-    reps = 2    #TODO Could do more reps (eg, 5) if this works well.
-    for _ in range(reps):
-        candidateDiagram.simplify('global')
+    simplified = True
+    while simplified:
+        simplified = candidateDiagram.simplify("global")
+        if not simplified:
+            tryHarder = simplifyLevel( Link.fromPD(
+                candidateDiagram.PD_code( min_strand_index=1 ) ) )
+            if tryHarder is not None:
+                simplified = True
+                candidateDiagram = snappy.Link( tryHarder.pdData() )
 
     # Do we get an interesting diagram?
     if len(candidateDiagram) > 0:
