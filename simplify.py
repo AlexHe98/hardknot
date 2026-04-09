@@ -45,6 +45,10 @@ def simplifyLevel( link, threads=1 ):
         The simplified link, or None if this routine was not able to strictly
         reduce the number of crossings.
     """
+    return simplifyWithHeight( link, 0, threads )
+
+
+def simplifyWithHeight( link, height, threads=1 ):
     data = { "origSize": link.size(),
             "simplifiedSig": None }
 
@@ -55,7 +59,8 @@ def simplifyLevel( link, threads=1 ):
 
         # Check for strand-pickup moves.
         simplified = snappy.Link( foundLink.pdData() )
-        if simplified.simplify("pickup"):
+        if ( simplified.simplify("pickup") and
+            len(simplified) < data["origSize"] ):
             data["simplifiedSig"] = Link.fromPD(
                     simplified.PD_code( min_strand_index=1 ) ).sig()
             return True
@@ -63,7 +68,6 @@ def simplifyLevel( link, threads=1 ):
 
     # Try all possible rewritings up to excess height 0, and check each one
     # for simplification via strand-pickup moves.
-    height = 0
     if link.rewrite( height, threads, checkForSimplification ):
         return Link.fromSig( data["simplifiedSig"] )
     return None
@@ -95,11 +99,16 @@ def simplifyUpDown( link, maxUp=-1, maxR3=-1 ):
 
 if __name__ == "__main__":
     link = Link.fromSig( argv[1] )
+    try:
+        height = int( argv[2] )
+    except IndexError:
+        height = 0
     print()
-    print( "Attempting to simplify {}-crossing link".format( link.size() ) )
+    print( "Attempting to simplify {}-crossing link. Excess height {}.".format(
+        link.size(), height ) )
     print()
     start = default_timer()
-    ans = simplifyLevel(link)
+    ans = simplifyWithHeight( link, height )
     time = default_timer() - start
     if ans is None:
         out = "Failed to simplify!"
