@@ -37,12 +37,6 @@ def attemptHardUnknot():
 
     # Do we get an interesting diagram?
     if len(candidateDiagram) > 0:
-        #TODO This sanity check is too expensive.
-#        reginaKnot = Link.fromPD(
-#                candidateDiagram.PD_code( min_strand_index=1 ) )
-#        if not reginaKnot.complement().isSolidTorus():
-#            raise AssertionError( "Failed to construct an unknot!" )
-
         # Yes! We have a "hard" diagram of the unknot.
         newPD = candidateDiagram.PD_code( min_strand_index=1 )
         return tuple( [ k.name() for k in sample ] ), newPD
