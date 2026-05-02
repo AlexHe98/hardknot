@@ -112,4 +112,5 @@ if __name__ == "__main__":
     repeatedlySimplify(tri)
     print( "Time: {:.6f}".format( default_timer() - start ) )
     print( "Size: {}".format( tri.size() ) )
+    print( "Homology sanity check: {}".format( tri.homology(1) ) )
     print( "Iso sig: {}".format( tri.isoSig() ) )
