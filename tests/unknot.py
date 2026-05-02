@@ -1,7 +1,7 @@
 """
 Basic tests for hard unknot diagrams.
 """
-from unknot import knobAndBitePD
+from impl.unknot import knobAndBitePD
 
 
 if __name__ == "__main__":

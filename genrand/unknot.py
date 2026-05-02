@@ -6,7 +6,7 @@ from sys import argv, stdout
 from multiprocessing import Pool, TimeoutError
 import snappy
 from regina import *
-from unknot import attemptHardUnknot
+from impl.unknot import attemptHardUnknot
 
 
 def randomHardUnknot( workers, verbose=True ):
