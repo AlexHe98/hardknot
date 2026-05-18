@@ -135,7 +135,7 @@ def _knobAndBitePDImpl( braid, threads, widths ):
 
             # We have now traversed all the way down to the bottom of the
             # braid. Before we continue traversing, we might need to go
-            # through some of the 13 extra crossings.
+            # through some of the 9 extra crossings.
             if currentThread == 0:
                 # Overcrossing strand at extra crossing 4.
                 # We assume for now that the undercrossing strand will come in
@@ -344,7 +344,7 @@ def _knobAndBitePDImpl( braid, threads, widths ):
 
             # We have now traversed all the way up to the top of the braid.
             # Before we continue traversing, we might need to go through some
-            # of the 13 extra crossings.
+            # of the 9 extra crossings.
             if currentThread == 0:
                 # Undercrossing strand at extra crossing 4.
                 # We will need to adjust the overcrossing strand later.

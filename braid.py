@@ -15,3 +15,14 @@ def doubleBraid(word):
     for w in word:
         doubled.extend( [ 2*w, 2*w - 1, 2*w + 1, 2*w ] )
     return doubled
+
+
+#TODO This can be merged with doubleBraid() and generalised.
+def quadBraid(word):
+    quad = []
+    for w in word:
+        quad.extend( [ 4*w, 4*w - 1, 4*w - 2, 4*w - 3,
+                      4*w + 1, 4*w, 4*w - 1, 4*w - 2,
+                      4*w + 2, 4*w + 1, 4*w, 4*w - 1,
+                      4*w + 3, 4*w + 2, 4*w + 1, 4*w ] )
+    return quad
