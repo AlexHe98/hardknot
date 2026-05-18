@@ -31,12 +31,12 @@ def attemptHardUnknot():
     simplified = True
     while simplified:
         simplified = candidateDiagram.simplify("global")
-#        if not simplified:
-#            tryHarder = simplifyLevel( Link.fromPD(
-#                candidateDiagram.PD_code( min_strand_index=1 ) ) )
-#            if tryHarder is not None:
-#                simplified = True
-#                candidateDiagram = snappy.Link( tryHarder.pdData() )
+        if not simplified:
+            tryHarder = simplifyLevel( Link.fromPD(
+                candidateDiagram.PD_code( min_strand_index=1 ) ) )
+            if tryHarder is not None:
+                simplified = True
+                candidateDiagram = snappy.Link( tryHarder.pdData() )
 
     # Do we get an interesting diagram?
     if len(candidateDiagram) > 0:
