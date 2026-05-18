@@ -9,6 +9,7 @@ import snappy
 from timeit import default_timer
 from sys import argv, stdout
 from simplify import simplifyLevel
+from impl.parallel4 import parallel4PD
 
 
 def attemptHardUnknot():
@@ -17,23 +18,25 @@ def attemptHardUnknot():
     and then applying the knob and bite construction.
     """
     # Randomly sample some knots to compose together.
-    knots = snappy.HTLinkExteriors(cusps=1)
+    knots = snappy.LinkExteriors(cusps=1)
+#    knots = snappy.HTLinkExteriors(cusps=1)
     sample = [ knots.random() for _ in range(2) ]
     summands = [ k.link() for k in sample ]
     braids = [ k.braid_word() for k in summands ]
 
     # Try composing.
-    pd = knobAndBitePD(*braids)
+    pd = parallel4PD(*braids)
+#    pd = knobAndBitePD(*braids)
     candidateDiagram = snappy.Link(pd)
     simplified = True
     while simplified:
         simplified = candidateDiagram.simplify("global")
-        if not simplified:
-            tryHarder = simplifyLevel( Link.fromPD(
-                candidateDiagram.PD_code( min_strand_index=1 ) ) )
-            if tryHarder is not None:
-                simplified = True
-                candidateDiagram = snappy.Link( tryHarder.pdData() )
+#        if not simplified:
+#            tryHarder = simplifyLevel( Link.fromPD(
+#                candidateDiagram.PD_code( min_strand_index=1 ) ) )
+#            if tryHarder is not None:
+#                simplified = True
+#                candidateDiagram = snappy.Link( tryHarder.pdData() )
 
     # Do we get an interesting diagram?
     if len(candidateDiagram) > 0:
