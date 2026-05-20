@@ -6,16 +6,23 @@ import sys
 
 def gapFormat(reginaFormat):
     allGeneratorsString, allRelationsString = reginaFormat.split(" | ")
-    generators = { gen: i + 1 for i, gen in
-                  enumerate( allGeneratorsString.split(" ") ) }
+    genParse = allGeneratorsString.split(" ")
+    if genParse[-2] == "..":
+        numGenerators = int( genParse[-1][1:] ) + 1
+        generators = { "g{}".format(i): i + 1 for i in
+                      range(numGenerators) }
+        code = "f := FreeGroup({});\n".format(numGenerators)
+    else:
+        generators = { gen: i + 1 for i, gen in
+                      enumerate( allGeneratorsString.split(" ") ) }
+        code = 'f := FreeGroup( "{}" );\n'.format(
+                '", "'.join( generators.keys() ) )
     relationStrings = allRelationsString.split(", ")
     relations = []
     for r in relationStrings:
         relations.append( r.split(" ") )
 
     # Convert relations to GAP code.
-    code = 'f := FreeGroup( "{}" );\n'.format(
-            '", "'.join( generators.keys() ) )
     code += "g := f / [ "
     gapRelations = []
     for rel in relations:
