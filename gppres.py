@@ -14,8 +14,9 @@ def gapFormat(reginaFormat):
         relations.append( r.split(" ") )
 
     # Convert relations to GAP code.
-    code = 'f := FreeGroup( "{}" );\ng := f / [ '.format(
+    code = 'f := FreeGroup( "{}" );\n'.format(
             '", "'.join( generators.keys() ) )
+    code += "g := f / [ "
     gapRelations = []
     for rel in relations:
         gapTerms = []
@@ -30,11 +31,29 @@ def gapFormat(reginaFormat):
         gapRelations.append( "*".join(gapTerms) )
     code += ", ".join(gapRelations)
     code += " ];\n"
+
+    # Simplify the presentation.
+    code += "p := PresentationFpGroup(g);\n"
+    code += "TzGoGo(p);\n"
+    code += "Print(p);\n"
     return code
 
 
 if __name__ == "__main__":
-    filepath = sys.argv[1]
-    with open( filepath, 'r' ) as file:
+    readPath = sys.argv[1]
+    try:
+        writePath = sys.argv[2]
+    except IndexError:
+        writePath = None
+    else:
+        # Make sure we don't overwrite something that already exists.
+        with open( writePath, 'x' ) as _:
+            pass
+    with open( readPath, 'r' ) as file:
         reginaFormat = file.readline().rstrip()
-    print( gapFormat(reginaFormat) )
+    code = gapFormat(reginaFormat)
+    if writePath is None:
+        print(code)
+    else:
+        with open( writePath, 'w' ) as file:
+            file.write(code)
