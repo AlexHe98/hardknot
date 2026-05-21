@@ -2,6 +2,7 @@
 Convert between different string formats for group presentations.
 """
 import sys
+from regina import *
 
 
 def gapFormat(reginaFormat):
