@@ -5,7 +5,7 @@ import sys
 
 
 def gapFormat(reginaFormat):
-    allGeneratorsString, allRelationsString = reginaFormat.split(" | ")
+    allGeneratorsString, allRelationsString = reginaFormat[2:-2].split(" | ")
     genParse = allGeneratorsString.split(" ")
     if genParse[-2] == "..":
         numGenerators = int( genParse[-1][1:] ) + 1
@@ -47,7 +47,17 @@ def gapFormat(reginaFormat):
 
 
 if __name__ == "__main__":
-    readPath = sys.argv[1]
+    sig = sys.argv[1]
+
+    # Get a group presentation from Regina, and make sure it isn't just a
+    # free group.
+    #NOTE Regina's automatic group simplification can be slow!
+    gp = Triangulation3(sig).group()
+    if gp.countRelations() == 0:
+        print(gp)
+        sys.exit()
+
+    # Create a GAP script to try to simplify the group.
     try:
         writePath = sys.argv[2]
     except IndexError:
@@ -56,9 +66,9 @@ if __name__ == "__main__":
         # Make sure we don't overwrite something that already exists.
         with open( writePath, 'x' ) as _:
             pass
-    with open( readPath, 'r' ) as file:
-        reginaFormat = file.readline().rstrip()
-    code = gapFormat(reginaFormat)
+
+    # Convert Regina's string representation of the group into GAP code.
+    code = gapFormat( gp.str() )
     if writePath is None:
         print(code)
     else:
