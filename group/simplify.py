@@ -2,6 +2,7 @@
 Simplify group presentations using GAP.
 """
 import sys
+from timeit import default_timer
 from regina import *
 from sage.all import FreeGroup
 
@@ -63,5 +64,10 @@ if __name__ == "__main__":
     print(G)
     P = G.gap().PresentationFpGroup()
     print(P)
+    print()
+    print( "Attempting to simplify..." )
+    sys.stdout.flush()
+    start = default_timer()
     P.TzGoGo()
+    print( "Done! Time: {:.6f}".format( default_timer() - start ) )
     print(P)
