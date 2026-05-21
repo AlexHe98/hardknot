@@ -32,7 +32,7 @@ def _parallel4PDImpl( braid, threads, widths ):
     # their corresponding elements in the braid word. We then have 9
     # additional crossings to realise the knob and bite construction.
     braidCrossings = len(braid)
-    totalCrossings = braidCrossings + 37
+    totalCrossings = braidCrossings + 39
     pd = [ [None,None,None,None] for _ in range(totalCrossings) ]
     overcrossingSwap = set()
 
@@ -104,7 +104,7 @@ def _parallel4PDImpl( braid, threads, widths ):
 
             # We have now traversed all the way down to the bottom of the
             # braid. Before we continue traversing, we might need to go
-            # through some of the 37 extra crossings.
+            # through some of the 39 extra crossings.
             if currentThread == 0:
                 _overForwards(braidCrossings+9)
                 _overForwards(braidCrossings+8)
@@ -237,12 +237,14 @@ def _parallel4PDImpl( braid, threads, widths ):
 
             # We have now traversed all the way up to the top of the braid.
             # Before we continue traversing, we might need to go through some
-            # of the 37 extra crossings.
+            # of the 39 extra crossings.
             if currentThread == 0:
                 _underBackwards(braidCrossings+9)
                 _overForwards(braidCrossings+17)
                 _underBackwards(braidCrossings+25)
                 _overForwards(braidCrossings+33)
+                _overForwards(braidCrossings+38)
+                _underBackwards(braidCrossings+37)
                 _overForwards(braidCrossings+36)
                 _overForwards(braidCrossings+34)
                 _underBackwards(braidCrossings+28)
@@ -277,6 +279,8 @@ def _parallel4PDImpl( braid, threads, widths ):
                 _overForwards(braidCrossings+31)
                 _overBackwards(braidCrossings+35)
                 _underBackwards(braidCrossings+36)
+                _overForwards(braidCrossings+37)
+                _underBackwards(braidCrossings+38)
                 _underBackwards(braidCrossings+26)
                 _overBackwards(braidCrossings+18)
                 _underBackwards(braidCrossings+10)
@@ -308,6 +312,8 @@ def _parallel4PDImpl( braid, threads, widths ):
                 _underForwards(braidCrossings+28)
                 _overBackwards(braidCrossings+34)
                 _overBackwards(braidCrossings+36)
+                _underForwards(braidCrossings+37)
+                _overBackwards(braidCrossings+38)
                 _overBackwards(braidCrossings+33)
                 _underForwards(braidCrossings+25)
                 _overBackwards(braidCrossings+17)
@@ -336,6 +342,8 @@ def _parallel4PDImpl( braid, threads, widths ):
                 _underForwards(braidCrossings+10)
                 _overForwards(braidCrossings+18)
                 _underForwards(braidCrossings+26)
+                _underForwards(braidCrossings+38)
+                _overBackwards(braidCrossings+37)
                 _underForwards(braidCrossings+36)
                 _overForwards(braidCrossings+35)
                 _overBackwards(braidCrossings+31)

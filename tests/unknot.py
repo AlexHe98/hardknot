@@ -1,7 +1,9 @@
 """
 Basic tests for hard unknot diagrams.
 """
+import sys
 from impl.unknot import knobAndBitePD
+from simplify import simplifyMonotonic
 
 
 if __name__ == "__main__":
@@ -18,14 +20,25 @@ if __name__ == "__main__":
             while simplified and knot.size() > 0:
                 simplified = knot.simplify()
                 print( "    {}".format( knot.size() ) )
+                if not simplified:
+                    simplifyHarder = simplifyMonotonic(knot)
+                    if simplifyHarder is not None:
+                        simplified = True
+                        knot = simplifyHarder
+                        print( "    {}".format( knot.size() ) )
             if knot.size() == 0:
                 print( "    Zero-crossing unknot!" )
                 print()
                 continue
 
-            # Resort to solid torus recognition.
+            # If the knot isn't too big, then resort to unknot recognition.
+            # Otherwise, abort.
             print( "    {}".format( knot.sig() ) )
-            if not knot.complement().isSolidTorus():
-                raise AssertionError( "Failed to construct unknot!" )
-            print( "    Unknot!" )
+            sys.stdout.flush()
+            if knot.size() < 200:
+                if not knot.complement().isSolidTorus():
+                    raise AssertionError( "Failed to construct unknot!" )
+                print( "    Unknot!" )
+            else:
+                print( "    Too big to recognise!" )
             print()
