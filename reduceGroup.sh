@@ -27,5 +27,5 @@ fundGroup "$1"
 echo
 echo "RANDOMISED TRIANGULATION"
 echo "========================"
-sig=$($HOME/git/regina/build-sud/python/regina-python randomisetri.py "$1" 2>&1 >/dev/null)
+sig=$($HOME/git/regina/mybuild/python/regina-python randomisetri.py "$1" 2>&1 >/dev/null)
 fundGroup "$sig"
