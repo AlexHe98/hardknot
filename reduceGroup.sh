@@ -17,15 +17,39 @@ fundGroup() {
     sage -python group/simplify.py "$tempGroup"
 }
 
-# Try to simplify the fundamental group of the given triangulation.
-echo
-echo "ORIGINAL TRIANGULATION"
-echo "======================"
-fundGroup "$1"
+# Function to print usage notes.
+usage() {
+    echo "Usage: $0 [-r]" 1>&2
+    echo "  -r      Randomise triangulation (flag)"
+    exit 1
+}
 
-# Now randomise the given triangulation, and try again.
+# Should we use the original triangulation, or randomise?
+RANDOMISE=false
+while getopts "r" opt; do
+    case ${opt} in
+        r )
+            RANDOMISE=true
+            ;;
+        \? )
+            echo "Error: Invalid option -$OPTARG" 1>&2
+            usage
+            ;;
+    esac
+done
+
+# Handle end of options.
+shift $((OPTIND - 1))
+
+# Try to simplify the fundamental group.
 echo
-echo "RANDOMISED TRIANGULATION"
-echo "========================"
-sig=$($HOME/git/regina/mybuild/python/regina-python randomisetri.py "$1" 2>&1 >/dev/null)
+if $RANDOMISE; then
+    echo "RANDOMISED TRIANGULATION"
+    echo "========================"
+    sig=$($HOME/git/regina/mybuild/python/regina-python randomisetri.py "$1" 2>&1 >/dev/null)
+else
+    echo "ORIGINAL TRIANGULATION"
+    echo "======================"
+    sig=$1
+fi
 fundGroup "$sig"
