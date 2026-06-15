@@ -25,8 +25,8 @@ def attemptHardUnknot():
     braids = [ k.braid_word() for k in summands ]
 
     # Try composing.
-    pd = parallel4PD(*braids)
-#    pd = knobAndBitePD(*braids)
+#    pd = parallel4PD(*braids)
+    pd = knobAndBitePD(*braids)
     candidateDiagram = snappy.Link(pd)
     simplified = True
     while simplified:
