@@ -18,8 +18,8 @@ def attemptHardUnknot():
     and then applying the knob and bite construction.
     """
     # Randomly sample some knots to compose together.
-    knots = snappy.LinkExteriors(cusps=1)
-#    knots = snappy.HTLinkExteriors(cusps=1)
+#    knots = snappy.LinkExteriors(cusps=1)
+    knots = snappy.HTLinkExteriors(cusps=1)
     sample = [ knots.random() for _ in range(2) ]
     summands = [ k.link() for k in sample ]
     braids = [ k.braid_word() for k in summands ]
