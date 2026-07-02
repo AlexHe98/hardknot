@@ -33,7 +33,7 @@ if __name__ == "__main__":
 
             # If the knot isn't too big, then resort to unknot recognition.
             # Otherwise, abort.
-            print( "    {}".format( knot.sig() ) )
+            print( "    {}".format( knot.knotSig() ) )
             sys.stdout.flush()
             if knot.size() < 200:
                 if not knot.complement().isSolidTorus():
