@@ -62,7 +62,7 @@ def simplifyWithHeight( link, height, threads=1 ):
         if ( simplified.simplify("pickup") and
             len(simplified) < data["origSize"] ):
             data["simplifiedSig"] = Link.fromPD(
-                    simplified.PD_code( min_strand_index=1 ) ).sig()
+                    simplified.PD_code( min_strand_index=1 ) ).knotSig()
             return True
         return False
 
@@ -89,5 +89,5 @@ if __name__ == "__main__":
     if ans is None:
         out = "Failed to simplify!"
     else:
-        out = "Simplified to: {}".format( ans.sig() )
+        out = "Simplified to: {}".format( ans.knotSig() )
     print( "Time: {:.6f}\n{}".format( time, out ) )
