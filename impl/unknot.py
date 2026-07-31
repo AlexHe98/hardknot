@@ -12,7 +12,7 @@ from simplify import simplifyLevel
 from impl.parallel4 import parallel4PD
 
 
-def attemptHardUnknot():
+def attemptHardUnknot(cycleBraids=True):
     """
     Attempt to construct a hard unknot by randomly sampling two prime knots
     and then applying the knob and bite construction.
@@ -22,40 +22,43 @@ def attemptHardUnknot():
     knots = snappy.HTLinkExteriors(cusps=1)
     sample = [ knots.random() for _ in range(2) ]
     summands = [ k.link() for k in sample ]
-    unprocessedBraids = [ k.braid_word() for k in summands ]
+    braids = [ k.braid_word() for k in summands ]
 
-    # Cycle the braids so that a "leftmost crossing" (i.e., a crossing
-    # between the two leftmost strands) appears as late as possible.
-    braids = []
-    for oldBraid in unprocessedBraids:
-        # Find the longest run of non-leftmost crossings, and cycle the braid
-        # so that this run appears at the beginning.
-        runEndIndices = ( i for i, s in enumerate(oldBraid) if s in {1, -1} )
-        firstRunEndIndex = next( runEndIndices, None )
-        if firstRunEndIndex is None:
-            # We have no leftmost crossings at all, so there's nothing for us
-            # to do here.
-            braids.append(oldBraid)
-            continue
-        maxRunStartIndex = 0
-        maxRunLength = 0
-        runStartIndex = firstRunEndIndex + 1
-        runEndIndex = next( runEndIndices, None )
-        while runEndIndex is not None:
-            runLength = runEndIndex - runStartIndex
-            if runLength > maxRunLength:
-                maxRunStartIndex = runStartIndex
-                maxRunLength = runLength
-            runStartIndex = runEndIndex + 1
+    # If requested, cycle the braids so that a "leftmost crossing" (i.e., a
+    # crossing between the two leftmost strands) appears as late as possible.
+    if cycleBraids:
+        braids, unprocessedBraids = [], braids
+        for oldBraid in unprocessedBraids:
+            # Find the longest run of non-leftmost crossings, and cycle the
+            # braid so that this run appears at the beginning.
+            runEndIndices = ( i for i, s in enumerate(oldBraid)
+                             if s in {1, -1} )
+            firstRunEndIndex = next( runEndIndices, None )
+            if firstRunEndIndex is None:
+                # We have no leftmost crossings at all, so there's nothing
+                # for us to do here.
+                braids.append(oldBraid)
+                continue
+            maxRunStartIndex = 0
+            maxRunLength = 0
+            runStartIndex = firstRunEndIndex + 1
             runEndIndex = next( runEndIndices, None )
-        runLength = firstRunEndIndex + len(oldBraid) - runStartIndex
-        if runLength > maxRunLength:
-            if runStartIndex == len(oldBraid):
-                maxRunStartIndex = 0
-            else:
-                maxRunStartIndex = runStartIndex
-        braids.append(
-                oldBraid[maxRunStartIndex:] + oldBraid[:maxRunStartIndex] )
+            while runEndIndex is not None:
+                runLength = runEndIndex - runStartIndex
+                if runLength > maxRunLength:
+                    maxRunStartIndex = runStartIndex
+                    maxRunLength = runLength
+                runStartIndex = runEndIndex + 1
+                runEndIndex = next( runEndIndices, None )
+            runLength = firstRunEndIndex + len(oldBraid) - runStartIndex
+            if runLength > maxRunLength:
+                if runStartIndex == len(oldBraid):
+                    maxRunStartIndex = 0
+                else:
+                    maxRunStartIndex = runStartIndex
+            braids.append(
+                    oldBraid[maxRunStartIndex:] +
+                    oldBraid[:maxRunStartIndex] )
 
     # Try composing.
     pd = parallel4PD(*braids)
