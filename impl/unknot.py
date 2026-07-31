@@ -10,19 +10,28 @@ from timeit import default_timer
 from sys import argv, stdout
 from simplify import simplifyLevel
 from impl.parallel4 import parallel4PD
+from data.braid.lspace import randomPositiveBraid
 
 
-def attemptHardUnknot(cycleBraids=True):
+#TODO Decide whether default for cycleBraids should be True or False.
+def attemptHardUnknot(cycleBraids=False):
     """
     Attempt to construct a hard unknot by randomly sampling two prime knots
     and then applying the knob and bite construction.
     """
-    # Randomly sample some knots to compose together.
-#    knots = snappy.LinkExteriors(cusps=1)
-    knots = snappy.HTLinkExteriors(cusps=1)
-    sample = [ knots.random() for _ in range(2) ]
-    summands = [ k.link() for k in sample ]
-    braids = [ k.braid_word() for k in summands ]
+    # Randomly sample some positive braids to compose together.
+    sampleNames = []
+    braids = []
+    for _ in range(2):
+        name, posBraid = randomPositiveBraid()
+        sampleNames.append(name)
+        braids.append(posBraid)
+#    # Randomly sample some knots to compose together.
+##    knots = snappy.LinkExteriors(cusps=1)
+#    knots = snappy.HTLinkExteriors(cusps=1)
+#    sample = [ knots.random() for _ in range(2) ]
+#    summands = [ k.link() for k in sample ]
+#    braids = [ k.braid_word() for k in summands ]
 
     # If requested, cycle the braids so that a "leftmost crossing" (i.e., a
     # crossing between the two leftmost strands) appears as late as possible.
@@ -78,7 +87,8 @@ def attemptHardUnknot(cycleBraids=True):
     if len(candidateDiagram) > 0:
         # Yes! We have a "hard" diagram of the unknot.
         newPD = candidateDiagram.PD_code( min_strand_index=1 )
-        return tuple( [ k.name() for k in sample ] ), newPD
+        #return tuple( [ k.name() for k in sample ] ), newPD
+        return tuple(sampleNames), newPD
     
     # No, we did not find a "hard" diagram.
     return None

@@ -32,7 +32,7 @@ def _parallel4PDImpl( braid, threads, widths ):
     # their corresponding elements in the braid word. We then have 9
     # additional crossings to realise the knob and bite construction.
     braidCrossings = len(braid)
-    totalCrossings = braidCrossings + 39
+    totalCrossings = braidCrossings + 38
     pd = [ [None,None,None,None] for _ in range(totalCrossings) ]
     overcrossingSwap = set()
 
@@ -104,7 +104,7 @@ def _parallel4PDImpl( braid, threads, widths ):
 
             # We have now traversed all the way down to the bottom of the
             # braid. Before we continue traversing, we might need to go
-            # through some of the 39 extra crossings.
+            # through some of the 38 extra crossings.
             if currentThread == 0:
                 _overForwards(braidCrossings+9)
                 _overForwards(braidCrossings+8)
@@ -127,10 +127,21 @@ def _parallel4PDImpl( braid, threads, widths ):
                 _overBackwards(braidCrossings+12)
                 _overBackwards(braidCrossings+11)
                 _overBackwards(braidCrossings+10)
+                _underForwards(braidCrossings+37)
+                _overForwards(braidCrossings+36)
+                _overForwards(braidCrossings+34)
+                _overForwards(braidCrossings+26)
+                _overForwards(braidCrossings+27)
+                _overForwards(braidCrossings+28)
+                _overForwards(braidCrossings+29)
+                _underBackwards(braidCrossings+30)
+                _underBackwards(braidCrossings+31)
+                _underBackwards(braidCrossings+32)
+                _underBackwards(braidCrossings+33)
 
-                # We now want to traverse upwards along thread 6.
+                # We now want to traverse upwards along thread 3.
                 downwards = False
-                currentThread = 6
+                currentThread = 3
             elif currentThread == 2:
                 _overForwards(braidCrossings+25)
                 _overForwards(braidCrossings+24)
@@ -140,6 +151,8 @@ def _parallel4PDImpl( braid, threads, widths ):
                 _underForwards(braidCrossings+20)
                 _underForwards(braidCrossings+19)
                 _underForwards(braidCrossings+18)
+                _underForwards(braidCrossings+35)
+                _underForwards(braidCrossings+36)
 
                 # We now want to traverse upwards along thread 5.
                 downwards = False
@@ -153,24 +166,32 @@ def _parallel4PDImpl( braid, threads, widths ):
                 _overBackwards(braidCrossings+28)
                 _overBackwards(braidCrossings+27)
                 _overBackwards(braidCrossings+26)
+                _overBackwards(braidCrossings+34)
+                _overBackwards(braidCrossings+36)
+                _underBackwards(braidCrossings+37)
+                _overForwards(braidCrossings+10)
+                _overForwards(braidCrossings+11)
+                _overForwards(braidCrossings+12)
+                _overForwards(braidCrossings+13)
+                _underBackwards(braidCrossings+14)
+                _underBackwards(braidCrossings+15)
+                _underBackwards(braidCrossings+16)
+                _underBackwards(braidCrossings+17)
 
-                # We now want to traverse upwards along thread 4.
+                # We now want to traverse upwards along thread 1.
                 downwards = False
-                currentThread = 4
+                currentThread = 1
             elif currentThread == 4:
-                _overForwards(braidCrossings+26)
-                _overForwards(braidCrossings+27)
-                _overForwards(braidCrossings+28)
-                _overForwards(braidCrossings+29)
-                _underBackwards(braidCrossings+30)
-                _underBackwards(braidCrossings+31)
-                _underBackwards(braidCrossings+32)
-                _underBackwards(braidCrossings+33)
+                _underBackwards(braidCrossings+34)
+                _overBackwards(braidCrossings+35)
+                _overBackwards(braidCrossings+37)
 
-                # We now want to traverse upwards along thread 3.
+                # We now want to traverse upwards along thread 6.
                 downwards = False
-                currentThread = 3
+                currentThread = 6
             elif currentThread == 5:
+                _underBackwards(braidCrossings+36)
+                _underBackwards(braidCrossings+35)
                 _underBackwards(braidCrossings+18)
                 _underBackwards(braidCrossings+19)
                 _underBackwards(braidCrossings+20)
@@ -184,18 +205,13 @@ def _parallel4PDImpl( braid, threads, widths ):
                 downwards = False
                 currentThread = 2
             elif currentThread == 6:
-                _overForwards(braidCrossings+10)
-                _overForwards(braidCrossings+11)
-                _overForwards(braidCrossings+12)
-                _overForwards(braidCrossings+13)
-                _underBackwards(braidCrossings+14)
-                _underBackwards(braidCrossings+15)
-                _underBackwards(braidCrossings+16)
-                _underBackwards(braidCrossings+17)
+                _overForwards(braidCrossings+37)
+                _overForwards(braidCrossings+35)
+                _underForwards(braidCrossings+34)
 
-                # We now want to traverse upwards along thread 1.
+                # We now want to traverse upwards along thread 4.
                 downwards = False
-                currentThread = 1
+                currentThread = 4
             elif currentThread == 7:
                 _underBackwards(braidCrossings+2)
                 _underBackwards(braidCrossings+3)
@@ -237,32 +253,26 @@ def _parallel4PDImpl( braid, threads, widths ):
 
             # We have now traversed all the way up to the top of the braid.
             # Before we continue traversing, we might need to go through some
-            # of the 39 extra crossings.
+            # of the 38 extra crossings.
             if currentThread == 0:
                 _underBackwards(braidCrossings+9)
                 _overForwards(braidCrossings+17)
                 _underBackwards(braidCrossings+25)
                 _overForwards(braidCrossings+33)
-                _overForwards(braidCrossings+38)
-                _underBackwards(braidCrossings+37)
-                _overForwards(braidCrossings+36)
-                _overForwards(braidCrossings+34)
-                _underBackwards(braidCrossings+28)
-                _overBackwards(braidCrossings+20)
-                _underBackwards(braidCrossings+12)
-                _overBackwards(braidCrossings+4)
-                _overForwards(braidCrossings+1)
+                _underBackwards(braidCrossings+26)
+                _overBackwards(braidCrossings+18)
+                _underBackwards(braidCrossings+10)
+                _overBackwards(braidCrossings+2)
+                _overForwards(braidCrossings)
 
-                # We now want to traverse downwards along thread 4.
+                # We now want to traverse downwards along thread 6.
                 downwards = True
-                currentThread = 4
+                currentThread = 6
             elif currentThread == 1:
                 _underBackwards(braidCrossings+8)
                 _overForwards(braidCrossings+16)
                 _underBackwards(braidCrossings+24)
                 _overForwards(braidCrossings+32)
-                _underBackwards(braidCrossings+35)
-                _underBackwards(braidCrossings+34)
                 _underBackwards(braidCrossings+27)
                 _overBackwards(braidCrossings+19)
                 _underBackwards(braidCrossings+11)
@@ -277,19 +287,15 @@ def _parallel4PDImpl( braid, threads, widths ):
                 _overForwards(braidCrossings+15)
                 _underBackwards(braidCrossings+23)
                 _overForwards(braidCrossings+31)
-                _overBackwards(braidCrossings+35)
-                _underBackwards(braidCrossings+36)
-                _overForwards(braidCrossings+37)
-                _underBackwards(braidCrossings+38)
-                _underBackwards(braidCrossings+26)
-                _overBackwards(braidCrossings+18)
-                _underBackwards(braidCrossings+10)
-                _overBackwards(braidCrossings+2)
-                _overForwards(braidCrossings)
+                _underBackwards(braidCrossings+28)
+                _overBackwards(braidCrossings+20)
+                _underBackwards(braidCrossings+12)
+                _overBackwards(braidCrossings+4)
+                _overForwards(braidCrossings+1)
 
-                # We now want to traverse downwards along thread 6.
+                # We now want to traverse downwards along thread 4.
                 downwards = True
-                currentThread = 6
+                currentThread = 4
             elif currentThread == 3:
                 _underBackwards(braidCrossings+6)
                 _overForwards(braidCrossings+14)
@@ -310,18 +316,14 @@ def _parallel4PDImpl( braid, threads, widths ):
                 _underForwards(braidCrossings+12)
                 _overForwards(braidCrossings+20)
                 _underForwards(braidCrossings+28)
-                _overBackwards(braidCrossings+34)
-                _overBackwards(braidCrossings+36)
-                _underForwards(braidCrossings+37)
-                _overBackwards(braidCrossings+38)
-                _overBackwards(braidCrossings+33)
-                _underForwards(braidCrossings+25)
-                _overBackwards(braidCrossings+17)
-                _underForwards(braidCrossings+9)
+                _overBackwards(braidCrossings+31)
+                _underForwards(braidCrossings+23)
+                _overBackwards(braidCrossings+15)
+                _underForwards(braidCrossings+7)
 
-                # We now want to traverse downwards along thread 0.
+                # We now want to traverse downwards along thread 2.
                 downwards = True
-                currentThread = 0
+                currentThread = 2
             elif currentThread == 5:
                 _underForwards(braidCrossings+1)
                 _overForwards(braidCrossings+5)
@@ -342,26 +344,20 @@ def _parallel4PDImpl( braid, threads, widths ):
                 _underForwards(braidCrossings+10)
                 _overForwards(braidCrossings+18)
                 _underForwards(braidCrossings+26)
-                _underForwards(braidCrossings+38)
-                _overBackwards(braidCrossings+37)
-                _underForwards(braidCrossings+36)
-                _overForwards(braidCrossings+35)
-                _overBackwards(braidCrossings+31)
-                _underForwards(braidCrossings+23)
-                _overBackwards(braidCrossings+15)
-                _underForwards(braidCrossings+7)
+                _overBackwards(braidCrossings+33)
+                _underForwards(braidCrossings+25)
+                _overBackwards(braidCrossings+17)
+                _underForwards(braidCrossings+9)
 
-                # We now want to traverse downwards along thread 2.
+                # We now want to traverse downwards along thread 0.
                 downwards = True
-                currentThread = 2
+                currentThread = 0
             elif currentThread == 7:
                 _underForwards(braidCrossings)
                 _overForwards(braidCrossings+3)
                 _underForwards(braidCrossings+11)
                 _overForwards(braidCrossings+19)
                 _underForwards(braidCrossings+27)
-                _underForwards(braidCrossings+34)
-                _underForwards(braidCrossings+35)
                 _overBackwards(braidCrossings+32)
                 _underForwards(braidCrossings+24)
                 _overBackwards(braidCrossings+16)
