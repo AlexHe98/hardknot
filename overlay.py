@@ -6,7 +6,7 @@ from sys import argv
 import snappy
 from spherogram.links.tangles import BraidTangle, join_strands
 from regina import *
-from braid import braidWidth
+from aux.braid import braidWidth
 #TODO
 #from unknotbraid import randomUnknotBraid
 

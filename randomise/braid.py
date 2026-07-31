@@ -6,7 +6,7 @@ James Halverson, Fabian Ruehle and Piotr Sułkowski.
 """
 from sys import argv
 from regina import *
-from braid import braidWidth
+from aux.braid import braidWidth
 
 
 def uniform( n, start=0 ):
