@@ -62,7 +62,6 @@ def attemptHardUnknot(cycleBraids=True):
 
     # Try composing.
     pd = parallel4PD(*braids)
-#    pd = knobAndBitePD(*braids)
     candidateDiagram = snappy.Link(pd)
     simplified = True
     while simplified:
