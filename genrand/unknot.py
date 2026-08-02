@@ -53,12 +53,12 @@ def randomHardUnknot( workers, verbose=True ):
 
                     # Is it the hard diagram we want?
                     if output is not None:
-                        names, compPD = output
+                        namesAndBraids, compPD = output
                         comp = snappy.Link(compPD)
                         print( msg.format(
                             default_timer() - start, total, processed ) )
                         print()
-                        return names, compPD, comp
+                        return namesAndBraids, compPD, comp
             for i in nowFinished:
                 del unfinished[i]
 
@@ -79,9 +79,9 @@ if __name__ == "__main__":
     workers = int( argv[1] )
     print( "{} workers.".format(workers) )
     print()
-    names, pd, comp = randomHardUnknot(workers)
-    for n in names:
-        print(n)
+    namesAndBraids, pd, comp = randomHardUnknot(workers)
+    for n, b in namesAndBraids:
+        print( n, b )
     print()
     print(comp)
     print()

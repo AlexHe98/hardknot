@@ -12,7 +12,8 @@ from simplify import simplifyLevel
 from impl.parallel4 import parallel4PD
 
 
-def attemptHardUnknot(cycleBraids=True):
+#TODO Decide whether the default for cycleBraids should be True or False.
+def attemptHardUnknot(cycleBraids=False):
     """
     Attempt to construct a hard unknot by randomly sampling two prime knots
     and then applying the knob and bite construction.
@@ -78,7 +79,9 @@ def attemptHardUnknot(cycleBraids=True):
     if len(candidateDiagram) > 0:
         # Yes! We have a "hard" diagram of the unknot.
         newPD = candidateDiagram.PD_code( min_strand_index=1 )
-        return tuple( [ k.name() for k in sample ] ), newPD
+        return ( tuple( [ ( k.name(), braids[i] )
+                         for i, k in enumerate(sample) ] ),
+                newPD )
     
     # No, we did not find a "hard" diagram.
     return None
