@@ -26,12 +26,6 @@ def attemptHardUnknot(cycleBraids=False):
         name, posBraid = randomPositiveBraid()
         sampleNames.append(name)
         braids.append(posBraid)
-#    # Randomly sample some knots to compose together.
-##    knots = snappy.LinkExteriors(cusps=1)
-#    knots = snappy.HTLinkExteriors(cusps=1)
-#    sample = [ knots.random() for _ in range(2) ]
-#    summands = [ k.link() for k in sample ]
-#    braids = [ k.braid_word() for k in summands ]
 
     # If requested, cycle the braids so that a "leftmost crossing" (i.e., a
     # crossing between the two leftmost strands) appears as late as possible.
