@@ -12,7 +12,7 @@ from simplify import simplifyLevel
 from impl.parallel4 import parallel4PD
 
 
-def attemptHardUnknot(cycleBraids=True):
+def attemptHardUnknot(cycleBraids=False):
     """
     Attempt to construct a hard unknot by randomly sampling two prime knots
     and then applying the knob and bite construction.
