@@ -8,58 +8,74 @@ from loop.drill import drillMeridian
 from loop.embed import embedByFilling
 
 
-def exteriorMeridianLongitude(knot):
+def exteriorMeridianLongitude( knot, useBoundaryLoops=False ):
     """
     Returns a boundary-minimal triangulation T of the exterior of the given
     knot, together with a pair of boundary edges of T representing the
     meridian and longitude.
     """
     start = default_timer()
-    edgeIdealTri = embedByFilling(knot)
-    print( "After embedByFilling(): {:.6f}".format(
-        default_timer() - start ) )
-    assert len(edgeIdealTri) == 1
-    drilled = drillMeridian( edgeIdealTri[0] )
-    tri = drilled.triangulation()
-    print( "After drillMeridian(). Size: {}. Time: {:.6f}".format(
-        tri.size(), default_timer() - start ) )
-    bc = tri.boundaryComponent(0)
-    bcLongCuts = tri.longitudeCuts()
+    if useBoundaryLoops:
+        edgeIdealTri = embedByFilling(knot)
+        print( "After embedByFilling(): {:.6f}".format(
+            default_timer() - start ) )
+        assert len(edgeIdealTri) == 1
+        drilled = drillMeridian( edgeIdealTri[0] )
+        tri = drilled.triangulation()
+        print( "After drillMeridian(). Size: {}. Time: {:.6f}".format(
+            tri.size(), default_timer() - start ) )
+        bc = tri.boundaryComponent(0)
+        bcLongCuts = tri.longitudeCuts()
 
-    # Re-map longitude cuts to edge locations.
-    longCuts = dict()
-    for i in range(3):
-        edge = bc.edge(i)
-        cuts = bcLongCuts[i]
-        front = edge.front()
-        teti = front.tetrahedron().index()
-        en = front.edge()
-        if edge.index() == drilled[0][0]:
-            assert cuts == 1
-            tetiMer, enMer = teti, en
-        longCuts[ ( teti, en ) ] = cuts
+        # Re-map longitude cuts to edge locations.
+        longCuts = dict()
+        for i in range(3):
+            edge = bc.edge(i)
+            cuts = bcLongCuts[i]
+            front = edge.front()
+            teti = front.tetrahedron().index()
+            en = front.edge()
+            if edge.index() == drilled[0][0]:
+                assert cuts == 1
+                tetiMer, enMer = teti, en
+            longCuts[ ( teti, en ) ] = cuts
 
-    # Layer until the longitude is an edge.
-    for n in range( max( longCuts.values() ), 1, -1 ):
+        # Layer until the longitude is an edge.
+        for n in range( max( longCuts.values() ), 1, -1 ):
+            for edgeLocation in longCuts:
+                if longCuts[edgeLocation] == n:
+                    break
+            teti, en = edgeLocation
+            del longCuts[edgeLocation]
+
+            # Replace with new edge.
+            newTet = tri.layerOn( tri.tetrahedron(teti).edge(en) )
+            longCuts[ ( newTet.index(), 5 ) ] = n - 2
+        print( "After layering. Size: {}. Time: {:.6f}".format(
+            tri.size(), default_timer() - start ) )
+
+        # Get the meridian and longitude edges.
+        merEdge = tri.tetrahedron(tetiMer).edge(enMer)
         for edgeLocation in longCuts:
-            if longCuts[edgeLocation] == n:
+            if longCuts[edgeLocation] == 0:
                 break
-        teti, en = edgeLocation
-        del longCuts[edgeLocation]
-
-        # Replace with new edge.
-        newTet = tri.layerOn( tri.tetrahedron(teti).edge(en) )
-        longCuts[ ( newTet.index(), 5 ) ] = n - 2
-    print( "After layering. Size: {}. Time: {:.6f}".format(
-        tri.size(), default_timer() - start ) )
-
-    # Get the meridian and longitude edges.
-    merEdge = tri.tetrahedron(tetiMer).edge(enMer)
-    for edgeLocation in longCuts:
-        if longCuts[edgeLocation] == 0:
-            break
-    tetiLong, enLong = edgeLocation
-    longEdge = tri.tetrahedron(tetiLong).edge(enLong)
+        tetiLong, enLong = edgeLocation
+        longEdge = tri.tetrahedron(tetiLong).edge(enLong)
+    else:
+        tri = knot.complement()
+        print( "After knot.complement(): {:.6f}".format(
+            default_timer() - start ) )
+        tri.idealToFinite()
+        simplifiedNow = True
+        while simplifiedNow:
+            simplifiedNow = tri.simplify()
+            if not simplifiedNow:
+                simplifiedNow = tri.simplify()
+        print( "After simplifying: {:.6f}".format(
+            default_timer() - start ) )
+        merEdge, longEdge = tri.meridianLongitude()
+        print( "After meridianLongitude(): {:.6f}".format(
+            default_timer() - start ) )
 
     #NOTE There's no avoiding returning the triangulation. If we just return
     #   the edges, then the triangulation will get garbage-collected and the
