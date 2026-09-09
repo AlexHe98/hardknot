@@ -6,7 +6,7 @@ from regina import *
 from exterior import exteriorMeridianLongitude
 
 
-def glueKnotExteriors( myKnot, yourKnot ):
+def glueKnotExteriors( myKnot, yourKnot, simplify=True ):
     """
     Returns a triangulation of the closed 3-manifold obtained by gluing the
     exteriors of the given knots by exchanging meridian and longitude curves.
@@ -76,6 +76,12 @@ def glueKnotExteriors( myKnot, yourKnot ):
                 myTri.tetrahedron( yourTeti[f] ),
                 yourVertRoles[f] * Perm4(1,2) * myVertRoles[f].inverse() )
     assert myTri.isClosed()
+    if simplify:
+        simplifiedNow = True
+        while simplifiedNow:
+            simplifiedNow = myTri.simplify()
+            if not simplifiedNow:
+                simplifiedNow = myTri.simplify()
     return myTri
 
 
