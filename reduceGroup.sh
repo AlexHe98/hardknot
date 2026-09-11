@@ -46,7 +46,7 @@ echo
 if $RANDOMISE; then
     echo "RANDOMISED TRIANGULATION"
     echo "========================"
-    sig=$($HOME/git/regina/mybuild/python/regina-python randomisetri.py "$1" 2>&1 >/dev/null)
+    sig=$($HOME/git/regina/mybuild/python/regina-python randomise/tri.py "$1" 2>&1 >/dev/null)
 else
     echo "ORIGINAL TRIANGULATION"
     echo "======================"

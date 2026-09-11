@@ -1,0 +1,94 @@
+"""
+Glue two knot exteriors together by exchanging meridian and longitude curves.
+"""
+import sys
+from regina import *
+from exterior import exteriorMeridianLongitude
+
+
+def glueKnotExteriors( myKnot, yourKnot, simplify=True ):
+    """
+    Returns a triangulation of the closed 3-manifold obtained by gluing the
+    exteriors of the given knots by exchanging meridian and longitude curves.
+    """
+    myTri, myMer, myLong = exteriorMeridianLongitude(myKnot)
+    if yourKnot == myKnot:
+        yourTri, yourMer, yourLong = myTri, myMer, myLong
+    else:
+        yourTri, yourMer, yourLong = exteriorMeridianLongitude(yourKnot)
+    myBC = myTri.boundaryComponent(0)
+    yourBC = yourTri.boundaryComponent(0)
+
+    # Figure out how to do the gluing. In particular, we keep track of vertex
+    # roles as follows:
+    #   (0) Vertex opposite the boundary face.
+    #   (1) Boundary vertex opposite the meridian.
+    #   (2) Boundary vertex opposite the longitude.
+    #   (3) Boundary vertex common to both the meridian and longitude.
+    myTeti = []
+    myVertRoles = []
+    yourTeti = []
+    yourVertRoles = []
+    for f in range(2):
+        # Roles for myTri.
+        myFront = myBC.triangle(f).front()
+        myTet = myFront.tetrahedron()
+        myTeti.append( myTet.index() )
+        myOppVert = myFront.face()
+        myRoles = [ myOppVert, None, None, None ]
+        for v in range(4):
+            if v == myOppVert:
+                continue
+            ends = {0,1,2,3} - {v,myOppVert}
+            ei = myTet.edge(*ends).index()
+            if ei == myMer.index():
+                myRoles[1] = v
+            elif ei == myLong.index():
+                myRoles[2] = v
+            else:
+                myRoles[3] = v
+        myVertRoles.append( Perm4(*myRoles) )
+
+        # Roles for yourTri.
+        yourFront = yourBC.triangle(f).front()
+        yourTet = yourFront.tetrahedron()
+        yourTeti.append( yourTet.index() + myTri.size() )
+        yourOppVert = yourFront.face()
+        yourRoles = [ yourOppVert, None, None, None ]
+        for v in range(4):
+            if v == yourOppVert:
+                continue
+            ends = {0,1,2,3} - {v,yourOppVert}
+            ei = yourTet.edge(*ends).index()
+            if ei == yourMer.index():
+                yourRoles[1] = v
+            elif ei == yourLong.index():
+                yourRoles[2] = v
+            else:
+                yourRoles[3] = v
+        yourVertRoles.append( Perm4(*yourRoles) )
+
+    # Perform the gluing.
+    myTri.insertTriangulation(yourTri)
+    for f in range(2):
+        myTri.tetrahedron( myTeti[f] ).join(
+                myVertRoles[f][0],
+                myTri.tetrahedron( yourTeti[f] ),
+                yourVertRoles[f] * Perm4(1,2) * myVertRoles[f].inverse() )
+    assert myTri.isClosed()
+    if simplify:
+        simplifiedNow = True
+        while simplifiedNow:
+            simplifiedNow = myTri.simplify()
+            if not simplifiedNow:
+                simplifiedNow = myTri.simplify()
+    return myTri
+
+
+if __name__ == "__main__":
+    myKnotSig = sys.argv[1]
+    try:
+        yourKnotSig = sys.argv[2]
+    except IndexError:
+        yourKnotSig = "eabcdbadcvbZa"   # Figure-eight knot.
+    print( glueKnotExteriors( Link(myKnotSig), Link(yourKnotSig) ).neoSig() )
