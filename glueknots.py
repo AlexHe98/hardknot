@@ -91,4 +91,4 @@ if __name__ == "__main__":
         yourKnotSig = sys.argv[2]
     except IndexError:
         yourKnotSig = "eabcdbadcvbZa"   # Figure-eight knot.
-    print( glueKnotExteriors( Link(myKnotSig), Link(yourKnotSig) ).neoSig() )
+    print( glueKnotExteriors( Link(myKnotSig), Link(yourKnotSig) ).isoSig() )
