@@ -3,6 +3,7 @@ Convert a SnapPy Link into a grid diagram.
 """
 import sys
 from typing import NamedTuple
+from regina import *
 import snappy
 from spherogram.links.orthogonal import OrthogonalLinkDiagram
 
@@ -249,7 +250,9 @@ class _Crossing(NamedTuple):
 
 
 if __name__ == "__main__":
-    data = sys.argv[1]
-    link = snappy.Link(data)
-    coords = gridDiagramCoordinates(link)
+    sig = sys.argv[1]
+    reginaLink = Link.fromSig(sig)
+    pd = reginaLink.pdData()
+    snappyLink = snappy.Link(pd)
+    coords = gridDiagramCoordinates(snappyLink)
     print(coords)
