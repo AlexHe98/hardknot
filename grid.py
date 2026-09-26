@@ -21,7 +21,7 @@ def gridDiagramCoordinates(link):
         assert x % 10 == 0
         assert y % 10 == 0
         reducedVertices.append( ( x//10 - 1, y//10 - 1 ) )
-    verticesByX, verticesByY = _verticesByXY(reducedVertices)
+    verticesByX, verticesByY = _vertexIndicesByXY(reducedVertices)
 
     # Shift so that every horizontal arrow gets its own row and every
     # vertical arrow gets its own column.
@@ -49,7 +49,7 @@ def gridDiagramCoordinates(link):
                 oldX, oldY = reducedVertices[ currentVertices[i] ]
                 reducedVertices[ currentVertices[i] ] = (
                         oldX, oldY + yShift )
-    verticesByX, verticesByY = _verticesByXY(reducedVertices)
+    verticesByX, verticesByY = _vertexIndicesByXY(reducedVertices)
     assert len(verticesByX) == len(verticesByY)
 
     # Find out which crossings need to be rotated to get a grid diagram.
@@ -124,7 +124,7 @@ def gridDiagramCoordinates(link):
 
         # Do a quick sanity check.
         reducedVertices = newVertices
-        verticesByX, verticesByY = _verticesByXY(reducedVertices)
+        verticesByX, verticesByY = _vertexIndicesByXY(reducedVertices)
         assert len(verticesByX) == len(verticesByY)
 
         # Also need to adjust the crossingsToRotate.
@@ -219,7 +219,112 @@ def gridDiagramCoordinates(link):
     return list( sorted(reducedVertices) )
 
 
-def _verticesByXY(vertices):
+def gridToPD(coords):
+    """
+    Converts the given grid diagram coordinates into a PD code.
+    """
+    verticalStrandEnds = dict()
+    horizontalStrandEnds = dict()
+    for x, y in coords:
+        if x in verticalStrandEnds:
+            ends = verticalStrandEnds[x]
+            assert len(ends) == 1
+            if y < ends[0]:
+                ends.insert( 0, y )
+            else:
+                assert y > ends[0]
+                ends.append(y)
+        else:
+            verticalStrandEnds[x] = [y]
+        if y in horizontalStrandEnds:
+            ends = horizontalStrandEnds[y]
+            assert len(ends) == 1
+            if x < ends[0]:
+                ends.insert( 0, x )
+            else:
+                assert x > ends[0]
+                ends.append(x)
+        else:
+            horizontalStrandEnds[y] = [x]
+
+    # Traverse the diagram and build the PD code.
+    pd = []
+    strandNum = 1
+    crossingIndex = dict()
+    overCrossingsToFlip = set()
+    startX, startY = coords[0]
+    currentX, currentY = startX, startY
+    while True:
+        # Traverse vertical strand.
+        for nextY in verticalStrandEnds[currentX]:
+            if nextY != currentY:
+                break
+        step = 1 if nextY > currentY else -1
+        for y in range( currentY + step, nextY, step ):
+            left, right = horizontalStrandEnds[y]
+            if left > currentX or right < currentX:
+                continue
+
+            # Found a crossing! Assume for now that the lower strand comes in
+            # from the left. We will fix this later if necessary.
+            crossing = ( currentX, y )
+            if crossing not in crossingIndex:
+                crossingIndex[crossing] = len(pd)
+                pd.append( [ None, None, None, None ] )
+
+            if step > 0:
+                pd[ crossingIndex[crossing] ][1] = strandNum
+                strandNum += 1
+                pd[ crossingIndex[crossing] ][3] = strandNum
+                lastCrossing = crossingIndex[crossing]
+                lastStrand = 3
+            else:
+                pd[ crossingIndex[crossing] ][3] = strandNum
+                strandNum += 1
+                pd[ crossingIndex[crossing] ][1] = strandNum
+                lastCrossing = crossingIndex[crossing]
+                lastStrand = 1
+
+        # Traverse horizontal strand.
+        currentY = nextY
+        for nextX in horizontalStrandEnds[currentY]:
+            if nextX != currentX:
+                break
+        step = 1 if nextX > currentX else -1
+        for x in range( currentX + step, nextX, step ):
+            bottom, top = verticalStrandEnds[x]
+            if bottom > currentY or top < currentY:
+                continue
+
+            # Found a crossing!
+            crossing = ( x, currentY )
+            if crossing not in crossingIndex:
+                crossingIndex[crossing] = len(pd)
+                pd.append( [ None, None, None, None ] )
+            if step < 0:
+                # We have a lower strand coming from the right, not the left,
+                # so we will need to fix the over-crossing later.
+                overCrossingsToFlip.add( crossingIndex[crossing] )
+            pd[ crossingIndex[crossing] ][0] = strandNum
+            strandNum += 1
+            pd[ crossingIndex[crossing] ][2] = strandNum
+            lastCrossing = crossingIndex[crossing]
+            lastStrand = 2
+
+        # Are we back at the start?
+        currentX = nextX
+        if ( currentX, currentY ) == ( startX, startY ):
+            break
+
+    # Fix the last strand and the over-crossings before we return.
+    if pd:
+        pd[lastCrossing][lastStrand] = 1
+    for i in overCrossingsToFlip:
+        pd[i][1], pd[i][3] = pd[i][3], pd[i][1]
+    return pd
+
+
+def _vertexIndicesByXY(vertices):
     verticesByX = dict()
     verticesByY = dict()
     for i, vertex in enumerate(vertices):
@@ -250,9 +355,29 @@ class _Crossing(NamedTuple):
 
 
 if __name__ == "__main__":
-    sig = sys.argv[1]
-    reginaLink = Link.fromSig(sig)
-    pd = reginaLink.pdData()
-    snappyLink = snappy.Link(pd)
+    data = sys.argv[1]
+    try:
+        snappyLink = snappy.Link(data)
+    except ValueError:
+        reginaLink = Link(data)
+        pd = reginaLink.pdData()
+        snappyLink = snappy.Link(pd)
+    else:
+        pd = snappyLink.PD_code( min_strand_index=1 )
+        reginaLink = Link.fromPD(pd)
+    if reginaLink.countComponents() != 1:
+        print( "At present, we only work with knots!" )
+        sys.exit()
     coords = gridDiagramCoordinates(snappyLink)
     print(coords)
+
+    # Sanity check.
+    recon = gridToPD(coords)
+    allowReflection = False
+    allowReversal = True
+    allowRotation = True
+    expectedSig = reginaLink.knotSig(
+            allowReflection, allowReversal, allowRotation )
+    actualSig = Link.fromPD(recon).knotSig(
+            allowReflection, allowReversal, allowRotation )
+    assert expectedSig == actualSig
