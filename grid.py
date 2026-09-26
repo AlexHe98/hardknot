@@ -5,43 +5,12 @@ import sys
 from typing import NamedTuple
 import snappy
 from spherogram.links.orthogonal import OrthogonalLinkDiagram
-#TODO TEST
-from matplotlib import pyplot
 
 
-def _verticesByXY(vertices):
-    verticesByX = dict()
-    verticesByY = dict()
-    for i, vertex in enumerate(vertices):
-        x, y = vertex
-        if x in verticesByX:
-            verticesByX[x].append(i)
-        else:
-            verticesByX[x] = [i]
-        if y in verticesByY:
-            verticesByY[y].append(i)
-        else:
-            verticesByY[y] = [i]
-    return verticesByX, verticesByY
-
-
-class _Crossing(NamedTuple):
+def gridDiagramCoordinates(link):
     """
-    Specifies the location of a crossing (but not which strand goes over nor
-    which strand goes under).
+    Converts the given SnapPy Link into grid diagram coordinates.
     """
-    x: int
-    y: int
-    left: int
-    bottom: int
-    right: int
-    top: int
-    pass
-
-
-if __name__ == "__main__":
-    data = sys.argv[1]
-    link = snappy.Link(data)
     vertices, arrows, crossings = OrthogonalLinkDiagram(link).plink_data()
 
     # Implementation of plink_data() seems to place all vertices at
@@ -246,9 +215,41 @@ if __name__ == "__main__":
             newCrossings.append( _Crossing(
                 newX, newY, newLeft, newBottom, newRight, newTop ) )
         crossingsToRotate = newCrossings
+    return list( sorted(reducedVertices) )
 
-    #TODO TEST
-    print( f"Vertices:  {reducedVertices}" )
-    x, y = zip(*reducedVertices)
-    pyplot.scatter( x, y )
-    pyplot.show()
+
+def _verticesByXY(vertices):
+    verticesByX = dict()
+    verticesByY = dict()
+    for i, vertex in enumerate(vertices):
+        x, y = vertex
+        if x in verticesByX:
+            verticesByX[x].append(i)
+        else:
+            verticesByX[x] = [i]
+        if y in verticesByY:
+            verticesByY[y].append(i)
+        else:
+            verticesByY[y] = [i]
+    return verticesByX, verticesByY
+
+
+class _Crossing(NamedTuple):
+    """
+    Specifies the location of a crossing (but not which strand goes over nor
+    which strand goes under).
+    """
+    x: int
+    y: int
+    left: int
+    bottom: int
+    right: int
+    top: int
+    pass
+
+
+if __name__ == "__main__":
+    data = sys.argv[1]
+    link = snappy.Link(data)
+    coords = gridDiagramCoordinates(link)
+    print(coords)
