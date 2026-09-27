@@ -6,6 +6,7 @@ from typing import NamedTuple
 from regina import *
 import snappy
 from spherogram.links.orthogonal import OrthogonalLinkDiagram
+from impl.pd import PDBuilder
 
 
 def gridDiagramCoordinates(link):
@@ -248,10 +249,8 @@ def gridToPD(coords):
             horizontalStrandEnds[y] = [x]
 
     # Traverse the diagram and build the PD code.
-    pd = []
-    strandNum = 1
+    builder = PDBuilder()   # Initially no crossings.
     crossingIndex = dict()
-    overCrossingsToFlip = set()
     startX, startY = coords[0]
     currentX, currentY = startX, startY
     while True:
@@ -266,24 +265,16 @@ def gridToPD(coords):
                 continue
 
             # Found a crossing! Assume for now that the lower strand comes in
-            # from the left. We will fix this later if necessary.
+            # from the left. Running builder.finalClean() at the end will fix
+            # this if necessary.
             crossing = ( currentX, y )
             if crossing not in crossingIndex:
-                crossingIndex[crossing] = len(pd)
-                pd.append( [ None, None, None, None ] )
-
+                crossingIndex[crossing] = len(crossingIndex)
+                builder.newCrossing()
             if step > 0:
-                pd[ crossingIndex[crossing] ][1] = strandNum
-                strandNum += 1
-                pd[ crossingIndex[crossing] ][3] = strandNum
-                lastCrossing = crossingIndex[crossing]
-                lastStrand = 3
+                builder.overForwards( crossingIndex[crossing] )
             else:
-                pd[ crossingIndex[crossing] ][3] = strandNum
-                strandNum += 1
-                pd[ crossingIndex[crossing] ][1] = strandNum
-                lastCrossing = crossingIndex[crossing]
-                lastStrand = 1
+                builder.overBackwards( crossingIndex[crossing] )
 
         # Traverse horizontal strand.
         currentY = nextY
@@ -299,17 +290,12 @@ def gridToPD(coords):
             # Found a crossing!
             crossing = ( x, currentY )
             if crossing not in crossingIndex:
-                crossingIndex[crossing] = len(pd)
-                pd.append( [ None, None, None, None ] )
-            if step < 0:
-                # We have a lower strand coming from the right, not the left,
-                # so we will need to fix the over-crossing later.
-                overCrossingsToFlip.add( crossingIndex[crossing] )
-            pd[ crossingIndex[crossing] ][0] = strandNum
-            strandNum += 1
-            pd[ crossingIndex[crossing] ][2] = strandNum
-            lastCrossing = crossingIndex[crossing]
-            lastStrand = 2
+                crossingIndex[crossing] = len(crossingIndex)
+                builder.newCrossing()
+            if step > 0:
+                builder.underForwards( crossingIndex[crossing] )
+            else:
+                builder.underBackwards( crossingIndex[crossing] )
 
         # Are we back at the start?
         currentX = nextX
@@ -317,11 +303,8 @@ def gridToPD(coords):
             break
 
     # Fix the last strand and the over-crossings before we return.
-    if pd:
-        pd[lastCrossing][lastStrand] = 1
-    for i in overCrossingsToFlip:
-        pd[i][1], pd[i][3] = pd[i][3], pd[i][1]
-    return pd
+    builder.finalClean()
+    return builder.pd()
 
 
 def _vertexIndicesByXY(vertices):
