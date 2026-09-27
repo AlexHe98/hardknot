@@ -2,10 +2,7 @@
 Compose knot diagrams using a non-standard construction that overlays the
 knots on top of each other.
 """
-from sys import argv
-from regina import *
 import snappy
-from spherogram.links.tangles import BraidTangle, join_strands
 from aux.braid import braidWidth
 from impl.pd import PDBuilder
 
