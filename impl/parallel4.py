@@ -9,6 +9,7 @@ import snappy
 from timeit import default_timer
 from sys import argv, stdout
 from simplify import simplifyLevel
+from impl.pd import PDBuilder
 
 
 def parallel4PD( firstBraid, secondBraid ):
@@ -20,62 +21,22 @@ def parallel4PD( firstBraid, secondBraid ):
     widths = [ 2 * braidWidth(b) for b in braids ]
     strands = [ (0,ii) for ii in range( widths[0] ) ]
     overlaidBraid = overlayBraids( *[ quadBraid(b) for b in braids ] )
-    return _parallel4PDImpl( overlaidBraid, strands, widths )
+    return _parallel4PDImpl(overlaidBraid)
 
 
-def _parallel4PDImpl( braid, threads, widths ):
-    #TODO With the specific construction below, we should know exactly when
-    #       the traversal of the knot is about to end, and so the book-keeping
-    #       with the backtrack variable should be unnecessary.
-
+def _parallel4PDImpl(braid):
     # Crossings coming from the braid word are indexed in the same order as
-    # their corresponding elements in the braid word. We then have 9
-    # additional crossings to realise the knob and bite construction.
+    # their corresponding elements in the braid word. We then have 38
+    # additional crossings to realise the 4-parallel-strands construction.
     braidCrossings = len(braid)
-    totalCrossings = braidCrossings + 38
-    pd = [ [None,None,None,None] for _ in range(totalCrossings) ]
-    overcrossingSwap = set()
-
-    # Various helper functions for recording over- and undercrossings.
-    def _overForwards(crossingNum):
-        # Assume that the undercrossing strand will pass through "forwards"
-        # (relative to an arbitrary orientation that we fix at the
-        # beginning). We will fix this at the end if necessary.
-        pd[crossingNum][1] = data["totalStrands"]
-        data["totalStrands"] += 1
-        pd[crossingNum][3] = data["totalStrands"]
-        backtrack = ( crossingNum, 3 )
-        return
-    def _overBackwards(crossingNum):
-        # Assume that the undercrossing strand will pass through "forwards"
-        # (relative to an arbitrary orientation that we fix at the
-        # beginning). We will fix this at the end if necessary.
-        pd[crossingNum][3] = data["totalStrands"]
-        data["totalStrands"] += 1
-        pd[crossingNum][1] = data["totalStrands"]
-        data["backtrack"] = ( crossingNum, 1 )
-        return
-    def _underForwards(crossingNum):
-        # Overcrossing won't need to be fixed later.
-        pd[crossingNum][0] = data["totalStrands"]
-        data["totalStrands"] += 1
-        pd[crossingNum][2] = data["totalStrands"]
-        data["backtrack"] = ( crossingNum, 2 )
-    def _underBackwards(crossingNum):
-        # Overcrossing will need to be fixed later.
-        pd[crossingNum][0] = data["totalStrands"]
-        data["totalStrands"] += 1
-        pd[crossingNum][2] = data["totalStrands"]
-        overcrossingSwap.add(crossingNum)
-        data["backtrack"] = ( crossingNum, 2 )
+    totalCrossings = braidCrossings + 9
+    builder = PDBuilder(totalCrossings)
 
     # Traverse "threads" of the braid. (Here we use the word "thread" to
     # distinguish them from "strands" of the knot diagram.)
     currentThread = 0
-    data = { "totalStrands": 1 }
     downwards = True
     while True:     # Loop to traverse threads.
-        data["backtrack"] = None
         if downwards:
             # Traverse currentThread downwards.
             for i in range(braidCrossings):
@@ -86,18 +47,18 @@ def _parallel4PDImpl( braid, threads, widths ):
                 if s > 0:
                     # Positive crossing.
                     if currentThread == s - 1:
-                        _underForwards(i)
+                        builder.underForwards(i)
                         currentThread += 1
                     elif currentThread == s:
-                        _overBackwards(i)
+                        builder.overBackwards(i)
                         currentThread -= 1
                 elif s < 0:
                     # Negative crossing.
                     if currentThread == -s - 1:
-                        _overForwards(i)
+                        builder.overForwards(i)
                         currentThread += 1
                     elif currentThread == -s:
-                        _underForwards(i)
+                        builder.underForwards(i)
                         currentThread -= 1
                 else:
                     raise ValueError()
@@ -106,121 +67,121 @@ def _parallel4PDImpl( braid, threads, widths ):
             # braid. Before we continue traversing, we might need to go
             # through some of the 38 extra crossings.
             if currentThread == 0:
-                _overForwards(braidCrossings+9)
-                _overForwards(braidCrossings+8)
-                _overForwards(braidCrossings+7)
-                _overForwards(braidCrossings+6)
-                _underForwards(braidCrossings+5)
-                _underForwards(braidCrossings+4)
-                _underForwards(braidCrossings+3)
-                _underForwards(braidCrossings+2)
+                builder.overForwards(braidCrossings+9)
+                builder.overForwards(braidCrossings+8)
+                builder.overForwards(braidCrossings+7)
+                builder.overForwards(braidCrossings+6)
+                builder.underForwards(braidCrossings+5)
+                builder.underForwards(braidCrossings+4)
+                builder.underForwards(braidCrossings+3)
+                builder.underForwards(braidCrossings+2)
 
                 # We now want to traverse upwards along thread 7.
                 downwards = False
                 currentThread = 7
             elif currentThread == 1:
-                _underForwards(braidCrossings+17)
-                _underForwards(braidCrossings+16)
-                _underForwards(braidCrossings+15)
-                _underForwards(braidCrossings+14)
-                _overBackwards(braidCrossings+13)
-                _overBackwards(braidCrossings+12)
-                _overBackwards(braidCrossings+11)
-                _overBackwards(braidCrossings+10)
-                _underForwards(braidCrossings+37)
-                _overForwards(braidCrossings+36)
-                _overForwards(braidCrossings+34)
-                _overForwards(braidCrossings+26)
-                _overForwards(braidCrossings+27)
-                _overForwards(braidCrossings+28)
-                _overForwards(braidCrossings+29)
-                _underBackwards(braidCrossings+30)
-                _underBackwards(braidCrossings+31)
-                _underBackwards(braidCrossings+32)
-                _underBackwards(braidCrossings+33)
+                builder.underForwards(braidCrossings+17)
+                builder.underForwards(braidCrossings+16)
+                builder.underForwards(braidCrossings+15)
+                builder.underForwards(braidCrossings+14)
+                builder.overBackwards(braidCrossings+13)
+                builder.overBackwards(braidCrossings+12)
+                builder.overBackwards(braidCrossings+11)
+                builder.overBackwards(braidCrossings+10)
+                builder.underForwards(braidCrossings+37)
+                builder.overForwards(braidCrossings+36)
+                builder.overForwards(braidCrossings+34)
+                builder.overForwards(braidCrossings+26)
+                builder.overForwards(braidCrossings+27)
+                builder.overForwards(braidCrossings+28)
+                builder.overForwards(braidCrossings+29)
+                builder.underBackwards(braidCrossings+30)
+                builder.underBackwards(braidCrossings+31)
+                builder.underBackwards(braidCrossings+32)
+                builder.underBackwards(braidCrossings+33)
 
                 # We now want to traverse upwards along thread 3.
                 downwards = False
                 currentThread = 3
             elif currentThread == 2:
-                _overForwards(braidCrossings+25)
-                _overForwards(braidCrossings+24)
-                _overForwards(braidCrossings+23)
-                _overForwards(braidCrossings+22)
-                _underForwards(braidCrossings+21)
-                _underForwards(braidCrossings+20)
-                _underForwards(braidCrossings+19)
-                _underForwards(braidCrossings+18)
-                _underForwards(braidCrossings+35)
-                _underForwards(braidCrossings+36)
+                builder.overForwards(braidCrossings+25)
+                builder.overForwards(braidCrossings+24)
+                builder.overForwards(braidCrossings+23)
+                builder.overForwards(braidCrossings+22)
+                builder.underForwards(braidCrossings+21)
+                builder.underForwards(braidCrossings+20)
+                builder.underForwards(braidCrossings+19)
+                builder.underForwards(braidCrossings+18)
+                builder.underForwards(braidCrossings+35)
+                builder.underForwards(braidCrossings+36)
 
                 # We now want to traverse upwards along thread 5.
                 downwards = False
                 currentThread = 5
             elif currentThread == 3:
-                _underForwards(braidCrossings+33)
-                _underForwards(braidCrossings+32)
-                _underForwards(braidCrossings+31)
-                _underForwards(braidCrossings+30)
-                _overBackwards(braidCrossings+29)
-                _overBackwards(braidCrossings+28)
-                _overBackwards(braidCrossings+27)
-                _overBackwards(braidCrossings+26)
-                _overBackwards(braidCrossings+34)
-                _overBackwards(braidCrossings+36)
-                _underBackwards(braidCrossings+37)
-                _overForwards(braidCrossings+10)
-                _overForwards(braidCrossings+11)
-                _overForwards(braidCrossings+12)
-                _overForwards(braidCrossings+13)
-                _underBackwards(braidCrossings+14)
-                _underBackwards(braidCrossings+15)
-                _underBackwards(braidCrossings+16)
-                _underBackwards(braidCrossings+17)
+                builder.underForwards(braidCrossings+33)
+                builder.underForwards(braidCrossings+32)
+                builder.underForwards(braidCrossings+31)
+                builder.underForwards(braidCrossings+30)
+                builder.overBackwards(braidCrossings+29)
+                builder.overBackwards(braidCrossings+28)
+                builder.overBackwards(braidCrossings+27)
+                builder.overBackwards(braidCrossings+26)
+                builder.overBackwards(braidCrossings+34)
+                builder.overBackwards(braidCrossings+36)
+                builder.underBackwards(braidCrossings+37)
+                builder.overForwards(braidCrossings+10)
+                builder.overForwards(braidCrossings+11)
+                builder.overForwards(braidCrossings+12)
+                builder.overForwards(braidCrossings+13)
+                builder.underBackwards(braidCrossings+14)
+                builder.underBackwards(braidCrossings+15)
+                builder.underBackwards(braidCrossings+16)
+                builder.underBackwards(braidCrossings+17)
 
                 # We now want to traverse upwards along thread 1.
                 downwards = False
                 currentThread = 1
             elif currentThread == 4:
-                _underBackwards(braidCrossings+34)
-                _overBackwards(braidCrossings+35)
-                _overBackwards(braidCrossings+37)
+                builder.underBackwards(braidCrossings+34)
+                builder.overBackwards(braidCrossings+35)
+                builder.overBackwards(braidCrossings+37)
 
                 # We now want to traverse upwards along thread 6.
                 downwards = False
                 currentThread = 6
             elif currentThread == 5:
-                _underBackwards(braidCrossings+36)
-                _underBackwards(braidCrossings+35)
-                _underBackwards(braidCrossings+18)
-                _underBackwards(braidCrossings+19)
-                _underBackwards(braidCrossings+20)
-                _underBackwards(braidCrossings+21)
-                _overBackwards(braidCrossings+22)
-                _overBackwards(braidCrossings+23)
-                _overBackwards(braidCrossings+24)
-                _overBackwards(braidCrossings+25)
+                builder.underBackwards(braidCrossings+36)
+                builder.underBackwards(braidCrossings+35)
+                builder.underBackwards(braidCrossings+18)
+                builder.underBackwards(braidCrossings+19)
+                builder.underBackwards(braidCrossings+20)
+                builder.underBackwards(braidCrossings+21)
+                builder.overBackwards(braidCrossings+22)
+                builder.overBackwards(braidCrossings+23)
+                builder.overBackwards(braidCrossings+24)
+                builder.overBackwards(braidCrossings+25)
 
                 # We now want to traverse upwards along thread 2.
                 downwards = False
                 currentThread = 2
             elif currentThread == 6:
-                _overForwards(braidCrossings+37)
-                _overForwards(braidCrossings+35)
-                _underForwards(braidCrossings+34)
+                builder.overForwards(braidCrossings+37)
+                builder.overForwards(braidCrossings+35)
+                builder.underForwards(braidCrossings+34)
 
                 # We now want to traverse upwards along thread 4.
                 downwards = False
                 currentThread = 4
             elif currentThread == 7:
-                _underBackwards(braidCrossings+2)
-                _underBackwards(braidCrossings+3)
-                _underBackwards(braidCrossings+4)
-                _underBackwards(braidCrossings+5)
-                _overBackwards(braidCrossings+6)
-                _overBackwards(braidCrossings+7)
-                _overBackwards(braidCrossings+8)
-                _overBackwards(braidCrossings+9)
+                builder.underBackwards(braidCrossings+2)
+                builder.underBackwards(braidCrossings+3)
+                builder.underBackwards(braidCrossings+4)
+                builder.underBackwards(braidCrossings+5)
+                builder.overBackwards(braidCrossings+6)
+                builder.overBackwards(braidCrossings+7)
+                builder.overBackwards(braidCrossings+8)
+                builder.overBackwards(braidCrossings+9)
 
                 # We now want to traverse upwards along thread 0.
                 downwards = False
@@ -235,18 +196,18 @@ def _parallel4PDImpl( braid, threads, widths ):
                 if s > 0:
                     # Positive crossing.
                     if currentThread == s - 1:
-                        _overForwards(i)
+                        builder.overForwards(i)
                         currentThread += 1
                     elif currentThread == s:
-                        _underBackwards(i)
+                        builder.underBackwards(i)
                         currentThread -= 1
                 elif s < 0:
                     # Negative crossing.
                     if currentThread == -s - 1:
-                        _underBackwards(i)
+                        builder.underBackwards(i)
                         currentThread += 1
                     elif currentThread == -s:
-                        _overBackwards(i)
+                        builder.overBackwards(i)
                         currentThread -= 1
                 else:
                     raise ValueError()
@@ -255,113 +216,113 @@ def _parallel4PDImpl( braid, threads, widths ):
             # Before we continue traversing, we might need to go through some
             # of the 38 extra crossings.
             if currentThread == 0:
-                _underBackwards(braidCrossings+9)
-                _overForwards(braidCrossings+17)
-                _underBackwards(braidCrossings+25)
-                _overForwards(braidCrossings+33)
-                _underBackwards(braidCrossings+26)
-                _overBackwards(braidCrossings+18)
-                _underBackwards(braidCrossings+10)
-                _overBackwards(braidCrossings+2)
-                _overForwards(braidCrossings)
+                builder.underBackwards(braidCrossings+9)
+                builder.overForwards(braidCrossings+17)
+                builder.underBackwards(braidCrossings+25)
+                builder.overForwards(braidCrossings+33)
+                builder.underBackwards(braidCrossings+26)
+                builder.overBackwards(braidCrossings+18)
+                builder.underBackwards(braidCrossings+10)
+                builder.overBackwards(braidCrossings+2)
+                builder.overForwards(braidCrossings)
 
                 # We now want to traverse downwards along thread 6.
                 downwards = True
                 currentThread = 6
             elif currentThread == 1:
-                _underBackwards(braidCrossings+8)
-                _overForwards(braidCrossings+16)
-                _underBackwards(braidCrossings+24)
-                _overForwards(braidCrossings+32)
-                _underBackwards(braidCrossings+27)
-                _overBackwards(braidCrossings+19)
-                _underBackwards(braidCrossings+11)
-                _overBackwards(braidCrossings+3)
-                _underBackwards(braidCrossings)
+                builder.underBackwards(braidCrossings+8)
+                builder.overForwards(braidCrossings+16)
+                builder.underBackwards(braidCrossings+24)
+                builder.overForwards(braidCrossings+32)
+                builder.underBackwards(braidCrossings+27)
+                builder.overBackwards(braidCrossings+19)
+                builder.underBackwards(braidCrossings+11)
+                builder.overBackwards(braidCrossings+3)
+                builder.underBackwards(braidCrossings)
 
                 # We now want to traverse downwards along thread 7.
                 downwards = True
                 currentThread = 7
             elif currentThread == 2:
-                _underBackwards(braidCrossings+7)
-                _overForwards(braidCrossings+15)
-                _underBackwards(braidCrossings+23)
-                _overForwards(braidCrossings+31)
-                _underBackwards(braidCrossings+28)
-                _overBackwards(braidCrossings+20)
-                _underBackwards(braidCrossings+12)
-                _overBackwards(braidCrossings+4)
-                _overForwards(braidCrossings+1)
+                builder.underBackwards(braidCrossings+7)
+                builder.overForwards(braidCrossings+15)
+                builder.underBackwards(braidCrossings+23)
+                builder.overForwards(braidCrossings+31)
+                builder.underBackwards(braidCrossings+28)
+                builder.overBackwards(braidCrossings+20)
+                builder.underBackwards(braidCrossings+12)
+                builder.overBackwards(braidCrossings+4)
+                builder.overForwards(braidCrossings+1)
 
                 # We now want to traverse downwards along thread 4.
                 downwards = True
                 currentThread = 4
             elif currentThread == 3:
-                _underBackwards(braidCrossings+6)
-                _overForwards(braidCrossings+14)
-                _underBackwards(braidCrossings+22)
-                _overForwards(braidCrossings+30)
-                _underBackwards(braidCrossings+29)
-                _overBackwards(braidCrossings+21)
-                _underBackwards(braidCrossings+13)
-                _overBackwards(braidCrossings+5)
-                _underBackwards(braidCrossings+1)
+                builder.underBackwards(braidCrossings+6)
+                builder.overForwards(braidCrossings+14)
+                builder.underBackwards(braidCrossings+22)
+                builder.overForwards(braidCrossings+30)
+                builder.underBackwards(braidCrossings+29)
+                builder.overBackwards(braidCrossings+21)
+                builder.underBackwards(braidCrossings+13)
+                builder.overBackwards(braidCrossings+5)
+                builder.underBackwards(braidCrossings+1)
 
                 # We now want to traverse downwards along thread 5.
                 downwards = True
                 currentThread = 5
             elif currentThread == 4:
-                _overBackwards(braidCrossings+1)
-                _overForwards(braidCrossings+4)
-                _underForwards(braidCrossings+12)
-                _overForwards(braidCrossings+20)
-                _underForwards(braidCrossings+28)
-                _overBackwards(braidCrossings+31)
-                _underForwards(braidCrossings+23)
-                _overBackwards(braidCrossings+15)
-                _underForwards(braidCrossings+7)
+                builder.overBackwards(braidCrossings+1)
+                builder.overForwards(braidCrossings+4)
+                builder.underForwards(braidCrossings+12)
+                builder.overForwards(braidCrossings+20)
+                builder.underForwards(braidCrossings+28)
+                builder.overBackwards(braidCrossings+31)
+                builder.underForwards(braidCrossings+23)
+                builder.overBackwards(braidCrossings+15)
+                builder.underForwards(braidCrossings+7)
 
                 # We now want to traverse downwards along thread 2.
                 downwards = True
                 currentThread = 2
             elif currentThread == 5:
-                _underForwards(braidCrossings+1)
-                _overForwards(braidCrossings+5)
-                _underForwards(braidCrossings+13)
-                _overForwards(braidCrossings+21)
-                _underForwards(braidCrossings+29)
-                _overBackwards(braidCrossings+30)
-                _underForwards(braidCrossings+22)
-                _overBackwards(braidCrossings+14)
-                _underForwards(braidCrossings+6)
+                builder.underForwards(braidCrossings+1)
+                builder.overForwards(braidCrossings+5)
+                builder.underForwards(braidCrossings+13)
+                builder.overForwards(braidCrossings+21)
+                builder.underForwards(braidCrossings+29)
+                builder.overBackwards(braidCrossings+30)
+                builder.underForwards(braidCrossings+22)
+                builder.overBackwards(braidCrossings+14)
+                builder.underForwards(braidCrossings+6)
 
                 # We now want to traverse downwards along thread 3.
                 downwards = True
                 currentThread = 3
             elif currentThread == 6:
-                _overBackwards(braidCrossings)
-                _overForwards(braidCrossings+2)
-                _underForwards(braidCrossings+10)
-                _overForwards(braidCrossings+18)
-                _underForwards(braidCrossings+26)
-                _overBackwards(braidCrossings+33)
-                _underForwards(braidCrossings+25)
-                _overBackwards(braidCrossings+17)
-                _underForwards(braidCrossings+9)
+                builder.overBackwards(braidCrossings)
+                builder.overForwards(braidCrossings+2)
+                builder.underForwards(braidCrossings+10)
+                builder.overForwards(braidCrossings+18)
+                builder.underForwards(braidCrossings+26)
+                builder.overBackwards(braidCrossings+33)
+                builder.underForwards(braidCrossings+25)
+                builder.overBackwards(braidCrossings+17)
+                builder.underForwards(braidCrossings+9)
 
                 # We now want to traverse downwards along thread 0.
                 downwards = True
                 currentThread = 0
             elif currentThread == 7:
-                _underForwards(braidCrossings)
-                _overForwards(braidCrossings+3)
-                _underForwards(braidCrossings+11)
-                _overForwards(braidCrossings+19)
-                _underForwards(braidCrossings+27)
-                _overBackwards(braidCrossings+32)
-                _underForwards(braidCrossings+24)
-                _overBackwards(braidCrossings+16)
-                _underForwards(braidCrossings+8)
+                builder.underForwards(braidCrossings)
+                builder.overForwards(braidCrossings+3)
+                builder.underForwards(braidCrossings+11)
+                builder.overForwards(braidCrossings+19)
+                builder.underForwards(braidCrossings+27)
+                builder.overBackwards(braidCrossings+32)
+                builder.underForwards(braidCrossings+24)
+                builder.overBackwards(braidCrossings+16)
+                builder.underForwards(braidCrossings+8)
 
                 # We now want to traverse downwards along thread 1.
                 downwards = True
@@ -369,18 +330,7 @@ def _parallel4PDImpl( braid, threads, widths ):
 
         # Are we done?
         if downwards and currentThread == 0:
-            # We are back to the start, so we need to backtrack and fix the
-            # most recent strand.
-            data["totalStrands"] -= 1
-            pd[ data["backtrack"][0] ][ data["backtrack"][1] ] = 1
-
-            # We might also need to fix some overcrossing strands.
-            for i in overcrossingSwap:
-                pd[i][1], pd[i][3] = pd[i][3], pd[i][1]
-
-            # All done!
-            return pd
-
+            break
     # End of traversal loop.
-    # We should never reach this point.
-    raise RuntimeError()
+    builder.finalClean()
+    return builder.pd()

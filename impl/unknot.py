@@ -9,7 +9,7 @@ import snappy
 from timeit import default_timer
 from sys import argv, stdout
 from simplify import simplifyLevel
-from impl.parallel4 import parallel4PD
+from impl.pd import PDBuilder
 
 
 def attemptHardUnknot(cycleBraids=False):
@@ -61,7 +61,6 @@ def attemptHardUnknot(cycleBraids=False):
                     oldBraid[:maxRunStartIndex] )
 
     # Try composing.
-#    pd = parallel4PD(*braids)
     pd = knobAndBitePD(*braids)
     candidateDiagram = snappy.Link(pd)
     simplified = True
@@ -95,29 +94,22 @@ def knobAndBitePD( firstBraid, secondBraid ):
 
     # overlayBraids() populates the strands list.
     overlaidBraid = overlayBraids( *[ doubleBraid(b) for b in braids ] )
-    return _knobAndBitePDImpl( overlaidBraid, strands, widths )
+    return _knobAndBitePDImpl(overlaidBraid)
 
 
-def _knobAndBitePDImpl( braid, threads, widths ):
-    #TODO With the specific construction below, we should know exactly when
-    #       the traversal of the knot is about to end, and so the book-keeping
-    #       with the backtrack variable should be unnecessary.
-
+def _knobAndBitePDImpl(braid):
     # Crossings coming from the braid word are indexed in the same order as
     # their corresponding elements in the braid word. We then have 9
     # additional crossings to realise the knob and bite construction.
     braidCrossings = len(braid)
     totalCrossings = braidCrossings + 9
-    pd = [ [None,None,None,None] for _ in range(totalCrossings) ]
-    overcrossingSwap = set()
+    builder = PDBuilder(totalCrossings)
 
     # Traverse "threads" of the braid. (Here we use the word "thread" to
     # distinguish them from "strands" of the knot diagram.)
     currentThread = 0
-    totalStrands = 1
     downwards = True
     while True:     # Loop to traverse threads.
-        backtrack = None
         if downwards:
             # Traverse currentThread downwards.
             for i in range(braidCrossings):
@@ -128,47 +120,19 @@ def _knobAndBitePDImpl( braid, threads, widths ):
                 if s > 0:
                     # Positive crossing.
                     if currentThread == s - 1:
-                        # Undercrossing strand.
-                        pd[i][0] = totalStrands
-                        totalStrands += 1
-                        pd[i][2] = totalStrands
-                        backtrack = (i,2)
+                        builder.underForwards(i)
                         currentThread += 1
-                        # This strand is coming in from above, so the
-                        # overcrossing strand won't need to be fixed
-                        # later.
                     elif currentThread == s:
-                        # Overcrossing strand.
-                        # We assume for now that the undercrossing strand
-                        # will come in from above, and we will fix this
-                        # later if necessary.
-                        pd[i][3] = totalStrands
-                        totalStrands += 1
-                        pd[i][1] = totalStrands
-                        backtrack = (i,1)
+                        builder.overBackwards(i)
                         currentThread -= 1
                 elif s < 0:
                     # Negative crossing.
                     if currentThread == -s - 1:
-                        # Overcrossing strand.
-                        # We assume for now that the undercrossing strand
-                        # will come in from above, and we will fix this
-                        # later if necessary.
-                        pd[i][1] = totalStrands
-                        totalStrands += 1
-                        pd[i][3] = totalStrands
-                        backtrack = (i,3)
+                        builder.overForwards(i)
                         currentThread += 1
                     elif currentThread == -s:
-                        # Undercrossing strand.
-                        pd[i][0] = totalStrands
-                        totalStrands += 1
-                        pd[i][2] = totalStrands
-                        backtrack = (i,2)
+                        builder.underForwards(i)
                         currentThread -= 1
-                        # This strand is coming in from above, so the
-                        # overcrossing strand won't need to be fixed
-                        # later.
                 else:
                     raise ValueError()
 
@@ -176,153 +140,37 @@ def _knobAndBitePDImpl( braid, threads, widths ):
             # braid. Before we continue traversing, we might need to go
             # through some of the 9 extra crossings.
             if currentThread == 0:
-                # Overcrossing strand at extra crossing 4.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 8, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 4
-                pd[i][1] = totalStrands
-                totalStrands += 1
-                pd[i][3] = totalStrands
-
-                # Overcrossing strand at extra crossing 3.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 7, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 3
-                pd[i][1] = totalStrands
-                totalStrands += 1
-                pd[i][3] = totalStrands
-
-                # Undercrossing strand at extra crossing 2.
-                # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 2
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-
-                # Undercrossing strand at extra crossing 1.
-                # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 1
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                backtrack = (i,2)
+                builder.overForwards(braidCrossings+4)
+                builder.overForwards(braidCrossings+3)
+                builder.underForwards(braidCrossings+2)
+                builder.underForwards(braidCrossings+1)
 
                 # We now want to traverse upwards along thread 3.
                 downwards = False
                 currentThread = 3
             elif currentThread == 1:
-                # Undercrossing strand at extra crossing 8.
-                # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 8
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-
-                # Undercrossing strand at extra crossing 7.
-                # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 7
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-
-                # Overcrossing strand at extra crossing 6.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 2, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 6
-                pd[i][3] = totalStrands
-                totalStrands += 1
-                pd[i][1] = totalStrands
-
-                # Overcrossing strand at extra crossing 5.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 1, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 5
-                pd[i][3] = totalStrands
-                totalStrands += 1
-                pd[i][1] = totalStrands
-                backtrack = (i,1)
+                builder.underForwards(braidCrossings+8)
+                builder.underForwards(braidCrossings+7)
+                builder.overBackwards(braidCrossings+6)
+                builder.overBackwards(braidCrossings+5)
 
                 # We now want to traverse upwards along thread 2.
                 downwards = False
                 currentThread = 2
             elif currentThread == 2:
-                # Overcrossing strand at extra crossing 5.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 1, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 5
-                pd[i][1] = totalStrands
-                totalStrands += 1
-                pd[i][3] = totalStrands
-
-                # Overcrossing strand at extra crossing 6.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 2, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 6
-                pd[i][1] = totalStrands
-                totalStrands += 1
-                pd[i][3] = totalStrands
-
-                # Undercrossing strand at extra crossing 7.
-                # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 7
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                overcrossingSwap.add(i)
-
-                # Undercrossing strand at extra crossing 8.
-                # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 8
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                overcrossingSwap.add(i)
-                backtrack = (i,2)
+                builder.overForwards(braidCrossings+5)
+                builder.overForwards(braidCrossings+6)
+                builder.underBackwards(braidCrossings+7)
+                builder.underBackwards(braidCrossings+8)
 
                 # We now want to traverse upwards along thread 1.
                 downwards = False
                 currentThread = 1
             elif currentThread == 3:
-                # Undercrossing strand at extra crossing 1.
-                # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 1
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                overcrossingSwap.add(i)
-
-                # Undercrossing strand at extra crossing 2.
-                # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 2
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                overCrossingSwap.add(i)
-
-                # Overcrossing strand at extra crossing 3.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 7, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 3
-                pd[i][3] = totalStrands
-                totalStrands += 1
-                pd[i][1] = totalStrands
-
-                # Overcrossing strand at extra crossing 4.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 8, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 4
-                pd[i][3] = totalStrands
-                totalStrands += 1
-                pd[i][1] = totalStrands
-                backtrack = (i,1)
+                builder.underBackwards(braidCrossings+1)
+                builder.underBackwards(braidCrossings+2)
+                builder.overBackwards(braidCrossings+3)
+                builder.overBackwards(braidCrossings+4)
 
                 # We now want to traverse upwards along thread 0.
                 downwards = False
@@ -337,46 +185,18 @@ def _knobAndBitePDImpl( braid, threads, widths ):
                 if s > 0:
                     # Positive crossing.
                     if currentThread == s - 1:
-                        # Overcrossing strand.
-                        # We assume for now that the undercrossing strand
-                        # will come in from above, and we will fix this
-                        # later if necessary.
-                        pd[i][1] = totalStrands
-                        totalStrands += 1
-                        pd[i][3] = totalStrands
-                        backtrack = (i,3)
+                        builder.overForwards(i)
                         currentThread += 1
                     elif currentThread == s:
-                        # Undercrossing strand.
-                        pd[i][0] = totalStrands
-                        totalStrands += 1
-                        pd[i][2] = totalStrands
-                        backtrack = (i,2)
+                        builder.underBackwards(i)
                         currentThread -= 1
-                        # This strand is coming in from below, so we will
-                        # need to fix the overcrossing strand later.
-                        overcrossingSwap.add(i)
                 elif s < 0:
                     # Negative crossing.
                     if currentThread == -s - 1:
-                        # Undercrossing strand.
-                        pd[i][0] = totalStrands
-                        totalStrands += 1
-                        pd[i][2] = totalStrands
-                        backtrack = (i,2)
+                        builder.underBackwards(i)
                         currentThread += 1
-                        # This strand is coming in from below, so we will
-                        # need to fix the overcrossing strand later.
-                        overcrossingSwap.add(i)
                     elif currentThread == -s:
-                        # Overcrossing strand.
-                        # We assume for now that the undercrossing strand
-                        # will come in from above, and we will fix this
-                        # later if necessary.
-                        pd[i][3] = totalStrands
-                        totalStrands += 1
-                        pd[i][1] = totalStrands
-                        backtrack = (i,1)
+                        builder.overBackwards(i)
                         currentThread -= 1
                 else:
                     raise ValueError()
@@ -385,186 +205,41 @@ def _knobAndBitePDImpl( braid, threads, widths ):
             # Before we continue traversing, we might need to go through some
             # of the 9 extra crossings.
             if currentThread == 0:
-                # Undercrossing strand at extra crossing 4.
-                # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 4
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                overcrossingSwap.add(i)
-
-                # Overcrossing strand at extra crossing 8.
-                # We assume for now that the undercrossing strand will come in
-                # from the bottom of thread 1, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 8
-                pd[i][1] = totalStrands
-                totalStrands += 1
-                pd[i][3] = totalStrands
-
-                # Undercrossing strand at extra crossing 5.
-                # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 5
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                overcrossingSwap.add(i)
-
-                # Overcrossing strand at extra crossing 1.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 2, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 1
-                pd[i][3] = totalStrands
-                totalStrands += 1
-                pd[i][1] = totalStrands
-
-                # Overcrossing strand at extra crossing 0.
-                # We assume for now that the undercrossing strand will come in
-                # from the top of thread 3, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 0
-                pd[i][1] = totalStrands
-                totalStrands += 1
-                pd[i][3] = totalStrands
-                backtrack = (i,3)
+                builder.underBackwards(braidCrossings+4)
+                builder.overForwards(braidCrossings+8)
+                builder.underBackwards(braidCrossings+5)
+                builder.overBackwards(braidCrossings+1)
+                builder.overForwards(braidCrossings+0)
 
                 # We now want to traverse downwards along thread 2.
                 downwards = True
                 currentThread = 2
             elif currentThread == 1:
-                # Undercrossing strand at extra crossing 3.
-                # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 3
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                overcrossingSwap.add(i)
-
-                # Overcrossing strand at extra crossing 7.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 8, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 7
-                pd[i][1] = totalStrands
-                totalStrands += 1
-                pd[i][3] = totalStrands
-
-                # Undercrossing strand at extra crossing 6.
-                # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 6
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                overcrossingSwap.add(i)
-
-                # Overcrossing strand at extra crossing 2.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 3, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 2
-                pd[i][3] = totalStrands
-                totalStrands += 1
-                pd[i][1] = totalStrands
-
-                # Undercrossing strand at extra crossing 0.
-                # We will need to adjust the overcrossing strand later.
-                i = braidCrossings + 0
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                overcrossingSwap.add(i)
-                backtrack = (i,2)
+                builder.underBackwards(braidCrossings+3)
+                builder.overForwards(braidCrossings+7)
+                builder.underBackwards(braidCrossings+6)
+                builder.overBackwards(braidCrossings+2)
+                builder.underBackwards(braidCrossings+0)
 
                 # We now want to traverse downwards along thread 3.
                 downwards = True
                 currentThread = 3
             elif currentThread == 2:
-                # Overcrossing strand at extra crossing 0.
-                # We assume for now that the undercrossing strand will come in
-                # from the top of thread 3, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 0
-                pd[i][3] = totalStrands
-                totalStrands += 1
-                pd[i][1] = totalStrands
-
-                # Overcrossing strand at extra crossing 1.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 2, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 1
-                pd[i][1] = totalStrands
-                totalStrands += 1
-                pd[i][3] = totalStrands
-
-                # Undercrossing strand at extra crossing 5.
-                # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 5
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-
-                # Overcrossing strand at extra crossing 8.
-                # We assume for now that the undercrossing strand will come in
-                # from the bottom of thread 1, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 8
-                pd[i][3] = totalStrands
-                totalStrands += 1
-                pd[i][1] = totalStrands
-
-                # Undercrossing strand at extra crossing 4.
-                # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 4
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                backtrack = (i,2)
+                builder.overBackwards(braidCrossings+0)
+                builder.overForwards(braidCrossings+1)
+                builder.underForwards(braidCrossings+5)
+                builder.overBackwards(braidCrossings+8)
+                builder.underForwards(braidCrossings+4)
 
                 # We now want to traverse downwards along thread 0.
                 downwards = True
                 currentThread = 0
             elif currentThread == 3:
-                # Undercrossing strand at extra crossing 0.
-                # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 0
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-
-                # Overcrossing strand at extra crossing 2.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 3, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 2
-                pd[i][1] = totalStrands
-                totalStrands += 1
-                pd[i][3] = totalStrands
-
-                # Undercrossing strand at extra crossing 6.
-                # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 6
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-
-                # Overcrossing strand at extra crossing 7.
-                # We assume for now that the undercrossing strand will come in
-                # from extra crossing 8, and we will fix this later if
-                # necessary.
-                i = braidCrossings + 7
-                pd[i][3] = totalStrands
-                totalStrands += 1
-                pd[i][1] = totalStrands
-
-                # Undercrossing strand at extra crossing 3.
-                # No adjustment needed for the overcrossing strand.
-                i = braidCrossings + 3
-                pd[i][0] = totalStrands
-                totalStrands += 1
-                pd[i][2] = totalStrands
-                backtrack = (i,2)
+                builder.underForwards(braidCrossings+0)
+                builder.overForwards(braidCrossings+2)
+                builder.underForwards(braidCrossings+6)
+                builder.overBackwards(braidCrossings+7)
+                builder.underForwards(braidCrossings+3)
 
                 # We now want to traverse downwards along thread 1.
                 downwards = True
@@ -572,21 +247,10 @@ def _knobAndBitePDImpl( braid, threads, widths ):
 
         # Are we done?
         if downwards and currentThread == 0:
-            # We are back to the start, so we need to backtrack and fix the
-            # most recent strand.
-            totalStrands -= 1
-            pd[ backtrack[0] ][ backtrack[1] ] = 1
-
-            # We might also need to fix some overcrossing strands.
-            for i in overcrossingSwap:
-                pd[i][1], pd[i][3] = pd[i][3], pd[i][1]
-
-            # All done!
-            return pd
-
+            break
     # End of traversal loop.
-    # We should never reach this point.
-    raise RuntimeError()
+    builder.finalClean()
+    return builder.pd()
 
 
 if __name__ == "__main__":
