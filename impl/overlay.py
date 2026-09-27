@@ -29,7 +29,7 @@ def overlayPD( *braids, marionette=False ):
     numSummands = len(braids)
     widths = [ braidWidth(b) for b in braids ]
     strands = [ (0,ii) for ii in range( widths[0] ) ]
-    compBraid = overlayBraids( *braids, marionette )
+    compBraid = overlayBraids( *braids, marionette=marionette )
 
     # To build the desired composite knot, we take appropriate pairs of
     # strands of compBraid and join them to each other (rather than simply
