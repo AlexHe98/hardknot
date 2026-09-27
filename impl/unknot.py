@@ -2,14 +2,14 @@
 Construct candidate hard diagrams of unknots using the knob and bite
 construction.
 """
-from aux.braid import braidWidth, doubleBraid
-from overlay import overlayBraids
 from regina import *
 import snappy
 from timeit import default_timer
 from sys import argv, stdout
-from simplify import simplifyLevel
+from aux.braid import braidWidth, doubleBraid
+from impl.overlay import overlayBraids
 from impl.pd import PDBuilder
+from simplify import simplifyLevel
 
 
 def attemptHardUnknot(cycleBraids=False):
