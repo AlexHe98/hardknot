@@ -7,7 +7,7 @@ class PDBuilder:
     """
     Helper class for building a PD code.
     """
-    def __init__( self, numCrossings ):
+    def __init__( self, numCrossings=0 ):
         """
         Initialises a PDBuilder for building a PD code for a knot or link
         with the given number of crossings.
@@ -16,6 +16,13 @@ class PDBuilder:
         self._overcrossingSwap = set()
         self._totalStrands = 1
         self._backtrack = None
+        return
+
+    def newCrossing(self):
+        """
+        Adds a single new crossing to the PD code under construction.
+        """
+        self._pd.append( [None,None,None,None] )
         return
 
     def pd(self):
