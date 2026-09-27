@@ -86,9 +86,38 @@ def glueKnotExteriors( myKnot, yourKnot, simplify=True ):
 
 
 if __name__ == "__main__":
+    RandomEngine.reseedWithHardware()
     myKnotSig = sys.argv[1]
     try:
         yourKnotSig = sys.argv[2]
     except IndexError:
         yourKnotSig = "eabcdbadcvbZa"   # Figure-eight knot.
-    print( glueKnotExteriors( Link(myKnotSig), Link(yourKnotSig) ).isoSig() )
+    attemptedHardTriSig = glueKnotExteriors(
+            Link(myKnotSig), Link(yourKnotSig) ).isoSig()
+    print(attemptedHardTriSig)
+    tri = Triangulation3(attemptedHardTriSig)
+    print( f"Size: {tri.size()}" )
+    sys.stdout.flush()
+
+    # See if the triangulation really is hard.
+    MAX_CONSEC_FAILURES = 3
+    try:
+        simplifiedNow = tri.simplifyUpDown(512)
+    except AttributeError:
+        sys.exit()
+    else:
+        if simplifiedNow:
+            failures = 0
+        else:
+            failures = 1
+        print( f"Size: {tri.size()}" )
+        sys.stdout.flush()
+        while failures < MAX_CONSEC_FAILURES:
+            simplifiedNow = tri.simplifyUpDown(512)
+            if simplifiedNow:
+                failures = 0
+            else:
+                failures += 1
+            print( f"Size: {tri.size()}" )
+            sys.stdout.flush()
+    print( tri.isoSig() )
