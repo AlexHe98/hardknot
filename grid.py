@@ -307,6 +307,21 @@ def gridToPD(coords):
     return builder.pd()
 
 
+def formatGridDiagram(coords):
+    """
+    Converts the given grid diagram coordinates into a string in a standard
+    format.
+
+    In detail, the string will be a semicolon-separated list of strings of
+    the form "(x,y)" (with no spaces), where each (x, y) is one of the
+    coordinates specifying a corner of the grid diagram.
+    """
+    ans = ""
+    for x, y in coords:
+        ans += f"({x},{y});"
+    return ans[:-1]
+
+
 def _vertexIndicesByXY(vertices):
     verticesByX = dict()
     verticesByY = dict()
@@ -338,6 +353,7 @@ class _Crossing(NamedTuple):
 
 
 if __name__ == "__main__":
+    # Try to parse user input as a knot.
     data = sys.argv[1]
     try:
         snappyLink = snappy.Link(data)
@@ -351,8 +367,15 @@ if __name__ == "__main__":
     if reginaLink.countComponents() != 1:
         print( "At present, we only work with knots!" )
         sys.exit()
+
+    # Provide option to specify a file to save the output.
+    try:
+        filename = sys.argv[2]
+    except IndexError:
+        filename = None
+
+    # Convert to grid diagram and do a quick sanity check.
     coords = gridDiagramCoordinates(snappyLink)
-    print(coords)
 
     # Sanity check.
     recon = gridToPD(coords)
@@ -364,3 +387,11 @@ if __name__ == "__main__":
     actualSig = Link.fromPD(recon).knotSig(
             allowReflection, allowReversal, allowRotation )
     assert expectedSig == actualSig
+
+    # Output
+    output = formatGridDiagram(coords)
+    print(output)
+    if filename is None:
+        sys.exit()
+    with open( filename, 'x' ) as file:
+        file.write( f"{output}\n" )
