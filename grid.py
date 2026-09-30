@@ -11,7 +11,8 @@ from impl.pd import PDBuilder
 
 def gridDiagramCoordinates(link):
     """
-    Converts the given SnapPy Link into grid diagram coordinates.
+    Converts the given SnapPy Link into a list of coordinates for corners of
+    a grid diagram, sorted in order of traversal.
     """
     vertices, arrows, crossings = OrthogonalLinkDiagram(link).plink_data()
 
@@ -217,12 +218,15 @@ def gridDiagramCoordinates(link):
             newCrossings.append( _Crossing(
                 newX, newY, newLeft, newBottom, newRight, newTop ) )
         crossingsToRotate = newCrossings
-    return list( sorted(reducedVertices) )
+
+    # Sort in order of traversal.
+    return list( _traverseCorners(reducedVertices) )
 
 
-def gridToPD(coords):
+def gridStrandEnds(coords):
     """
-    Converts the given grid diagram coordinates into a PD code.
+    Returns a pair of dictionaries describing the sorted ends of the vertical
+    strands and of the horizontal strands.
     """
     verticalStrandEnds = dict()
     horizontalStrandEnds = dict()
@@ -247,60 +251,96 @@ def gridToPD(coords):
                 ends.append(x)
         else:
             horizontalStrandEnds[y] = [x]
+    return verticalStrandEnds, horizontalStrandEnds
 
-    # Traverse the diagram and build the PD code.
-    builder = PDBuilder()   # Initially no crossings.
-    crossingIndex = dict()
-    startX, startY = coords[0]
+
+def _traverseCorners(coords):
+    """
+    Yields, in order of traversal, all the corners of the grid diagram
+    described by the given coordinates.
+    """
+    for x, y, _ in _traverseCoords(coords):
+        yield (x, y)
+    return
+
+
+def _traverseCoords(coords):
+    verticalStrandEnds, horizontalStrandEnds = gridStrandEnds(coords)
+    startX, startY = 0, verticalStrandEnds[0][0]
     currentX, currentY = startX, startY
     while True:
         # Traverse vertical strand.
+        crossingsAlongStrand = []
         for nextY in verticalStrandEnds[currentX]:
             if nextY != currentY:
                 break
         step = 1 if nextY > currentY else -1
         for y in range( currentY + step, nextY, step ):
             left, right = horizontalStrandEnds[y]
-            if left > currentX or right < currentX:
-                continue
-
-            # Found a crossing! Assume for now that the lower strand comes in
-            # from the left. Running builder.finalClean() at the end will fix
-            # this if necessary.
-            crossing = ( currentX, y )
-            if crossing not in crossingIndex:
-                crossingIndex[crossing] = len(crossingIndex)
-                builder.newCrossing()
-            if step > 0:
-                builder.overForwards( crossingIndex[crossing] )
-            else:
-                builder.overBackwards( crossingIndex[crossing] )
+            if left < currentX and right > currentX:
+                crossingsAlongStrand.append( ( currentX, y ) )
+        yield currentX, currentY, crossingsAlongStrand
+        currentY = nextY
 
         # Traverse horizontal strand.
-        currentY = nextY
+        crossingsAlongStrand = []
         for nextX in horizontalStrandEnds[currentY]:
             if nextX != currentX:
                 break
         step = 1 if nextX > currentX else -1
         for x in range( currentX + step, nextX, step ):
             bottom, top = verticalStrandEnds[x]
-            if bottom > currentY or top < currentY:
-                continue
+            if bottom < currentY and top > currentY:
+                crossingsAlongStrand.append( ( x, currentY ) )
+        yield currentX, currentY, crossingsAlongStrand
+        currentX = nextX
 
-            # Found a crossing!
-            crossing = ( x, currentY )
+        # Have we finished the traversal?
+        if currentX == startX:
+            assert currentY == startY
+            break
+    return
+
+
+def gridToPD(coords):
+    """
+    Converts the given grid diagram coordinates into a PD code.
+    """
+    verticalStrandEnds, horizontalStrandEnds = gridStrandEnds(coords)
+
+    # Traverse the diagram and build the PD code.
+    builder = PDBuilder()   # Initially no crossings.
+    crossingIndex = dict()
+    traversal = _traverseCoords(coords)
+    for verticalStrand, horizontalStrand in zip( traversal, traversal ):
+        vx, vy, vCrossings = verticalStrand
+        hx, hy, hCrossings = horizontalStrand
+        assert vx == hx
+        assert vy != hy
+
+        # Traverse all overcrossings along the vertical strand.
+        #
+        # We assume for now that the understrand always comes in from the
+        # left. Running builder.finalClean() at the very end of the
+        # construction will fix this if necessary.
+        for crossing in vCrossings:
             if crossing not in crossingIndex:
                 crossingIndex[crossing] = len(crossingIndex)
                 builder.newCrossing()
-            if step > 0:
+            if vy < crossing[1]:
+                builder.overForwards( crossingIndex[crossing] )
+            else:
+                builder.overBackwards( crossingIndex[crossing] )
+
+        # Traverse all undercrossings along the horizontal strand.
+        for crossing in hCrossings:
+            if crossing not in crossingIndex:
+                crossingIndex[crossing] = len(crossingIndex)
+                builder.newCrossing()
+            if hx < crossing[0]:
                 builder.underForwards( crossingIndex[crossing] )
             else:
                 builder.underBackwards( crossingIndex[crossing] )
-
-        # Are we back at the start?
-        currentX = nextX
-        if ( currentX, currentY ) == ( startX, startY ):
-            break
 
     # Fix the last strand and the over-crossings before we return.
     builder.finalClean()
