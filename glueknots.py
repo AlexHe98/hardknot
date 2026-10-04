@@ -6,16 +6,19 @@ from regina import *
 from exterior import exteriorMeridianLongitude
 
 
-def glueKnotExteriors( myKnot, yourKnot, simplify=True ):
+def glueKnotExteriors( myKnot, yourKnot, simplify=True,
+                      useBoundaryLoops=False ):
     """
     Returns a triangulation of the closed 3-manifold obtained by gluing the
     exteriors of the given knots by exchanging meridian and longitude curves.
     """
-    myTri, myMer, myLong = exteriorMeridianLongitude(myKnot)
+    myTri, myMer, myLong = exteriorMeridianLongitude(
+            myKnot, useBoundaryLoops )
     if yourKnot == myKnot:
         yourTri, yourMer, yourLong = myTri, myMer, myLong
     else:
-        yourTri, yourMer, yourLong = exteriorMeridianLongitude(yourKnot)
+        yourTri, yourMer, yourLong = exteriorMeridianLongitude(
+                yourKnot, useBoundaryLoops )
     myBC = myTri.boundaryComponent(0)
     yourBC = yourTri.boundaryComponent(0)
 
@@ -92,8 +95,14 @@ if __name__ == "__main__":
         yourKnotSig = sys.argv[2]
     except IndexError:
         yourKnotSig = "eabcdbadcvbZa"   # Figure-eight knot.
+    try:
+        useBoundaryLoops = bool( int( sys.argv[3] ) )
+    except IndexError:
+        useBoundaryLoops = False
+    simplify = True
     attemptedHardTriSig = glueKnotExteriors(
-            Link(myKnotSig), Link(yourKnotSig) ).isoSig()
+            Link(myKnotSig), Link(yourKnotSig),
+            simplify, useBoundaryLoops ).isoSig()
     print(attemptedHardTriSig)
     tri = Triangulation3(attemptedHardTriSig)
     print( f"Size: {tri.size()}" )
