@@ -35,10 +35,21 @@ def suspension(tri):
 if __name__ == "__main__":
     sig3 = sys.argv[1]
     tri3 = Triangulation3.fromSig(sig3)
+    print()
+
+    # Print details of the given triangulation.
+    try:
+        print( tri3.neoSig() )
+    except AttributeError:
+        # neoSig() not present in Regina 7.4.1 and earlier.
+        pass
+    print( tri3.isoSig() )
+
+    # Print details of the suspension.
     susp = suspension(tri3)
     try:
-        ans = susp.neoSig()
+        print( susp.neoSig() )
     except AttributeError:
-        # For compatibility with Regina 7.4.1 and earlier.
-        ans = susp.isoSig()
-    print(ans)
+        # neoSig() not present in Regina 7.4.1 and earlier.
+        pass
+    print( susp.isoSig() )
