@@ -5,6 +5,9 @@
 #PBS -l ncpus=1
 #PBS -l mem=4GB
 #PBS -l walltime=00:00:10
+#PBS -l storage=scratch/io00
+#PBS -m abe
+#PBS -M alexander.he@sydney.edu.au
 #PBS -l wd
 
 set -e

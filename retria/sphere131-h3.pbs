@@ -1,0 +1,17 @@
+#!/bin/bash
+
+#PBS -P bo35
+#PBS -q normal
+#PBS -l ncpus=48
+#PBS -l mem=190GB
+#PBS -l walltime=20:00:00
+#PBS -l storage=scratch/bo35
+#PBS -m abe
+#PBS -M alexander.he@sydney.edu.au
+#PBS -l wd
+
+set -e
+
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/.local/lib64
+
+./retria -cdcLLvvLLLvMwvLQLMzzzwvLwMzLAvwwLzwvzwPvPLwzvAwMAvwQzPMQPMMwLPQQzPvMPQQLLAQMPQQwLQLPMQQQQQccaeaiahapakapasaqazaAarataraEatavaHaxaCaEaSaDaEaXaXaYa1a0aOa7a8aabbbWaVaWalbibWa4a4a2a5axbubvbwb8aEb+aAbdbnbdbobfbhbEbFbkbHbJbLbKbJbMbpbmbIbobGbIbNbobQbrbUbxbVbzbvbwbYbybUbWbXbWbDbDb2b3bIbRbGb0b2b5b3b4b6bObRb1bOb0b9b5b9b7bXbacVbbcccZbbccc1b2b6b5b6b+b-b+b9b-b-bbccciivkpspdkeafgkarchgbkanbhxaiivdeqaosohafvcvjlphxsdbarbrbfgltkumtamhbgefmtasxgxnxksvtohmmaojhafffdilqdasgxsxxqalntnixniusjkrngjwwffjr 3 48
