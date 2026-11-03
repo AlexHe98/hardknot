@@ -24,6 +24,14 @@ int main(int argc, char* argv[]) {
             "iso sig, height, and number of threads.\n";
         return 1;
     }
+    Triangulation<3> tri;
+    try {
+        tri = Triangulation<3>::fromSig(argv[1]);
+    } catch (const regina::InvalidArgument& ia) {
+        std::cerr << ia.what() << "\n";
+        return 1;
+    }
+    std::cout << "Triangulation size: " << tri.size() << "\n";
     int height, threads;
     try {
         height = std::stoi(argv[2]);
@@ -41,13 +49,6 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     std::cout << "Number of threads: " << threads << "\n\n";
-    Triangulation<3> tri;
-    try {
-        tri = Triangulation<3>::fromSig(argv[1]);
-    } catch (const regina::InvalidArgument& ia) {
-        std::cerr << ia.what() << "\n";
-        return 1;
-    }
 
     // Retriangulate.
     auto start = std::chrono::steady_clock::now();

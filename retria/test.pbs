@@ -8,3 +8,8 @@
 #PBS -l walltime=00:10:00
 #PBS -l storage=scratch/bo35/ah2202
 #PBS -l wd
+
+set -e
+
+regina-python ./retria cMcabbgqs 5 1
+regina-python ./retria dLQbcccaigs 1 1
