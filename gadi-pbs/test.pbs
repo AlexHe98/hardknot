@@ -1,0 +1,10 @@
+#!/bin/bash
+
+#PBS -P bo35
+#PBS -q normal
+#PBS -l ncpus=16
+#PBS -l mem=128GB
+#PBS -l jobfs=128GB
+#PBS -l walltime=00:10:00
+#PBS -l storage=scratch/bo35/ah2202
+#PBS -l wd
