@@ -1,14 +1,15 @@
 #!/bin/bash
 
-#PBS -P bo35
+#PBS -P io00
 #PBS -q normal
 #PBS -l ncpus=1
 #PBS -l mem=4GB
 #PBS -l walltime=00:00:10
-#PBS -l storage=scratch/bo35/ah2202
 #PBS -l wd
 
 set -e
+
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/.local/lib64
 
 ./retria cMcabbgqs 5 1
 ./retria dLQbcccaigs 1 1
