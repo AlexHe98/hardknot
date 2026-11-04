@@ -2,9 +2,9 @@
 
 #PBS -P bo35
 #PBS -q normal
-#PBS -l ncpus=48
-#PBS -l mem=190GB
-#PBS -l walltime=20:00:00
+#PBS -l ncpus=20
+#PBS -l mem=72GB
+#PBS -l walltime=48:00:00
 #PBS -l storage=scratch/bo35
 #PBS -m abe
 #PBS -M alexander.he@sydney.edu.au
