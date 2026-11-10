@@ -2,7 +2,8 @@
 Enumerates the triangulations within a ball in the Pachner graph, centred at
 some given triangulation.
 """
-from multiprocessing import SimpleQueue
+from multiprocessing import Queue
+from queue import Empty
 import sys
 from timeit import default_timer
 from regina import *
@@ -100,6 +101,8 @@ def pachnerNeighbours( sig, maxSize, useCompositeMoves=True ):
         # 3-2 moves.
         newTri = tri.withPachner(edge)
         if newTri is not None:
+            print("3-2 MOVE!")
+            sys.stdout.flush()
             yield newTri.isoSig()
 
         # Composite edge moves.
@@ -130,11 +133,23 @@ def ballInPachnerGraph( sig, radius, height, useCompositeMoves=True ):
     if radius < 1:
         return sphereSize
     distance = { sig: 0 }
-    toExplore = SimpleQueue()
-    toExplore.put(sig)
+    toExplore = Queue()
+    toExplore.put_nowait(sig)
     maxSize = Triangulation3.fromSig(sig).size() + height
-    while not toExplore.empty():
-        s = toExplore.get()
+    outerSphereRadius = 0
+    while True:
+        try:
+            s = toExplore.get( True, 0.001 )
+        except Empty:
+            break
+        if distance[s] > outerSphereRadius:
+            # If we're already exploring a triangulation at distance[s], then
+            # we must have finished enumerating everything at this distance.
+            outerSphereRadius = distance[s]
+            print( "Time: {:.6f}. Radius {}: {}".format(
+                default_timer() - start,
+                outerSphereRadius, sphereSize[outerSphereRadius] ) )
+            sys.stdout.flush()
         for neighbour in pachnerNeighbours( s, maxSize, useCompositeMoves ):
             if neighbour not in distance:
                 r = distance[s] + 1
@@ -144,7 +159,7 @@ def ballInPachnerGraph( sig, radius, height, useCompositeMoves=True ):
                     sphereSize[r] = 1
                 distance[neighbour] = r
                 if r < radius:
-                    toExplore.put(neighbour)
+                    toExplore.put_nowait(neighbour)
     return sphereSize
 
 
