@@ -79,7 +79,7 @@ def withPrismFlip( tri, edge ):
         if faceIndicesAroundEdge[fi] != 2:
             continue
         newTri = Triangulation3(tri)
-        newTet = tri.tetrahedron( untouchedEmb.tetrahedron().index() )
+        newTet = newTri.tetrahedron( untouchedEmb.tetrahedron().index() )
         if newTri.pachner( newTri.triangle(fi) ):
             if newTri.pachner( newTet.edge( untouchedEmb.edge() ) ):
                 return newTri
