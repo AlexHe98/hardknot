@@ -1,15 +1,259 @@
 /**
- * Attempts to find a smaller triangulation by retriangulating using Pachner
- * moves.
+ * Constructs a ball in (a truncated subgraph of) the Pachner graph.
+ *
+ * Adapted from Regina's retriangulation code.
  **/
 
 #include <chrono>
+#include <condition_variable>
 #include <iostream>
 #include <string>
 #include "triangulation/dim3.h"
 
 using regina::Edge;
 using regina::Triangulation;
+
+/**
+ * Tracks essential data about an isomorphism signature that is currently in
+ * the frontier of a Pachner graph search.
+ */
+struct FrontierSigData {
+    size_t distance;
+        /* Distance from starting triangulation. */
+    size_t visitsFromNeighbours = 0;
+        /* Number of neighbours which have visited. */
+    size_t numNeighbours = 0;
+        /* The total number of neighbours.
+
+           This should be positive. The initial value of 0 indicates that the
+           actual value is unknown. */
+};  // struct FrontierSigData
+
+/**
+ * The frontier of a search in the Pachner graph.
+ *
+ * In detail, the frontier includes any triangulation which could possibly be
+ * reached by propagating from some triangulation in the queue.
+ *
+ * This class stores (1st-generation isomorphism signatures of) the
+ * triangulations that lie in the frontier, together with their distances
+ * from the starting triangulation.
+ */
+//TODO Erase a triangulation after we have propagated from all of its
+//  neighbours (since, at that point, it is no longer in the frontier).
+class PachnerSearchFrontier :
+    private std::map<std::string, FrontierSigData> {
+    private:
+        using std::map<std::string, FrontierSigData>::emplace;
+        using std::map<std::string, FrontierSigData>::erase;
+
+    public:
+        using iterator = std::map<std::string, FrontierSigData>::iterator;
+
+        auto insertStart(const std::string& sig) {
+            return emplace( sig, FrontierSigData(0) );
+        }
+
+        auto insertDerived(const std::string& sig, const std::string& from) {
+            auto fromIt = std::map<std::string, FrontierSigData>::find(from);
+            size_t distance = 1 + fromIt->second.distance;
+            auto result = emplace( sig,
+                    FrontierSigData(1 + fromIt->second.distance) );
+            ++result.first->second.visitsFromNeighbours;
+            return result;
+        }
+
+        static const std::string& sigAt(iterator it) {
+            return it->first;
+        }
+
+        static const size_t distanceAt(iterator it) {
+            return it->second.distance;
+        }
+};  // class PachnerSearchFrontier
+
+/**
+ * Provides a multithreaded implementation for a search in the Pachner graph.
+ *
+ * The search terminates early if it encounters a triangulation with strictly
+ * fewer tetrahedra than the starting triangulation. Otherwise, it
+ * progressively searches a ball of increasing radius in a finite subgraph of
+ * the Pachner graph given by truncating everything above a certain height.
+ */
+class PachnerSearcher {
+    private:
+        /**
+         * The priority function used to choose which triangulation to
+         * process next.
+         *
+         * Currently, this prioritises triangulations with lower distance.
+         */
+        static bool lowerPriority(
+                PachnerSearchFrontier::iterator a,
+                PachnerSearchFrontier::iterator b ) {
+            // Recall that std::priority_queue prioritises items that are
+            // _later_ in the ordering. Hence, we have lower priority if the
+            // distance is bigger.
+            return ( PachnerSearchFrontier::distanceAt(a) >
+                    PachnerSearchFrontier::distanceAt(b) );
+        }
+
+    public:
+        class Lock : public std::unique_lock<std::mutex> {
+            public:
+                Lock(PachnerSearcher& self) :
+                    std::unique_lock<std::mutex>(self.mutex_) {
+                }
+        };
+
+    private:
+        // Members for managing the search.
+        const size_t maxSize_;
+        PachnerSearchFrontier frontier_;
+        std::priority_queue<typename PachnerSearchFrontier::iterator,
+            std::vector<typename PachnerSearchFrontier::iterator>,
+            decltype(&PachnerSearcher::lowerPriority)>
+                queue_;
+
+        // Members for managing multithreading.
+        unsigned nRunning_;
+        std::mutex mutex_;
+        std::condition_variable cond_;
+        bool done_;
+
+        /**
+         * \note This propagation is run outside the mutex.
+         */
+        void propagateFrom(const std::string& sig) {
+            //TODO
+        }
+
+    public:
+        PachnerSearcher(size_t maxSize) :
+            done_(false), maxSize_(maxSize), queue_(lowerPriority) {
+        }
+
+        // Make this class non-copyable.
+        PachnerSearcher(const PachnerSearcher&) = delete;
+        PachnerSearcher& operator = (
+            const PachnerSearcher& ) = delete;
+
+        /**
+         * Sets up (the 1st-generation isomorphism signature of) the
+         * triangulation from which our search will start.
+         *
+         * This should be called before any multithreading begins.
+         */
+        void seed(const std::string& initSig) {
+            queue_.push( frontier_.insertStart(initSig).first );
+        }
+
+        /**
+         * The main function for each worker thread.
+         *
+         * This should only be called by runPachnerSearch(), and this should
+         * happen after seed() has been called.
+         */
+        void processQueue() {
+            Lock lock(*this);
+            while (true) {
+                // Process the queue_ until either done_ is true, or there is
+                // nothing left to process.
+                while (! (done() || queue_.empty()) ) {
+                    auto next = queue_.top();
+                    queue_.pop();
+
+                    // We can do our expensive propagation outside the mutex,
+                    // since the C++ standard requires that insertion into a
+                    // std::map does not invalidate iterators.
+                    lock.unlock();
+                    propagateFrom( PachnerSearchFrontier::sigAt(next) );
+                    lock.lock();
+                }
+
+                // It looks like we're finished. Tell the other threads we're
+                // done, and see if one of them gives us more work to do.
+                if (notifyFinished(lock)) {
+                    return;
+                }
+            }
+        }
+
+        /**
+         * \pre The calling thread currently holds the lock on `mutex`.
+         */
+        bool done() const {
+            return done_;
+        }
+
+        /**
+         * \pre The calling thread currently holds the lock on `mutex`.
+         */
+        void setDone() {
+            done_ = true;
+        }
+
+        void runPachnerSearch(int nThreads) {
+            nRunning_ = nThreads;
+            regina::FixedArray<std::thread> threads(nThreads);
+            for (int i = 0; i < nThreads; ++i) {
+                threads[i] = std::thread(
+                        [this]() { processQueue(); } );
+            }
+            for (int i = 0; i < nThreads; ++i) {
+                threads[i].join();
+            }
+        }
+
+        /**
+         * \pre The calling thread currently holds the lock on `mutex`.
+         */
+        void wakeAllThreads() {
+            cond_.notify_all();
+        }
+
+        /**
+         * \pre The calling thread currently holds the lock on `mutex`, via
+         * the Lock object which is being passed.
+         *
+         * The lock will still be held on return, but it may be temporarily
+         * released if the thread needs to wait on other threads to complete
+         * some tasks.
+         *
+         * If this function returns \c true, it means it decremented
+         * \a nRunning_, and it should not do any further work.
+         *
+         * If this function returns \c false, it means that some other thread
+         * has given this thread more work to do.  In this case \a nRunning_
+         * is unaltered, and this thread should continue processing the
+         * work queue.
+         */
+        bool notifyFinished(Lock& lock) {
+            if (--nRunning_ == 0) {
+                // Everybody has finished.
+                // Wake up the other threads so they can exit also.
+                cond_.notify_all();
+                return true;
+            } else {
+                // We have finished, but somebody else is still running.
+                // It is possible (but not certain) that the queue will be
+                // refilled from another thread and we will need to resume
+                // processing.
+                cond_.wait(lock);
+
+                // We woke up for one of two reasons:
+                // 1) nRunning = 0, which means we are done;
+                // 2) nRunning > 0, and somebody pushed something new
+                // onto the queue.
+                if (nRunning_ == 0 || done_)
+                    return true;
+                else {
+                    ++nRunning_;
+                    return false;
+                }
+            }
+        }
+};  // class PachnerSearcher
 
 /**
  * If possible, returns the triangulation obtained by performing the
