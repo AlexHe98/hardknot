@@ -100,7 +100,7 @@ if __name__ == "__main__":
         print()
         #names, pd, comp = randomHardUnknot(workers, attempts)
         names, pd , temps, tot, processed = randomHardUnknot(workers, attempts)
-        f1 = open("Expe/Output/diag_unknot","a")
+        f1 = open("Expe/Output/pd_unknot","a")
         f1.write(str(pd)+"\n")
         f1.close()
         f2 = open("Expe/Output/names_unknot","a")
