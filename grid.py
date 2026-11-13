@@ -13,7 +13,14 @@ def gridDiagramCoordinates(link):
     """
     Converts the given SnapPy Link into a list of coordinates for corners of
     a grid diagram, sorted in order of traversal.
+
+    At present, this routine requires the given link to be a knot (i.e., a
+    one-component link).
     """
+    # At least for now, we require the link to be a knot.
+    if len(link.link_components) != 1:
+        raise ValueError( "At present, gridDiagramCoordinates() requires " +
+                         "the input to be a knot" )
     vertices, arrows, crossings = OrthogonalLinkDiagram(link).plink_data()
 
     # Implementation of plink_data() seems to place all vertices at
@@ -30,6 +37,16 @@ def gridDiagramCoordinates(link):
     xShift = 0
     for x in sorted( verticesByX.keys() ):
         currentVertices = verticesByX[x]
+
+        # We need to ensure that the currentVertices are ordered so that for
+        # each k >= 0, items (2*k) and (2*k + 1) correspond to vertices that
+        # are adjacent along the link. We mostly get this for free from
+        # _vertexIndicesByXY(), with the only possible exception being the
+        # case where we straddle the start and end of our traversal of the
+        # link component.
+        #TODO Investigate how to extend this fix for multi-component links.
+        if currentVertices[0] == 0 and currentVertices[1] != 1:
+            currentVertices = currentVertices[1:] + [0]
         assert len(currentVertices) >= 2
         assert len(currentVertices) % 2 == 0
         for k in range( len(currentVertices) // 2 ):
@@ -42,6 +59,16 @@ def gridDiagramCoordinates(link):
     yShift = 0
     for y in sorted( verticesByY.keys() ):
         currentVertices = verticesByY[y]
+
+        # We need to ensure that the currentVertices are ordered so that for
+        # each k >= 0, items (2*k) and (2*k + 1) correspond to vertices that
+        # are adjacent along the link. We mostly get this for free from
+        # _vertexIndicesByXY(), with the only possible exception being the
+        # case where we straddle the start and end of our traversal of the
+        # link component.
+        #TODO Investigate how to extend this fix for multi-component links.
+        if currentVertices[0] == 0 and currentVertices[1] != 1:
+            currentVertices = currentVertices[1:] + [0]
         assert len(currentVertices) >= 2
         assert len(currentVertices) % 2 == 0
         for k in range( len(currentVertices) // 2 ):
