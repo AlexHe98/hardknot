@@ -101,8 +101,8 @@ def pachnerNeighbours( sig, maxSize, useCompositeMoves=True ):
         # 3-2 moves.
         newTri = tri.withPachner(edge)
         if newTri is not None:
-            print("3-2 MOVE!")
-            sys.stdout.flush()
+#            print("3-2 MOVE!")
+#            sys.stdout.flush()
             yield newTri.isoSig()
 
         # Composite edge moves.
@@ -164,7 +164,7 @@ def ballInPachnerGraph( sig, radius, height, useCompositeMoves=True ):
 
 
 if __name__ == "__main__":
-    USE_COMPOSITE_MOVES = True
+    USE_COMPOSITE_MOVES = False
     sig = sys.argv[1]
     radius = int( sys.argv[2] )
     height = int( sys.argv[3] )

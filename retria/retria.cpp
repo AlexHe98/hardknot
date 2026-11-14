@@ -8,6 +8,7 @@
 #include <condition_variable>
 #include <iostream>
 #include <string>
+#include <unordered_set>
 #include "triangulation/dim3.h"
 
 using regina::Edge;
@@ -82,14 +83,51 @@ class PachnerSearchFrontier :
             ++data.visitsFromNeighbours;
             if (data.visitsFromNeighbours == data.numNeighbours) {
                 erase(result.first);
-                return {end(), result.second};
+                if (result.second) {
+                    // If data.numNeighbours was already populated with a
+                    // positive value, then we must already have previously
+                    // propagated from `sig`, which means that `sig` should
+                    // already have been part of the frontier.
+                    throw regina::ImpossibleScenario(
+                            "PachnerSearchFronier::insertDerived()" );
+                }
+                return {end(), false};
             }
             return result;
         }
 
-        //TODO Routine for updating numNeighbours of a source signature after
-        //  we have finished propagating. This routine needs to check whether
-        //  we need to remove the source from the frontier.
+        /**
+         * \pre The given `sig` is in this frontier.
+         */
+        void recordNeighbourCount(
+                const std::string& sig, size_t numNeighbours ) {
+            auto it = find(sig);
+            if (it == end()) {
+                throw regina::FailedPrecondition(
+                        "PachnerSearchFrontier::recordNeighbourCount()" );
+            }
+            FrontierSigData data = it->second;
+            data.numNeighbours = numNeighbours;
+
+            // It's possible that `sig` has already been visited by all of
+            // its neighbours, in which case it is no longer part of the
+            // frontier.
+            if (data.visitsFromNeighbours == data.numNeighbours) {
+                erase(it);
+            }
+        }
+
+        /**
+         * \pre The given `sig` is in this frontier.
+         */
+        const size_t distanceOf(const std::string& sig) {
+            auto it = find(sig);
+            if (it == end()) {
+                throw regina::FailedPrecondition(
+                        "PachnerSearchFrontier::distanceOf()" );
+            }
+            return it->second.distance;
+        }
 
         static const std::string& sigAt(iterator it) {
             return it->first;
@@ -135,13 +173,16 @@ class PachnerSearcher {
         };
 
     private:
-        // Members for managing the search.
+        // Members for managing and tracking the search.
+        const size_t initSize_;
         const size_t maxSize_;
         PachnerSearchFrontier frontier_;
         std::priority_queue<typename PachnerSearchFrontier::iterator,
             std::vector<typename PachnerSearchFrontier::iterator>,
             decltype(&PachnerSearcher::lowerPriority)>
                 queue_;
+        std::map<size_t, size_t> sphereSizes_;
+        size_t maxDistance_;
 
         // Members for managing multithreading.
         unsigned nRunning_;
@@ -149,46 +190,77 @@ class PachnerSearcher {
         std::condition_variable cond_;
         bool done_;
 
-        /**
-         * \note This propagation is run outside the mutex.
-         */
-        void propagateFrom(const std::string& sig) {
-            //TODO
-        }
+        void propagateFrom(const std::string& source) {
+            Triangulation<3> tri = Triangulation<3>::fromSig(source);
+            bool sourceAtInitSize = (tri.size() == initSize_);
+            Lock lock(*this);
+            size_t derivedDistance = 1 + frontier_.distanceOf(source);
 
-    public:
-        PachnerSearcher(size_t maxSize) :
-            done_(false), maxSize_(maxSize), queue_(lowerPriority) {
-        }
+            // Find all neighbours.
+            // This can be safely performed outside the mutex_.
+            lock.unlock();
+            std::unordered_set<std::string> neighbours;
+            size_t i;
+            for (i = 0; i < tri.countEdges(); ++i) {
+                if ( auto alt = tri.withPachner(tri.edge(i)) ) {
+                    if (sourceAtInitSize) {
+                        // We just performed a 3-2 move that reduces the
+                        // number of tetrahedra below the initSize_!
+                        lock.lock();
+                        setDone();
+                        std::cout << "Found reducing sequence of length " <<
+                            derivedDistance << "\n";
+                        return;
+                    }
+                    neighbours.insert( alt->isoSig() );
+                }
+            }
+            if (tri.size() < maxSize_) {
+                for (i = 0; i < tri.countTriangles(); ++i) {
+                    if ( auto alt = tri.withPachner(tri.triangle(i)) ) {
+                        neighbours.insert( alt->isoSig() );
+                    }
+                }
+            }
 
-        // Make this class non-copyable.
-        PachnerSearcher(const PachnerSearcher&) = delete;
-        PachnerSearcher& operator = (
-            const PachnerSearcher& ) = delete;
+            // Update the frontier according to the neighbours we found.
+            lock.lock();
+            if (done()) {
+                // Never mind. We're supposed to shut down anyway.
+                return;
+            }
+            for (const auto& sig : neighbours) {
+                auto result = frontier_.insertDerived(sig, source);
+                if (result.second) {
+                    // We have not seen this triangulation before.
+                    ++sphereSizes_[derivedDistance];
+                    if (queue_.empty()) {
+                        queue_.push(result.first);
 
-        /**
-         * Sets up (the 1st-generation isomorphism signature of) the
-         * triangulation from which our search will start.
-         *
-         * This should be called before any multithreading begins.
-         */
-        void seed(const std::string& initSig) {
-            queue_.push( frontier_.insertStart(initSig).first );
+                        // Wake up any other threads that had previously
+                        // emptied the queue_.
+                        wakeAllThreads();
+                    } else {
+                        queue_.push(result.first);
+                    }
+                }
+            }
         }
 
         /**
          * The main function for each worker thread.
-         *
-         * This should only be called by runPachnerSearch(), and this should
-         * happen after seed() has been called.
          */
         void processQueue() {
             Lock lock(*this);
             while (true) {
-                // Process the queue_ until either done_ is true, or there is
-                // nothing left to process.
+                // Process the queue_ until either done_ is true, there is
+                // nothing left to process, or the triangulation at the top
+                // of the queue is already at the maxDistance_.
                 while (! (done() || queue_.empty()) ) {
                     auto next = queue_.top();
+                    if (frontier_.distanceAt(next) == maxDistance_) {
+                        break;
+                    }
                     queue_.pop();
 
                     // We can do our expensive propagation outside the mutex,
@@ -219,18 +291,6 @@ class PachnerSearcher {
          */
         void setDone() {
             done_ = true;
-        }
-
-        void runPachnerSearch(int nThreads) {
-            nRunning_ = nThreads;
-            regina::FixedArray<std::thread> threads(nThreads);
-            for (int i = 0; i < nThreads; ++i) {
-                threads[i] = std::thread(
-                        [this]() { processQueue(); } );
-            }
-            for (int i = 0; i < nThreads; ++i) {
-                threads[i].join();
-            }
         }
 
         /**
@@ -280,6 +340,48 @@ class PachnerSearcher {
                     return false;
                 }
             }
+        }
+
+    public:
+        PachnerSearcher(const std::string& initSig, size_t height) :
+                done_(false), queue_(lowerPriority),
+                initSize_{ Triangulation<3>::fromSig(initSig).size() },
+                maxSize_{initSize_ + height} {
+            ++sphereSizes_[0];
+            queue_.push( frontier_.insertStart(initSig).first );
+        }
+
+        // Make this class non-copyable.
+        PachnerSearcher(const PachnerSearcher&) = delete;
+        PachnerSearcher& operator = (
+            const PachnerSearcher& ) = delete;
+
+        /**
+         * \return true if and only if we have found a reducing sequence of
+         * Pachner moves.
+         */
+        bool runPachnerSearch(int nThreads, size_t maxDistance) {
+            if (done() || queue_.empty()) {
+                return true;
+            }
+            nRunning_ = nThreads;
+            maxDistance_ = maxDistance;
+            regina::FixedArray<std::thread> threads(nThreads);
+            for (int i = 0; i < nThreads; ++i) {
+                threads[i] = std::thread(
+                        [this]() { processQueue(); } );
+            }
+            for (int i = 0; i < nThreads; ++i) {
+                threads[i].join();
+            }
+
+            if (! done()) {
+                // Output size of the sphere of radius maxDistance from the
+                // starting triangulation.
+                std::cout << sphereSizes_[maxDistance] <<
+                    " triangulations at distance " << maxDistance << "\n";
+            }
+            return ( done() || queue_.empty() );
         }
 };  // class PachnerSearcher
 
@@ -418,10 +520,6 @@ std::optional<Triangulation<3>> withPrismFlip(
     return {};
 }
 
-bool isSmaller(const Triangulation<3>& tri, size_t initSize) {
-    return tri.size() < initSize;
-}
-
 int main(int argc, char* argv[]) {
     // We expect precisely the following arguments:
     //  (1) Iso sig
@@ -432,9 +530,10 @@ int main(int argc, char* argv[]) {
             "iso sig, height, and number of threads.\n";
         return 1;
     }
+    const std::string sig = argv[1];
     Triangulation<3> tri;
     try {
-        tri = Triangulation<3>::fromSig(argv[1]);
+        tri = Triangulation<3>::fromSig(sig);
     } catch (const regina::InvalidArgument& ia) {
         std::cerr << ia.what() << "\n";
         return 1;
@@ -460,15 +559,13 @@ int main(int argc, char* argv[]) {
 
     // Retriangulate.
     auto start = std::chrono::steady_clock::now();
-    bool foundSmaller = tri.retriangulate( height, threads,
-            nullptr /* tracker */, isSmaller, tri.size() );
-    auto end = std::chrono::steady_clock::now();
-    std::chrono::duration<double> timeInSeconds = end - start;
-    std::cout << "Time: " << timeInSeconds << "\n";
-    if (foundSmaller) {
-        std::cout << "Successfully simplified!\n";
-    } else {
-        std::cout << "Failed to simplify\n";
+    PachnerSearcher searcher(sig, height);
+    bool done = false;
+    for (size_t distance = 1; !done; ++distance) {
+        done = searcher.runPachnerSearch(threads, distance);
+        auto end = std::chrono::steady_clock::now();
+        std::chrono::duration<double> timeInSeconds = end - start;
+        std::cout << "Time: " << timeInSeconds << "\n\n";
     }
     return 0;
 }
