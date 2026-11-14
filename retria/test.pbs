@@ -1,11 +1,11 @@
 #!/bin/bash
 
-#PBS -P io00
+#PBS -P bo35
 #PBS -q normal
-#PBS -l ncpus=1
-#PBS -l mem=4GB
-#PBS -l walltime=00:00:10
-#PBS -l storage=scratch/io00
+#PBS -l ncpus=48
+#PBS -l mem=190GB
+#PBS -l walltime=00:00:01
+#PBS -l storage=scratch/bo35
 #PBS -m abe
 #PBS -M alexander.he@sydney.edu.au
 #PBS -l wd
@@ -14,5 +14,5 @@ set -e
 
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/.local/lib64
 
-./retria cMcabbgqs 5 1
-./retria dLQbcccaigs 1 1
+# 2-tetrahedron 3-sphere.
+stdbuf -oL -eL ./retria cMcabbgqs 3 48 > /scratch/bo35/ah2202/out/test.log 2>&1
