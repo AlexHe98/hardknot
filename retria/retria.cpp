@@ -39,29 +39,57 @@ struct FrontierSigData {
  * triangulations that lie in the frontier, together with their distances
  * from the starting triangulation.
  */
-//TODO Erase a triangulation after we have propagated from all of its
-//  neighbours (since, at that point, it is no longer in the frontier).
 class PachnerSearchFrontier :
     private std::map<std::string, FrontierSigData> {
     private:
         using std::map<std::string, FrontierSigData>::emplace;
+        using std::map<std::string, FrontierSigData>::end;
         using std::map<std::string, FrontierSigData>::erase;
+        using std::map<std::string, FrontierSigData>::find;
 
     public:
         using iterator = std::map<std::string, FrontierSigData>::iterator;
 
-        auto insertStart(const std::string& sig) {
+        std::pair<iterator, bool> insertStart(const std::string& sig) {
             return emplace( sig, FrontierSigData(0) );
         }
 
-        auto insertDerived(const std::string& sig, const std::string& from) {
-            auto fromIt = std::map<std::string, FrontierSigData>::find(from);
-            size_t distance = 1 + fromIt->second.distance;
-            auto result = emplace( sig,
-                    FrontierSigData(1 + fromIt->second.distance) );
-            ++result.first->second.visitsFromNeighbours;
+        /**
+         * Inserts the isomorphism signature `sig`, which has been derived by
+         * propagating from the given `source` signature, into this frontier.
+         *
+         * If `sig` is already present, then this routine will also
+         * automatically update the number of visits to `sig` from its
+         * neighbours. Moreover, if `sig` has already been visited by all of
+         * its neighbours, then this routine will automatically remove `sig`
+         * from this frontier; in this case, the first item of the returned
+         * pair will be a past-the-end iterator of this frontier.
+         *
+         * \note This routine is not thread-safe. Calling threads are
+         * therefore responsible for ensuring that they have exclusive access
+         * to this frontier before calling this routine.
+         */
+        std::pair<iterator, bool> insertDerived(
+                const std::string& sig, const std::string& source ) {
+            auto sourceIt = find(source);
+            std::pair<iterator, bool> result = emplace( sig,
+                    FrontierSigData(1 + sourceIt->second.distance) );
+
+            // Record the fact that `sig` has just been visited by one of its
+            // neighbours. If this was the last neighbour to visit, then
+            // `sig` is no longer part of the frontier.
+            FrontierSigData data = result.first->second;
+            ++data.visitsFromNeighbours;
+            if (data.visitsFromNeighbours == data.numNeighbours) {
+                erase(result.first);
+                return {end(), result.second};
+            }
             return result;
         }
+
+        //TODO Routine for updating numNeighbours of a source signature after
+        //  we have finished propagating. This routine needs to check whether
+        //  we need to remove the source from the frontier.
 
         static const std::string& sigAt(iterator it) {
             return it->first;
