@@ -54,28 +54,73 @@ def ListToFile(l,filename):
         for x in l:
             file.write(str(x)+"\n")
 
-#def SigToTri(line):
-#    return
+def knotSigToTri(line):
+    """
+    return a triangulation of the complement of the knot association to the knot
+    signature line with boundary.
+    """
+    K = Link.fromSig(line)
+    T = K.complement()
+    T.truncateIdeal()
+    return T
+
+def FileSize(filename):
+    """
+    Number of lines in the file filename.
+    """
+    with open(filename, "r") as file:
+        filesize = len(file.readlines())
+    return filesize
+
+def recordHardUnknot(folder, kind, pd, processed, time, generated, names):
+    """
+    reccords data of generated hard unknot in folder.
+    """
+    
+    #Sanity check on book-keeping, show parameters in case it fails
+    filesize = FileSize(folder+"pd"+kind)
+    if (filesize != FileSize(folder+"data"+kind) or filesize != FileSize(folder+"sig"+kind) or filesize != FileSize(folder+"names"+kind)):
+        print("not all reccord files have same size")
+        print()
+        print(pd, processed, time, generated)
+        print()
+        raise IndexError()
+        
+    #Writing in files    
+    with open(folder+"pd"+kind,"a") as file:
+         file.write(str(pd)+"\n")
+    with open(folder+"names"+kind,"a") as file:
+         file.write(names[0]+","+names[1]+"\n")    
+    with open(folder+"data"+kind,"a") as file:
+         file.write(str(processed)+" "+str(len(pd))+" "+str(time)+" "+str(generated)+"\n")
+    with open(folder+"sig"+kind,"a") as file:
+         file.write(str(Link.fromPD(pd).knotSig())+"\n")
+
+def recordHardTorus(folder, kind, triangulation, index, tries, time, method, total_time=0):
+    """
+    reccords data of generated hard solid torus in folder.
+    """
+   
+    #Sanity check on book-keeping, show parameters in case it fails
+    filesize = FileSize(folder+"data"+kind)
+    if (filesize != FileSize(folder+"index"+kind) or filesize != FileSize(folder+"sig"+kind)):
+        print("not all reccord files have same size")
+        print()
+        print(triangulation, index, tries, time)
+        print()
+        raise IndexError()
+        
+    #Writing in files    
+    with open(folder+"sig"+kind,"a") as file:
+         file.write(triangulation.sig()+"\n")
+    #with open(folder+"encoding"+kind,"a") as file:
+    #     file.write(triangulation.tightEncoding()+"\n")
+    with open(folder+"index"+kind,"a") as file:
+         file.write(str(index+1)+"\n")    
+    with open(folder+"data"+kind,"a") as file:
+         file.write(str(triangulation.size())+" "+str(tries)+" "+str(time)+" "+method+" "+str(total_time)+"\n")
 
 if __name__ == "__main__":
-    # Try to parse user input as a knot.
     
-    try:
-        filename = sys.argv[1]
-    except IndexError:
-        filename = None
-    
-    try:
-        outname = sys.argv[2]
-    except IndexError:
-        outname = None
-  
-    S = PDFileToLists("Output/diag_unknot")
-    S = [len(x) for x in S]
-    L = FileToLists(filename)
-    L = [x[:-1] for x in L]
-    L = [x.split() for x in L]
-    data = []
-    for i in range(len(L)):
-        out = str(L[i][1])+" "+str(S[i])+" "+str(L[i][2])+" "+str(L[i][0])
-        data.append(out)
+    print()
+    print()
