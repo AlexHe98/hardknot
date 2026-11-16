@@ -34,7 +34,7 @@ if __name__ == "__main__":
         analise_size = int(argv[2])
     sample_size=0
     tmp_line = []
-    generated, processed, times = [] ,[],[]
+    size, processed, times = [] ,[],[]
 
     with open(file_name,"r") as file:
         while True:
@@ -42,13 +42,13 @@ if __name__ == "__main__":
             if not line or (len(argv)>2 and sample_size >= analise_size):
                 break
             tmp_line = line.split()
-            generated.append(int(tmp_line[0]))
-            processed.append(int(tmp_line[1]))
+            size.append(int(tmp_line[1]))
+            processed.append(int(tmp_line[0]))
             times.append(float(tmp_line[2]))
             sample_size += 1
 
     print(sample_size," elements in the sample")
     print("Average processed {} with standard deviation {}".format(average(processed), sqrt(variance(processed))))
-    print("Average generated {} with standard deviation {}".format(average(generated), sqrt(variance(generated))))
+    print("Average size {} with standard deviation {}".format(average(size), sqrt(variance(size))))
     print("Average time {} seconds with standard deviation {}".format(average(times), sqrt(variance(times))))
 
