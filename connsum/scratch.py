@@ -27,7 +27,7 @@ if __name__ == "__main__":
         # Make sure to only take the first representative of each census
         # manifold.
         mfdName, repNum = descendant.label().split( " ", 1 )
-        if repNum != ": #1":
+        if repNum != ": #1" or mfdName == "S3":
             continue
         count += 1
         if count > NUM_MANIFOLDS:
