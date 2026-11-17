@@ -16,7 +16,7 @@ from Expe.composite import attemptHardComposite
 from Expe.fileman import recordHardDiagram
 
 
-def randomHardcomposite( workers, attempts = 1, verbose=True ):
+def randomHardComposite( workers, attempts = 1, verbose=True ):
     """
     Randomly generate a candidate for a hard unknot diagram.
 
