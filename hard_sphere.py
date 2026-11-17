@@ -42,7 +42,7 @@ def fill_FigEight(tri):
     For tri a knot complement, fill the exterior with a figure
     eight knot complement swaping longitude and meridians
     """
-    Fill = Triangulation3().fromSig('kfLPfzQQdefghjiijjramkrqudaj')
+    Fill = Triangulation3().fromSig("kfLPfzQQdefghjiijjramkrqudaj")
     return glueKnotExteriors(tri,Fill)
 
 def fill_Mirror(tri):
@@ -90,7 +90,6 @@ def certifyToughness(tri, tough_cap = 25, furturHeuristic=False):
                 #if furturHeuristic:
                 #    simplified = tri.simplifyUpDown(512)
                 if not simplified:
-                    print("certified")
                     return tri
     return None
 
@@ -189,7 +188,7 @@ if __name__ == "__main__":
                     S = attemptHardSphere(Tor, code)
                     if S is not None:
                         end = default_timer()
-                        recordHardSphere("Expe/Output/Sphere/","_sphere",S, index, tries, end-start-time, method+"from_scratch", end-start)
+                        recordHardSphere("Expe/Output/Sphere/","_sphere",S, index, tries, end-start-time, method+"_from_scratch", end-start)
                         generated = True
                         break
     
