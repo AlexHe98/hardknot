@@ -14,8 +14,8 @@ import snappy
 from regina import *
 from Expe.unknot import attemptHardUnknot
 from Expe.composite import attemptHardComposite
-from Expe.fileman import FileToLists, knotSigToTri, recordHardUnknot, recordHardTorus, FileSize
-from hard_unknot import randomHardDiagram
+from Expe.fileman import FileToLists, knotSigToTri, recordHardDiagram, recordHardTorus, FileSize
+from hard_unknot import randomHardUnknot
 import random
 
 def attemptHardComplement(sig, tough_cap = 25):

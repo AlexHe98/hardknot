@@ -63,7 +63,6 @@ def randomHardComposite( workers, attempts = 1, verbose=True ):
                         #comp = snappy.Link(compPD)
                         print( msg.format(
                             default_timer() - start, total, processed ) )
-                        print()
                         return names, compPD, default_timer() - start, total, processed
             for i in nowFinished:
                 del unfinished[i]
@@ -92,9 +91,7 @@ if __name__ == "__main__":
     for i in range(total):
         print()
         print("Generation of composite", i)
-        print()
         names, pd , temps, tot, processed = randomHardComposite(workers, attempts)
         recordHardDiagram("Expe/Output/Composite/", "_composite",pd, processed, temps, tot, names)
-    print()
     print()
 
