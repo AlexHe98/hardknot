@@ -8,7 +8,7 @@ from loop.drill import drillMeridian
 from loop.embed import embedByFilling
 
 
-def exteriorMeridianLongitude( knot, useBoundaryLoops=False ):
+def exteriorMeridianLongitude( knot, verbose=False, useBoundaryLoops=False ):
     """
     Returns a boundary-minimal triangulation T of the exterior of the given
     knot, together with a pair of boundary edges of T representing the
@@ -33,11 +33,13 @@ def exteriorMeridianLongitude( knot, useBoundaryLoops=False ):
         if useBoundaryLoops:
             # Handle the boundary loops construction separately. This is
             # switched off by default anyway.
-            return _exteriorMeridianLongitudeUsingBoundaryLoops(knot)
+            return _exteriorMeridianLongitudeUsingBoundaryLoops(
+                    knot, verbose )
         else:
             tri = knot.complement()
-            print( "After knot.complement(): {:.6f}".format(
-                default_timer() - start ) )
+            if verbose:
+                print( "After knot.complement(): {:.6f}".format(
+                    default_timer() - start ) )
     elif isinstance( knot, Triangulation3 ):
         # Work on a clone so we don't modify the input.
         tri = Triangulation3(knot)
@@ -54,11 +56,13 @@ def exteriorMeridianLongitude( knot, useBoundaryLoops=False ):
         simplifiedNow = tri.simplify()
         if not simplifiedNow:
             simplifiedNow = tri.simplify()
-    print( "After simplifying: {:.6f}".format(
-        default_timer() - start ) )
+    if verbose:
+        print( "After simplifying: {:.6f}".format(
+            default_timer() - start ) )
     merEdge, longEdge = tri.meridianLongitude()
-    print( "After meridianLongitude(): {:.6f}".format(
-        default_timer() - start ) )
+    if verbose:
+        print( "After meridianLongitude(): {:.6f}".format(
+            default_timer() - start ) )
 
     #NOTE There's no avoiding returning the triangulation. If we just return
     #   the edges, then the triangulation will get garbage-collected and the
@@ -66,15 +70,17 @@ def exteriorMeridianLongitude( knot, useBoundaryLoops=False ):
     return ( tri, merEdge, longEdge )
 
 
-def _exteriorMeridianLongitudeUsingBoundaryLoops(knot):
+def _exteriorMeridianLongitudeUsingBoundaryLoops( knot, verbose=False ):
     edgeIdealTri = embedByFilling(knot)
-    print( "After embedByFilling(): {:.6f}".format(
-        default_timer() - start ) )
+    if verbose:
+        print( "After embedByFilling(): {:.6f}".format(
+            default_timer() - start ) )
     assert len(edgeIdealTri) == 1
     drilled = drillMeridian( edgeIdealTri[0] )
     tri = drilled.triangulation()
-    print( "After drillMeridian(). Size: {}. Time: {:.6f}".format(
-        tri.size(), default_timer() - start ) )
+    if verbose:
+        print( "After drillMeridian(). Size: {}. Time: {:.6f}".format(
+            tri.size(), default_timer() - start ) )
     bc = tri.boundaryComponent(0)
     bcLongCuts = tri.longitudeCuts()
 
@@ -102,8 +108,9 @@ def _exteriorMeridianLongitudeUsingBoundaryLoops(knot):
         # Replace with new edge.
         newTet = tri.layerOn( tri.tetrahedron(teti).edge(en) )
         longCuts[ ( newTet.index(), 5 ) ] = n - 2
-    print( "After layering. Size: {}. Time: {:.6f}".format(
-        tri.size(), default_timer() - start ) )
+    if verbose:
+        print( "After layering. Size: {}. Time: {:.6f}".format(
+            tri.size(), default_timer() - start ) )
 
     # Get the meridian and longitude edges.
     merEdge = tri.tetrahedron(tetiMer).edge(enMer)
