@@ -14,8 +14,9 @@ import snappy
 from regina import *
 from Expe.unknot import attemptHardUnknot
 from Expe.composite import attemptHardComposite
-from Expe.fileman import FileToLists, knotSigToTri, recordHardUnknot, recordHardSphere, FileSize
+from Expe.fileman import FileToLists, knotSigToTri, recordHardDiagram, recordHardSphere, FileSize
 from hard_unknot import randomHardUnknot
+from hard_torus import attemptHardComplement
 from glueknots import glueKnotExteriors
 import random
 
@@ -51,6 +52,26 @@ def fill_Mirror(tri):
     """
     return glueKnotExteriors(tri,tri)
 
+def fill_Random(tri, name = False):
+    """
+    For tri a knot complement, fill the complement with a copy
+    of itself swaping longitude and meridians
+    """
+
+    knots = snappy.HTLinkExteriors(cusps=1)
+    k = knots.random() #keep for name reccording
+    K = k.link()
+    #Convert into a Regina Link
+    KPD = K.PD_code()
+    KPD = [[i+1 for i in list(x)] for x in KPD]
+    Kreg = Link().fromPD(KPD)
+    Fill = knotSigToTri(Kreg.sig())
+    if name :
+        return glueKnotExteriors(tri,Fill),k.name()
+    else:
+        print(k.name())
+        return glueKnotExteriors(tri,Fill)
+
 def certifyToughness(tri, tough_cap = 25, furturHeuristic=False):
     """
     Test whether T is tough by siplifying it until it becomes 
@@ -72,45 +93,78 @@ def certifyToughness(tri, tough_cap = 25, furturHeuristic=False):
                     return T
     return None
 
+def attemptHardSphere(tri, method, fillfun = None):
+    """
+    Try to generate a hard sphere from tri with the given method. 
+    """
+
+    T = Triangulation3(tri)
+    if fillfun is None:
+        if method == 0:
+            fillfun = fill_LayeredTorus
+        elif method == 1:
+            fillfun = fill_Trefoil
+        elif method == 2:
+            fillfun = fill_FigEight
+        elif method == 3:
+            fillfun = fill_Mirror
+        elif method == 4:
+            fillfun = fill_Random 
+        else : 
+            print("No method, no filling given, nothing happened")
+            return None
+    S = fillfun(tri)
+    S = certifyToughness(S)
+    return S
+
 if __name__ == "__main__":
     total = int(argv[1])
-    attempts = int(argv[2])
-    #print( "{} workers.".format(workers) )
-    #print()
-   
+    method = str(argv[2])
+    attempts = 10
+    workers = 14
+    
     try:
-        filename = None
-        workers = int(argv[3])
-    except ValueError:
         filename = str(argv[3])
-        
-    if filename is not None:
-        S = FileToLists(filename)
-        for i in range(total):  
-            print("Generation of hard solid torus", i)
+    except IndexError:
+        filename = None
 
+    
+    try:
+        index = int(argv[4])
+    except IndexError:
+        index = None
+    
+    try:
+        code = ["torus","trefoil","eight","mirror","random"].index(method)
+    except ValueError:
+        print("method not recognised try either torus, trefoil, eight, mirror, random")
+        exit()
+
+    if filename is not None:
+        Siglist = FileToLists(filename)
+        alea = (index is None)
+        for i in range(total):  
+            print("Generation of tough sphere", i)
             generated = False
             start = default_timer()
             tries = 0
             while not generated:
-                index = random.randint(0,len(S)-1)
-                sig = S[index]
+                if alea:
+                    index = random.randint(0,len(Siglist)-1)
+                sig = Siglist[index]
+                T = Triangulation3().fromSig(sig)
                 for _ in range(attempts):
                     tries += 1
-                    T = attemptHardComplement(sig)
-                    if T is not None:
+                    S = attemptHardSphere(T, code)
+                    if S is not None:
                         end = default_timer()
-                        recordHardTorus("Expe/Output/Torus/","_torus",T, index, tries, end-start, "from_file", end-start)
+                        recordHardSphere("Expe/Output/Sphere/","_sphere",T, index, tries, end-start, method, end-start)
                         generated = True
                         break
-                if T is None:
-                    with open("Expe/Output/Torus/fail_torus","a") as file:
-                        file.write(str(index+1)+" "+str(attempts)+"\n")
-
     else:
         for i in range(total):
             print()
-            print("Generation of hard solid torus", i)
+            print("Generation of hard solid sphere", i)
             generated = False
             
             start = default_timer()
@@ -120,18 +174,22 @@ if __name__ == "__main__":
                 print("attempd hard unknot diagram")
                 names, pd , time, generated, processed = randomHardUnknot(workers, attempts)
                 
-                recordHardUnknot("Expe/Output/Unknot/","_unknot",pd, processed, time, generated, names)
+                recordHardDiagram("Expe/Output/Unknot/","_unknot",pd, processed, time, generated, names)
                 index = FileSize("Expe/Output/Unknot/data_unknot")-1 
-                for _ in range(attempts):
+                Tor = attemptHardComplement(Link.fromPD(pd).knotSig())
+                while Tor is None:
+                    Tor = attemptHardComplement(Link.fromPD(pd).knotSig())
+                end = default_timer()
+                recordHardTorus("Expe/Output/Torus/","_torus",Tor, index, tries, end-start-time, "from_scratch", end-start)
+                time = start-end
+                index = FileSize("Expe/Output/Torus/data_torus")-1 
+                for _ in range(10*attempts):
                     tries += 1
-                    T = attemptHardComplement(Link.fromPD(pd).knotSig())
-                    if T is not None:
+                    S = attemptHardSphere(Tor, code)
+                    if S is not None:
                         end = default_timer()
-                        recordHardTorus("Expe/Output/Torus/","_torus",T, index, tries, end-start-time, "from_scratch", end-start)
+                        recordHardSphere("Expe/Output/Sphere/","_sphere",T, index, tries, end-start-time, method+"from_scratch", end-start)
                         generated = True
                         break
-                if T is None:
-                    with open("Expe/Output/Torus/fail_torus","a") as file:
-                        file.write(str(index+1)+" "+str(attempts)+"\n")
     
     print()
