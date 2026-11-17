@@ -28,7 +28,7 @@ def exteriorMeridianLongitude( knot, useBoundaryLoops=False ):
         argument will be ignored. In this case, this routine will not modify
         the given triangulation, and will instead work on a clone.
     """
-    start = default_timer()
+    #start = default_timer()
     if isinstance( knot, Link ):
         if useBoundaryLoops:
             # Handle the boundary loops construction separately. This is
@@ -36,8 +36,7 @@ def exteriorMeridianLongitude( knot, useBoundaryLoops=False ):
             return _exteriorMeridianLongitudeUsingBoundaryLoops(knot)
         else:
             tri = knot.complement()
-            print( "After knot.complement(): {:.6f}".format(
-                default_timer() - start ) )
+            #print( "After knot.complement(): {:.6f}".format(default_timer() - start ) )
     elif isinstance( knot, Triangulation3 ):
         # Work on a clone so we don't modify the input.
         tri = Triangulation3(knot)
@@ -54,11 +53,9 @@ def exteriorMeridianLongitude( knot, useBoundaryLoops=False ):
         simplifiedNow = tri.simplify()
         if not simplifiedNow:
             simplifiedNow = tri.simplify()
-    print( "After simplifying: {:.6f}".format(
-        default_timer() - start ) )
+    #print( "After simplifying: {:.6f}".format(default_timer() - start ) )
     merEdge, longEdge = tri.meridianLongitude()
-    print( "After meridianLongitude(): {:.6f}".format(
-        default_timer() - start ) )
+    #print( "After meridianLongitude(): {:.6f}".format(default_timer() - start ) )
 
     #NOTE There's no avoiding returning the triangulation. If we just return
     #   the edges, then the triangulation will get garbage-collected and the
