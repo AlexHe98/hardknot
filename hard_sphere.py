@@ -14,7 +14,7 @@ import snappy
 from regina import *
 from Expe.unknot import attemptHardUnknot
 from Expe.composite import attemptHardComposite
-from Expe.fileman import FileToLists, knotSigToTri, recordHardDiagram, recordHardSphere, FileSize
+from Expe.fileman import FileToLists, knotSigToTri, recordHardDiagram, recordHardTorus, recordHardSphere, FileSize
 from hard_unknot import randomHardUnknot
 from hard_torus import attemptHardComplement
 from glueknots import glueKnotExteriors
@@ -83,14 +83,15 @@ def certifyToughness(tri, tough_cap = 25, furturHeuristic=False):
         if not simplified:
             broken = False
             for _ in range(tough_cap):
-                if T.simplify():
+                if tri.simplify():
                     broken = True
                     break
             if not broken :
                 #if furturHeuristic:
                 #    simplified = tri.simplifyUpDown(512)
                 if not simplified:
-                    return T
+                    print("certified")
+                    return tri
     return None
 
 def attemptHardSphere(tri, method, fillfun = None):
@@ -113,7 +114,7 @@ def attemptHardSphere(tri, method, fillfun = None):
         else : 
             print("No method, no filling given, nothing happened")
             return None
-    S = fillfun(tri)
+    S = fillfun(T)
     S = certifyToughness(S)
     return S
 
@@ -158,7 +159,7 @@ if __name__ == "__main__":
                     S = attemptHardSphere(T, code)
                     if S is not None:
                         end = default_timer()
-                        recordHardSphere("Expe/Output/Sphere/","_sphere",T, index, tries, end-start, method, end-start)
+                        recordHardSphere("Expe/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
                         generated = True
                         break
     else:
@@ -188,7 +189,7 @@ if __name__ == "__main__":
                     S = attemptHardSphere(Tor, code)
                     if S is not None:
                         end = default_timer()
-                        recordHardSphere("Expe/Output/Sphere/","_sphere",T, index, tries, end-start-time, method+"from_scratch", end-start)
+                        recordHardSphere("Expe/Output/Sphere/","_sphere",S, index, tries, end-start-time, method+"from_scratch", end-start)
                         generated = True
                         break
     
