@@ -153,6 +153,7 @@ if __name__ == "__main__":
                     index = random.randint(0,len(Siglist)-1)
                 sig = Siglist[index]
                 T = Triangulation3().fromSig(sig)
+                print("Generation {}: trying from {}, number of tries:{} ".format(i, index, tries))
                 for _ in range(attempts):
                     tries += 1
                     S = attemptHardSphere(T, code)
