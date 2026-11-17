@@ -9,12 +9,20 @@ from exterior import exteriorMeridianLongitude
 def glueKnotExteriors( myKnot, yourKnot, simplify=True,
                       useBoundaryLoops=False ):
     """
-    Returns a triangulation of the closed 3-manifold obtained by gluing the
-    exteriors of the given knots by exchanging meridian and longitude curves.
+    Returns a triangulation of the closed 3-manifold obtained by gluing two
+    knot exteriors by exchanging meridian and longitude curves.
+
+    Each knot exterior can be provided in either of the following ways:
+    --> As a Regina Link L. In this case, the exterior will be constructed
+        using exteriorMeridianLongitude( L, useBoundaryLoops ).
+    --> As a Regina Triangulation3 representing the exterior. In this case,
+        it is the user's responsibility to ensure that the triangulation is
+        indeed a knot exterior, and the useBoundaryLoops argument will be
+        ignored.
     """
     myTri, myMer, myLong = exteriorMeridianLongitude(
             myKnot, useBoundaryLoops )
-    if yourKnot == myKnot:
+    if ( type(yourKnot) is type(myKnot) ) and ( yourKnot == myKnot ):
         yourTri, yourMer, yourLong = myTri, myMer, myLong
     else:
         yourTri, yourMer, yourLong = exteriorMeridianLongitude(
@@ -99,10 +107,21 @@ if __name__ == "__main__":
         useBoundaryLoops = bool( int( sys.argv[3] ) )
     except IndexError:
         useBoundaryLoops = False
+
+    # Try to parse as either Link or Triangulation3.
+    try:
+        myKnot = Link(myKnotSig)
+    except InvalidArgument:
+        myKnot = Triangulation3(myKnotSig)
+    try:
+        yourKnot = Link(yourKnotSig)
+    except InvalidArgument:
+        yourKnot = Triangulation3(yourKnotSig)
+
+    # Do the construction.
     simplify = True
     attemptedHardTriSig = glueKnotExteriors(
-            Link(myKnotSig), Link(yourKnotSig),
-            simplify, useBoundaryLoops ).isoSig()
+            myKnot, yourKnot, simplify, useBoundaryLoops ).isoSig()
     print(attemptedHardTriSig)
     tri = Triangulation3(attemptedHardTriSig)
     print( f"Size: {tri.size()}" )
