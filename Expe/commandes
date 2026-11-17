@@ -1,0 +1,18 @@
+sed -n "52p" file_name  
+prints line 52 of file_name
+
+Display diagram from pd: 
+in python with snappy imported: 
+Link(pd).view()
+
+gridPD.py allows to turn a PD into a grid sequence fit for Dynnikov moves.
+
+
+Ben mail:
+
+You can remove them through preferences -> general -> labels on facet pairing graphs.
+
+But yes, there's currently no option to control the size. If you want a solution for the time being and you just have a handful of graphs and are happy to run graphviz yourself, you can go into a python console and print(item.dot()) - this is a graphviz file and you can edit the size options on the first couple of lines. The graphviz command "neato" should lay out the graphs in a similar manner to how regina does it (regina's GUI uses neato behind the scenes).
+
+neato -Tpdf tri.graph -o tri.graph.pdf
+
