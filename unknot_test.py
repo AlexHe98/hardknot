@@ -15,6 +15,7 @@ import snappy
 from regina import *
 from Expe.unknot import attemptHardUnknot
 from Expe.composite import attemptHardComposite
+from Expe.fileman import recordHardUnknot
 
 
 def randomHardUnknot( workers, attempts = 1, verbose=True ):
@@ -93,34 +94,12 @@ if __name__ == "__main__":
     print()
 
 
-    #names, pd, comp = randomHardUnknot(workers, attempts)
     for i in range(total):
         print()
         print("Generation of unknot", i)
         print()
-        #names, pd, comp = randomHardUnknot(workers, attempts)
         names, pd , temps, tot, processed = randomHardUnknot(workers, attempts)
-        f1 = open("Expe/Output/pd_unknot","a")
-        f1.write(str(pd)+"\n")
-        f1.close()
-        f2 = open("Expe/Output/names_unknot","a")
-        f2.write(names[0]+","+names[1]+"\n")
-        f2.close()
-        f3 = open("Expe/Output/data_unknot","a")
-        f3.write(str(processed)+" "+str(len(pd))+" "+str(temps)+" "+str(tot)+"\n")
-        f3.close()
-        f4 = open("Expe/Output/sig_unknot","a")
-        f4.write(str(Link.fromPD(pd).knotSig())+"\n")
-        f4.close()
-    #for n in names:
-    #    print(n)
+        recordHardUnknot("Expe/Output/Unknot/", "_unknot",pd, processed, temps, tot, names)
     print()
-    #print(pd)
     print()
 
-    # View the knot diagram using the PLink viewer.
-    #NOTE This doesn't seem to work on all machines.
-    #comp.view().window.mainloop()
-
-    # Print knot signature.
-    #print( Link.fromPD(pd).knotSig() )
