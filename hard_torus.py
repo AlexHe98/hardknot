@@ -15,7 +15,7 @@ from regina import *
 from Expe.unknot import attemptHardUnknot
 from Expe.composite import attemptHardComposite
 from Expe.fileman import FileToLists, knotSigToTri, recordHardUnknot, recordHardTorus, FileSize
-from hard_unknot import randomHardUnknot
+from hard_unknot import randomHardDiagram
 import random
 
 def attemptHardComplement(sig, tough_cap = 25):
@@ -85,7 +85,7 @@ if __name__ == "__main__":
                 print("attempd hard unknot diagram")
                 names, pd , time, generated, processed = randomHardUnknot(workers, attempts)
                 
-                recordHardUnknot("Expe/Output/Unknot/","_unknot",pd, processed, time, generated, names)
+                recordHardDiagram("Expe/Output/Unknot/","_unknot",pd, processed, time, generated, names)
                 index = FileSize("Expe/Output/Unknot/data_unknot")-1 
                 for _ in range(attempts):
                     tries += 1

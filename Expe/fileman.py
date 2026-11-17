@@ -72,7 +72,7 @@ def FileSize(filename):
         filesize = len(file.readlines())
     return filesize
 
-def recordHardUnknot(folder, kind, pd, processed, time, generated, names):
+def recordHardDiagram(folder, kind, pd, processed, time, generated, names):
     """
     reccords data of generated hard unknot in folder.
     """
