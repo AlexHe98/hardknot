@@ -120,6 +120,30 @@ def recordHardTorus(folder, kind, triangulation, index, tries, time, method, tot
     with open(folder+"data"+kind,"a") as file:
          file.write(str(triangulation.size())+" "+str(tries)+" "+str(time)+" "+method+" "+str(total_time)+"\n")
 
+def recordHardSphere(folder, kind, triangulation, index, tries, time, method, total_time=0):
+    """
+    reccords data of generated hard sphere torus in folder.
+    """
+   
+    #Sanity check on book-keeping, show parameters in case it fails
+    filesize = FileSize(folder+"data"+kind)
+    if (filesize != FileSize(folder+"index"+kind) or filesize != FileSize(folder+"sig"+kind)):
+        print("not all reccord files have same size")
+        print()
+        print(triangulation, index, tries, time)
+        print()
+        raise IndexError()
+        
+    #Writing in files    
+    with open(folder+"sig"+kind,"a") as file:
+         file.write(triangulation.sig()+"\n")
+    #with open(folder+"encoding"+kind,"a") as file:
+    #     file.write(triangulation.tightEncoding()+"\n")
+    with open(folder+"index"+kind,"a") as file:
+         file.write(method+" "+str(index+1)+"\n")    
+    with open(folder+"data"+kind,"a") as file:
+         file.write(str(triangulation.size())+" "+str(tries)+" "+str(time)+" "+method+" "+str(total_time)+"\n")
+
 if __name__ == "__main__":
     
     print()
