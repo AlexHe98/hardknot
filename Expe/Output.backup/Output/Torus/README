@@ -1,5 +1,0 @@
-In data_torus the columns are for
-
-size of the triangulation, number of attempts to get one from signatures of hard unknots, and time to obtain it
-
-id contains lline number of the sig used in sig_unknot
