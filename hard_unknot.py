@@ -13,7 +13,7 @@ import snappy
 from regina import *
 from Expe.unknot import attemptHardUnknot
 from Expe.composite import attemptHardComposite
-from Expe.fileman import recordHardUnknot
+from Expe.fileman import recordHardDiagram
 
 
 def randomHardUnknot( workers, attempts = 1, verbose=True ):
@@ -97,7 +97,7 @@ if __name__ == "__main__":
         print("Generation of unknot", i)
         print()
         names, pd , temps, tot, processed = randomHardUnknot(workers, attempts)
-        recordHardUnknot("Expe/Output/Unknot/", "_unknot",pd, processed, temps, tot, names)
+        recordHardDiagram("Expe/Output/Unknot/", "_unknot",pd, processed, temps, tot, names)
     print()
     print()
 
