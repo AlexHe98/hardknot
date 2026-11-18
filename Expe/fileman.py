@@ -4,6 +4,7 @@ Manipulation of data in files
 import sys
 from regina import *
 import snappy
+import random
 
 def FileToLists(filename):
     """
@@ -143,6 +144,27 @@ def recordHardSphere(folder, kind, triangulation, index, tries, time, method, to
          file.write(method+" "+str(index+1)+"\n")    
     with open(folder+"data"+kind,"a") as file:
          file.write(str(triangulation.size())+" "+str(tries)+" "+str(time)+" "+method+" "+str(total_time)+"\n")
+
+def sample(filename, num = None):
+    """
+    return a line of filename. It is random if none is given and print the number in this case.
+    """
+    with open(filename,"r") as file:
+        flines = file.readlines()
+    if num is None:
+        num = random.randint(0,len(flines)-1)
+        print("Line number",num)
+    return flines[num].replace("\n","")
+
+def sampleTri(filename=None):
+    """
+    returns a random triangulation from a given signature file, if none given, takes Output/sig_sphere
+    """
+    if filename is None:
+        return Triangulation3().fromSig(sample("Expe/Output/Sphere/sig_sphere"))
+    else:
+        return Triangulation3().fromSig(sample(filename))
+
 
 if __name__ == "__main__":
     
