@@ -19,6 +19,18 @@ def FileToLists(filename):
             data.append(l)
     return data
 
+def get_line(filename,i):
+    """
+    return line number i in the file filename filename
+    """
+    return get_lines(filename)[i-1]
+
+def get_lines(filename):
+    """
+    return the lines of in the file filename
+    """
+    return [x.replace("\n","") for x in FileToLists(filename)]
+
 
 def PDFileToLists(filename):
     """
@@ -154,6 +166,8 @@ def sample(filename, num = None):
     if num is None:
         num = random.randint(0,len(flines)-1)
         print("Line number",num)
+    else:
+        num = num-1
     return flines[num].replace("\n","")
 
 def sampleTri(filename=None):

@@ -1,0 +1,36 @@
+"""
+Print the average values with variance of a diagram generation file or info about given object
+
+Use : python info_data.py -l <type_object> <line_number>
+      python info_data.py -h <type_object> <line_number>
+      python info_data.py -a <type_object>   option <subtype>
+"""
+from sys import argv, stdout
+from math import sqrt
+from Expe.fileman import FileToLists, get_line, get_lines
+from Expe.analise import analyse, print_info, print_history
+
+if __name__ == "__main__":
+    mode = str( argv[1] )
+    if mode == "-l":
+        try:
+            kind = str(argv[2])
+            num = int(argv[3])
+        except IndexError:
+            print("Specify type of object (composite, unknot, torus, sphere, updown) and line number.")
+            sys.exit()
+        print_info(kind,num)
+    elif mode == "-h":
+        try:
+            kind = str(argv[2])
+            num = int(argv[3])
+        except IndexError:
+            print("Specify type of object (composite, unknot, torus, sphere, updown) and line number.")
+            sys.exit()
+        print_history(kind,num)
+    elif mode == "-a":
+        sys.exit()
+    else:
+        print("First argument non recognised, try -h (history), -l (line), or -a (analyse)")
+
+
