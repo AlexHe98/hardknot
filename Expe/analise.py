@@ -1,9 +1,5 @@
 """
-Print the average values with variance of a diagram generation file or info about given object
-
-Use : python Expe/analise.py -l <type_object> <line_number>
-      python Expe/analise.py -h <type_object> <line_number>
-      python Expe/analise.py -a <type_object>   option <subtype>
+Functions to extract and analyse the data stored in the data base Expe/Output
 """
 from sys import argv, stdout
 from math import sqrt
@@ -11,7 +7,7 @@ from Expe.fileman import FileToLists, get_line, get_lines
 
 def average(l):
     """
-    average value of elements of l
+    average value of elements of the list l
     """
     
     avg = sum(l)
@@ -22,7 +18,7 @@ def average(l):
 
 def variance(l):
     """
-    variance of elements of l
+    variance of elements of the list l
     """
     avg = average(l)
     variance = sum((x-avg)*(x-avg) for x in l)
@@ -33,7 +29,7 @@ def variance(l):
    
 def print_info(kind, num):
     """
-    print all info of i
+    print all info of data of type kind stored in line num
     """
     ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
     ref = ref_folder[kind]
@@ -62,7 +58,7 @@ def print_info(kind, num):
    
 def print_history(kind, num):
     """
-    print all info of i of type kind
+    print all info of the data of type kind of stored in line num
     """
     ref_order = dict([["unknot",["unknot"]],
                       ["composite",["composite"]],
@@ -115,38 +111,53 @@ def extract_data(kind, pattern = False):
     else:
         return data
 
+def extract_pattern(kind, lower = False):
+    """
+    list of headlines for data of type kind
+    """
+    ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
+    ref = ref_folder[kind]
+    folder = "Expe/Output/"+ref+"/"
+    data_format = [x.split() for x in get_lines(folder+".format_data")]
+    pattern = []
+    for i in range (len(data_format[2])):
+        if data_format[2][i] == '1' and  data_format[1][i] != 'str':
+                 pattern.append(data_format[0][i].replace("_"," "))
+    if lower:
+        for i in range(len(pattern)):
+            pattern[i] = pattern[i][:1].lower() + pattern[i][1:]
+    return pattern
+
 
 def analyse(kind, subtype = None):
+    """
+    Compute and prints the average and standerd deviation for the data of type kind, or
+    subset generated using method subtype stored in data of type kind
+    """
     data = extract_data(kind, True)
-    if subtype is None:
+    if subtype != None:
+        data_raw = extract_data(kind)
+        data = [data[i] for i in range(len(data)) if subtype in data_raw[i]]
+        print(len(data)," elements in the sample, out of", len(data_raw))
+    else:
         print(len(data)," elements in the sample")
+    names = extract_pattern(kind)
+    for i in range(len(names)):
+        data_col = [x[i] for x in data]
+        print("{}: average {} with standard deviation {}".format(names[i], average(data_col), sqrt(variance(data_col))))
 
-
-
-def bullshit():
-    if len(argv) > 2:
-        analise_size = int(argv[2])
-    sample_size=0
-    tmp_line = []
-    size, processed, times = [],[],[]
-
-    with open(file_name,"r") as file:
-        while True:
-            line = file.readline()
-            if not line or (len(argv)>2 and sample_size >= analise_size):
-                break
-            tmp_line = line.split()
-            size.append(int(tmp_line[1]))
-            processed.append(int(tmp_line[0]))
-            times.append(float(tmp_line[2]))
-            sample_size += 1
-
-    print(sample_size," elements in the sample")
-    print("Average processed {} with standard deviation {}".format(average(processed), sqrt(variance(processed))))
-    print("Average size {} with standard deviation {}".format(average(size), sqrt(variance(size))))
-    print("Average time {} seconds with standard deviation {}".format(average(times), sqrt(variance(times))))
-
-
+def order_data(kind, tail = None):
+    """
+    return data_kind ordered by size of object, with line nnumber added at the end, only the tail
+    smaller of them if tail is specified. 
+    """
+    data = extract_data(kind)
+    data = [data[i]+[str("line number ")+str(i)] for i in range(len(data))]
+    data.sort()
+    if tail is None:
+        return data
+    else:
+        return data[:tail]
 
 if __name__ == "__main__":
     print()

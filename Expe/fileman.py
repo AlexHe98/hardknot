@@ -58,7 +58,7 @@ def PDstrToList(line):
 
 def ListToFile(l,filename):
     """
-    Writes each element of l as a line in filename.
+    Writes each element of l as a line in filename erasing what is in it.
     """
     with open(filename,'w') as file:
         for x in l:
@@ -150,13 +150,13 @@ def recordHardSphere(folder, kind, triangulation, index, tries, time, method, to
     #with open(folder+"encoding"+kind,"a") as file:
     #     file.write(triangulation.tightEncoding()+"\n")
     with open(folder+"index"+kind,"a") as file:
-         file.write(method+" "+str(index+1)+"\n")    
+         file.write(str(index+1)+"\n")    
     with open(folder+"data"+kind,"a") as file:
          file.write(str(triangulation.size())+" "+str(tries)+" "+str(time)+" "+method+" "+str(total_time)+"\n")
 
 def sample(filename, num = None):
     """
-    return a line of filename. It is random if none is given and print the number in this case.
+    return a line of filename. It is random if none is given and prints the number in this case.
     """
     with open(filename,"r") as file:
         flines = file.readlines()

@@ -1,10 +1,11 @@
 """
-unknot_test.py w t att
+Use:
+hard_composite.py <workers> <total> <attempts>
 
-Try to generate t hard diagram of the unknot by randomly composing
-prime knots using the Knob and Bites construction on w workers with 
-att simplification attempts. Write the PD codes in a file, the names
-of the knots, signature, and other data in other files.
+Try to generate total hard diagram of the unknot by randomly composing
+prime knots using the folding braid construction on <workers> parallel threads with 
+<attempts> simplification attempts. Write the PD codes in a file, the names
+of the knots, signature, and other data in other files of Expe/Output/Composite/
 """
 from timeit import default_timer
 from sys import argv, stdout
@@ -18,7 +19,7 @@ from Expe.fileman import recordHardDiagram
 
 def randomHardComposite( workers, attempts = 1, verbose=True ):
     """
-    Randomly generate a candidate for a hard unknot diagram.
+    Randomly generate a candidate for a hard composite diagram.
 
     Since generating the desired hard diagram often requires many attempts
     and a significant amount of time, it is often helpful to run this routine
