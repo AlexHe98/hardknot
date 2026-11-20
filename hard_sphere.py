@@ -1,11 +1,13 @@
 """
-hard_torus.py t attempts X 
+Use:
+hard_sphere.py <total> <method> options <source file> <line number>
 
-Try to generate t triangulations of the hard solid torus by trying attempts time
-on the complement on a hard diagram of the unknot. If X is a file it is done 
-on a random signature of the file. Otherwise, it should be a number of workers
-which will to create such a diagram first. 
-All data is reccorded in our files
+Try to generate <total> tough triangulations of the 3-sphere by trying attempts (5 by default) 
+time to fill the complement of a tough solid torus using given <method>. The complement is chosen
+to be the complement on a hard diagram of the unknot described by its signature. 
+The signature is taken in <source file> if given, and is the one stored in line <line number> 
+if provided too, otherwise it is random. If no <source file> is provided, generates 
+a hard diagram of the unknot using 14 workers by default. All data is reccorded in Expe/Output/
 """
 from timeit import default_timer
 from sys import argv, stdout
@@ -13,13 +15,12 @@ from multiprocessing import Pool, TimeoutError
 import snappy
 from regina import *
 from Expe.unknot import attemptHardUnknot
-from Expe.composite import attemptHardComposite
 from Expe.fileman import FileToLists, knotSigToTri, recordHardDiagram, recordHardTorus, recordHardSphere, FileSize
 from hard_unknot import randomHardUnknot
 from hard_torus import attemptHardComplement
 from glueknots import glueKnotExteriors
 import random
-BOUNDARYLOOP=True
+BOUNDARYLOOP=True #flag for alternate algo for longitude/meridian
 
 def fill_LayeredTorus(tri):
     """
@@ -90,8 +91,6 @@ def certifyToughness(tri, tough_cap = 25, furturHeuristic=False):
                     broken = True
                     break
             if not broken :
-                #if furturHeuristic:
-                #    simplified = tri.simplifyUpDown(512)
                 if not simplified:
                     return tri
     return None

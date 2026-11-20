@@ -1,10 +1,11 @@
 """
-unknot_test.py w t att
+Use:
+hard_unknot.py <workers> <total> <attempts>
 
-Try to generate t hard diagram of the unknot by randomly composing
-prime knots using the Knob and Bites construction on w workers with 
-att simplification attempts. Write the PD codes in a file, the names
-of the knots, signature, and other data in other files.
+Try to generate total hard diagram of the unknot by randomly composing
+prime knots using the folding the Knob and Bites construction on <workers> parallel 
+threads with <attempts> simplification attempts. Write the PD codes in a file, the names
+of the knots, signature, and other data in other files of Expe/Output/Composite/
 """
 from timeit import default_timer
 from sys import argv, stdout
@@ -40,12 +41,10 @@ def randomHardUnknot( workers, attempts = 1, verbose=True ):
         # unknot diagram.
         for _ in range(maxSize):
             unfinished[total] = pool.apply_async(attemptHardUnknot, args = (attempts, ))
-            #unfinished[total] = pool.apply_async(attemptHardComposite, args = (2, attempts, ))
             total += 1
         while unfinished:
             if len(unfinished) < maxSize:
                 unfinished[total] = pool.apply_async(attemptHardUnknot, args = (attempts, ))
-                #unfinished[total] = pool.apply_async(attemptHardComposite, args = (2, attempts, ))
                 total += 1
 
             # Check for new results.

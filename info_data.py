@@ -29,8 +29,18 @@ if __name__ == "__main__":
             sys.exit()
         print_history(kind,num)
     elif mode == "-a":
-        sys.exit()
+        try:
+            kind = str(argv[2])
+        except IndexError:
+            print("Specify type of object (composite, unknot, torus, sphere, updown) and subtype as option")
+
+        try:
+            subtype = str(argv[3])
+        except IndexError:
+            subtype = None
+        analyse(kind, subtype)
     else:
         print("First argument non recognised, try -h (history), -l (line), or -a (analyse)")
+        sys.exit()
 
 

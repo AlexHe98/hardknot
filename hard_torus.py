@@ -1,11 +1,11 @@
 """
-hard_torus.py t attempts X 
+Use:
+hard_torus.py <total> <attempts> <workers>/<source file>
 
-Try to generate t triangulations of the hard solid torus by trying attempts time
-on the complement on a hard diagram of the unknot. If X is a file it is done 
-on a random signature of the file. Otherwise, it should be a number of workers
-which will to create such a diagram first. 
-All data is reccorded in our files
+Try to generate <total> tough triangulations of solid torus by trying <attempts> time
+on the complement on a hard diagram of the unknot. If <source file> is provided it 
+is done on a random signature of the file. Otherwise, it should be a number <workers> of workers
+which will to create such a diagram first. All data is reccorded in Expe/Output/
 """
 from timeit import default_timer
 from sys import argv, stdout
@@ -13,14 +13,14 @@ from multiprocessing import Pool, TimeoutError
 import snappy
 from regina import *
 from Expe.unknot import attemptHardUnknot
-from Expe.composite import attemptHardComposite
 from Expe.fileman import FileToLists, knotSigToTri, recordHardDiagram, recordHardTorus, FileSize
 from hard_unknot import randomHardUnknot
 import random
 
 def attemptHardComplement(sig, tough_cap = 25):
     """
-    Attempt to get a hard complement from sig, signature of a knot.
+    Attempt to get a hard complement from sig, signature of a knot, checking tough_cap 
+    simplify to certify toughness.
     """
     T = knotSigToTri(sig)
     simplified = False
@@ -40,8 +40,6 @@ def attemptHardComplement(sig, tough_cap = 25):
 if __name__ == "__main__":
     total = int(argv[1])
     attempts = int(argv[2])
-    #print( "{} workers.".format(workers) )
-    #print()
    
     try:
         filename = None
