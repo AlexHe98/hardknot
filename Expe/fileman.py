@@ -63,7 +63,7 @@ def ListToFile(l,filename):
     """
     Writes each element of l as a line in filename.
     """
-    with open(filename,'a') as file:
+    with open(filename,'w') as file:
         for x in l:
             file.write(str(x)+"\n")
 
@@ -179,6 +179,18 @@ def sampleTri(filename=None):
     else:
         return Triangulation3().fromSig(sample(filename))
 
+def REAPR_code(pd_code):
+    """
+    return a REAPR code from a pd code
+    """
+    reapr_code = []
+    for x in pd_code:
+        reap = ""
+        for y in x:
+            reap += str(y)
+            reap += "\t"
+        reapr_code.append(reap)
+    return reapr_code
 
 if __name__ == "__main__":
     
