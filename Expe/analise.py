@@ -146,6 +146,19 @@ def analyse(kind, subtype = None):
         data_col = [x[i] for x in data]
         print("{}: average {} with standard deviation {}".format(names[i], average(data_col), sqrt(variance(data_col))))
 
+def order_data(kind, tail = None):
+    """
+    return data_kind ordered by size of object, with line nnumber added at the end, only the tail
+    smaller of them if tail is specified. 
+    """
+    data = extract_data(kind)
+    data = [data[i]+[str("line number ")+str(i)] for i in range(len(data))]
+    data.sort()
+    if tail is None:
+        return data
+    else:
+        return data[:tail]
+
 if __name__ == "__main__":
     print()
     print()
