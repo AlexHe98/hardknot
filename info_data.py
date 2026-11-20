@@ -4,7 +4,7 @@ Print the average values with variance of a diagram generation file or info abou
 Use : python info_data.py -l <type_object> <line_number>
       python info_data.py -h <type_object> <line_number>
       python info_data.py -a <type_object>   option <subtype>
-      python info_data.py -o <type_object>   option <subtype>
+      python info_data.py -o <type_object>   option <size>
 """
 from sys import argv, stdout
 from math import sqrt
@@ -44,7 +44,7 @@ if __name__ == "__main__":
         try:
             kind = str(argv[2])
         except IndexError:
-            print("Specify type of object (composite, unknot, torus, sphere, updown) and subtype as option")
+            print("Specify type of object (composite, unknot, torus, sphere, updown) and size of tail as option")
 
         try:
             tail = int(argv[3])
