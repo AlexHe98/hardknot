@@ -12,11 +12,8 @@ def FileToLists(filename):
     """
     data = []
     with open(filename, 'r') as file:
-        while True:
-            l = file.readline()
-            if not l:
-                break
-            data.append(l)
+        for line in file:
+            data.append(line)
     return data
 
 def get_line(filename,i):
@@ -183,14 +180,14 @@ def REAPR_code(pd_code):
     """
     return a REAPR code from a pd code
     """
-    reapr_code = []
-    for x in pd_code:
-        reap = ""
-        for y in x:
-            reap += str(y)
-            reap += "\t"
-        reapr_code.append(reap)
-    return reapr_code
+    reaprPD = ""
+    for crossing in pd_code:
+        reaprCrossing = ""
+        for strand in crossing:
+            # Knoodle uses 0-indexed PD codes.
+            reaprCrossing += str(strand - 1) + "\t"
+        reaprPD += reaprCrossing.rstrip() + "\n"
+    return reaprPD
 
 if __name__ == "__main__":
     

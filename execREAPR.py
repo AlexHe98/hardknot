@@ -1,74 +1,55 @@
 """
-Draft file for using REAPR 
+Run knoodlesimplify on the database of hard unknots.
 """
-from timeit import default_timer
+from ast import literal_eval
 import subprocess
-from sys import argv, stdout
-from regina import *
-import snappy
-from Expe.fileman import recordHardSphere, FileToLists, ListToFile, REAPR_code
-import random
-
-def UpDownRaw(sig, filename=None):
-    """
-    run updown and either write the output in given file, or gives a list of the raw output
-    """
-    if filename is None:
-        return subprocess.run(["./retria/updown", sig], stdout=subprocess.PIPE).stdout.splitlines()
-    else :
-        with open(filename,"a") as file:
-            subprocess.run(["./retria/updown",sample("Expe/Output/Sphere/sig_sphere", sig, 512)], stdout=file)
-
-def UpDown(sig):
-    """
-    Apply UpDown and output the result in a python usable way, size, signature of the output
-    and time of execution
-    """
-    l = UpDownRaw(sig)
-    l = [x.decode("utf-8") for x in l]
-    time = float(l[2].replace("s","").split()[1])
-    outsig = l[3]
-    size = int(l[4].split()[2])
-    return size, outsig, time
+import sys
+from tempfile import NamedTemporaryFile
+from timeit import default_timer
+from Expe.fileman import FileToLists, REAPR_code
 
 
-def tmp_reapr_file(pd_code):
+def runKnoodleSimplify( pd, simplifyLevel="6" ):
     """
+    Runs Knoodle simplification and returns a list of the raw output.
     """
-    code = REAPR_code(pd_code)
-    ListToFile(code,"REAPR/tmp_code")
+    with NamedTemporaryFile( mode='w+', encoding='utf-8' ) as knoodlePD:
+        knoodlePD.write( REAPR_code(pd) )
+        knoodlePD.flush()
+        return subprocess.run(
+                ["knoodlesimplify", f"-s={simplifyLevel}", knoodlePD.name],
+                stderr=subprocess.PIPE ).stderr.splitlines()
+    raise AssertionError( "runKnoodleSimplify() should never reach here" )
 
-def FindHardUDSphere(filename):
-    """
-    Try to find hard spheres for UpDown among the ones we know
-    """
-    tries = 0
-    siglist = [x.replace("\n","") for x in FileToLists(filename)]
-    generated = False
-
-    start = default_timer()
-    while not generated:
-        index = random.randint(0, len(siglist)-1)
-        print("Try {}, on triangulation {}".format(tries, index+1))
-        tri = Triangulation3().fromSig(siglist[index])
-        tri = certifyToughnessUD(tri)
-        tries += 1
-        if tri is not None:
-            end = default_timer()
-            generated = True
-            recordHardSphere("Expe/Output/UpDown/","_updown",tri, index, tries, end-start, "find", end-start)
-    return tri
 
 if __name__ == "__main__":
-    total = int(argv[1])
-
     try:
-        filename = str(argv[2])
+        simplifyLevel = sys.argv[1]
     except IndexError:
-        filename = "Expe/Output/Sphere/sig_sphere"
-    
-    for i in range(total):
-        print("Finding hard sphere for updown number",i)
-        print()
-        FindHardUDSphere(filename)
-    print()
+        # Use REAPR by default.
+        simplifyLevel = "6"
+    filename = "Expe/Output/Unknot/pd_unknot"
+    pdList = [ line.rstrip() for line in FileToLists(filename) ]
+    count = 0
+    failed = 0
+    start = default_timer()
+    for pdString in pdList:
+        count += 1
+        pd = literal_eval(pdString)
+        foundOutput = False
+        for byteLine in runKnoodleSimplify( pd, simplifyLevel ):
+            s = byteLine.decode().strip()
+            if foundOutput:
+                if not s.startswith("Total crossings: "):
+                    raise AssertionError(
+                            "Unexpected output from knoodlesimplify" )
+                numCrossings = int(s[17:])
+                if numCrossings > 0:
+                    print(pdString)
+                    failed += 1
+                break
+            elif s.startswith("Output:"):
+                foundOutput = True
+                continue
+    print( f"Failed to simplify {failed}/{count} knots." )
+    print( "{:.6f} s".format( default_timer() - start ) )
