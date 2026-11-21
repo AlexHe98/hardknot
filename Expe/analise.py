@@ -152,7 +152,7 @@ def order_data(kind, tail = None):
     smaller of them if tail is specified. 
     """
     data = extract_data(kind)
-    data = [data[i]+[str("line number ")+str(i)] for i in range(len(data))]
+    data = [data[i]+[str("line number ")+str(i+1)] for i in range(len(data))]
     data.sort()
     if tail is None:
         return data
