@@ -239,10 +239,6 @@ bool simplifyUpDown(
 }
 
 int main(int argc, char* argv[]) {
-    // We expect precisely the following arguments:
-    //  (1) Iso sig
-    //  (2) Max23
-    //  (3) Number of threads
     if (argc < 2 || argc > 3) {
         std::cerr << "Program expects either 1 or 2 arguments: " <<
             "iso sig, and optional max23.\n";
