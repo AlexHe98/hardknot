@@ -42,11 +42,12 @@ done
 shift $((OPTIND - 1))
 
 # Try to simplify the fundamental group.
+MAX23=8
 echo
 if $RANDOMISE; then
     echo "RANDOMISED TRIANGULATION"
     echo "========================"
-    sig=$($HOME/git/regina/mybuild/python/regina-python randomise/tri.py "$1" 2>&1 >/dev/null)
+    sig=$($HOME/git/hardknot/retria/randomise "$1" $MAX23)
 else
     echo "ORIGINAL TRIANGULATION"
     echo "======================"
