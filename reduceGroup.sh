@@ -11,7 +11,7 @@ fundGroup() {
     # Write the presentation of the fundamental group of the given
     # triangulation to the temporary file.
     echo "$1"
-    $HOME/git/regina/build-group/python/regina-python group/write.py "$1" "$tempGroup"
+    group/group "$1" > "$tempGroup"
 
     # Try to simplify the group using GAP.
     sage -python group/simplify.py "$tempGroup"
