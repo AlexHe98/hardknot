@@ -8,6 +8,9 @@ to be the complement on a hard diagram of the unknot described by its signature.
 The signature is taken in <source file> if given, and is the one stored in line <line number> 
 if provided too, otherwise it is random. If no <source file> is provided, generates 
 a hard diagram of the unknot using 14 workers by default. All data is reccorded in Expe/Output/
+
+Available methods are : trefoil, eight, torus, mirror, and random
+Adding multi_ before any of these methods (e.g. multi_mirror) avoids getting stuck in loops
 """
 from timeit import default_timer
 from sys import argv, stdout
@@ -149,13 +152,8 @@ def attemptHardSphere_multi(sig, method, fillfun = None):
 
 def applyMulti(tri, code, attempts, workers= 1, verbose=False):
     """
-    Randomly generate a candidate for a hard unknot diagram.
-
-    Since generating the desired hard diagram often requires many attempts
-    and a significant amount of time, it is often helpful to run this routine
-    with multiple concurrent worker processes. It may also be helpful to
-    regularly print progress updates using verbose mode (which is switched on
-    by default).
+    Tries to generate a tough sphere from a given triangulation signature by killing 
+    processes stuck in meridianLongitude() loop.
     """
     start = default_timer()
     prev = start
@@ -238,7 +236,7 @@ if __name__ == "__main__":
     try:
         code = ["torus","trefoil","eight","mirror","random"].index(method)
     except ValueError:
-        print("method not recognised try either torus, trefoil, eight, mirror, random")
+        print("method not recognised try either torus, trefoil, eight, mirror, random. Add method_ before to avoid being stuck in loops.")
         exit()
 
     if filename is not None:
@@ -251,7 +249,7 @@ if __name__ == "__main__":
             tries = 0
             while not generated:
                 if alea:
-                    index = random.randint(600,len(Siglist)-1)
+                    index = random.randint(0,len(Siglist)-1)
                 sig = Siglist[index]
                 if MULTI:
                     print("Generation {}: trying from {}, number of tries:{} ".format(i, index+1, tries))
