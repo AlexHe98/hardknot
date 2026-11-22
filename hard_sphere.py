@@ -119,11 +119,104 @@ def attemptHardSphere(tri, method, fillfun = None):
     S = certifyToughness(S)
     return S
 
+def attemptHardSphere_multi(sig, method, fillfun = None):
+    """
+    Try to generate a hard sphere from a triangulation signature with the given method. 
+    Return the signature of the triangulation if successes.
+    """
+    #Signatures are compatible with multiprocesses
+
+    T = Triangulation3().fromSig(sig)
+    if fillfun is None:
+        if method == 0:
+            fillfun = fill_LayeredTorus
+        elif method == 1:
+            fillfun = fill_Trefoil
+        elif method == 2:
+            fillfun = fill_FigEight
+        elif method == 3:
+            fillfun = fill_Mirror
+        elif method == 4:
+            fillfun = fill_Random 
+        else : 
+            print("No method, no filling given, nothing happened")
+            return None
+    S = fillfun(T)
+    S = certifyToughness(S)
+    if S is None:
+        return None
+    return S.sig()
+
+def applyMulti(tri, code, attempts, workers= 1, verbose=False):
+    """
+    Randomly generate a candidate for a hard unknot diagram.
+
+    Since generating the desired hard diagram often requires many attempts
+    and a significant amount of time, it is often helpful to run this routine
+    with multiple concurrent worker processes. It may also be helpful to
+    regularly print progress updates using verbose mode (which is switched on
+    by default).
+    """
+    start = default_timer()
+    prev = start
+    total = 0
+    processed = 0
+    unfinished = dict()
+    maxSize = 2*workers
+    msg = "Time: {:.6f}. Generated: {}. Processed: {}."
+    with Pool( processes=workers ) as pool:
+        # Sample random prime knots, overlay, apply the knob-and-bite
+        # construction, and check whether this leads to a (potential) hard
+        # unknot diagram.
+        for _ in range(maxSize):
+            unfinished[total] = pool.apply_async(attemptHardSphere_multi, args = (tri, code, ))
+            total += 1
+        while unfinished:
+            while len(unfinished) < maxSize:
+                unfinished[total] = pool.apply_async(attemptHardSphere_multi, args = (tri, code, ))
+                total += 1
+
+            # Check for new results.
+            nowFinished = set()
+            for i in unfinished:
+                try:
+                    output = unfinished[i].get( timeout=0.01 )
+                except TimeoutError:
+                    if default_timer()-prev > 5:
+                        #Kill process
+                        nowFinished.add(i)
+                        prev = default_timer()
+                        processed +=1
+                else:
+                    nowFinished.add(i)
+                    processed += 1
+                    if output is not None:
+                        return output, processed
+            for i in nowFinished:
+                del unfinished[i]
+
+            # In verbose mode, print periodic updates.
+            if verbose:
+                time = default_timer()
+                if time - prev > 10:
+                    prev = time
+                    print( msg.format(
+                        time - start, total, processed ) )
+                    stdout.flush()
+
+            if processed > attempts :
+                return None, processed
+
+    # Should never reach this point.
+    raise RuntimeError()
+
+
+
 if __name__ == "__main__":
     total = int(argv[1])
     method = str(argv[2])
-    attempts = 10
-    workers = 14
+    attempts = 5
+    workers = 1
     
     try:
         filename = str(argv[3])
@@ -135,7 +228,13 @@ if __name__ == "__main__":
         index = int(argv[4])
     except IndexError:
         index = None
-    
+        
+    if "multi" in method:
+        MULTI = True
+        method = method.replace("multi_","")
+    else:
+        MULTI = False
+
     try:
         code = ["torus","trefoil","eight","mirror","random"].index(method)
     except ValueError:
@@ -152,18 +251,33 @@ if __name__ == "__main__":
             tries = 0
             while not generated:
                 if alea:
-                    index = random.randint(0,len(Siglist)-1)
+                    index = random.randint(600,len(Siglist)-1)
                 sig = Siglist[index]
-                T = Triangulation3().fromSig(sig)
-                print("Generation {}: trying from {}, number of tries:{} ".format(i, index, tries))
-                for _ in range(attempts):
-                    tries += 1
-                    S = attemptHardSphere(T, code)
-                    if S is not None:
+                if MULTI:
+                    print("Generation {}: trying from {}, number of tries:{} ".format(i, index+1, tries))
+                    try:
+                        Ssig, processed = applyMulti(sig, code, attempts , workers)
+                    except RuntimeError:
+                        Ssig, processed = None, attempts 
+                    tries += processed
+                    if Ssig is not None:
+                        S = Triangulation3().fromSig(Ssig)
                         end = default_timer()
-                        recordHardSphere("Expe/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
                         generated = True
+                        recordHardSphere("Expe/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
                         break
+
+                else :
+                    T = Triangulation3().fromSig(sig)
+                    print("Generation {}: trying from {}, number of tries:{} ".format(i, index+1, tries))
+                    for _ in range(attempts):
+                        tries += 1
+                        S = attemptHardSphere(T, code)
+                        if S is not None:
+                            end = default_timer()
+                            recordHardSphere("Expe/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
+                            generated = True
+                            break
     else:
         for i in range(total):
             print()
