@@ -6,7 +6,7 @@ Use : python info_data.py -l <type_object> <line_number>
       python info_data.py -a <type_object>   option <subtype>
       python info_data.py -o <type_object>   option <size>
 """
-from sys import argv, stdout
+from sys import argv, stdout, exit
 from math import sqrt
 from Expe.fileman import FileToLists, get_line, get_lines
 from Expe.analise import analyse, print_info, print_history, order_data
@@ -54,6 +54,6 @@ if __name__ == "__main__":
             print(x)
     else:
         print("First argument non recognised, try -h (history), -l (line), or -a (analyse)")
-        sys.exit()
+        exit()
 
 
