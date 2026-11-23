@@ -49,7 +49,7 @@ if __name__ == "__main__":
         try:
             tail = int(argv[3])
         except IndexError:
-            subtype = None
+            tail = None
         for x in order_data(kind, tail):
             print(x)
     else:

@@ -102,7 +102,7 @@ def recordHardDiagram(folder, kind, pd, processed, time, generated, names):
     with open(folder+"names"+kind,"a") as file:
          file.write(names[0]+","+names[1]+"\n")    
     with open(folder+"data"+kind,"a") as file:
-         file.write(str(processed)+" "+str(len(pd))+" "+str(time)+" "+str(generated)+"\n")
+         file.write(str(len(pd))+" "+sstr(processed)+" "+tr(time)+" "+str(generated)+"\n")
     with open(folder+"sig"+kind,"a") as file:
          file.write(str(Link.fromPD(pd).knotSig())+"\n")
 
