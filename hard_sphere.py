@@ -23,7 +23,8 @@ from hard_unknot import randomHardUnknot
 from hard_torus import attemptHardComplement
 from glueknots import glueKnotExteriors
 import random
-BOUNDARYLOOP=True #flag for alternate algo for longitude/meridian
+BOUNDARYLOOP=False #flag for alternate algo for longitude/meridian
+VERBOSE= False #flag for verbose mode of glueKnotExteriors
 
 def fill_LayeredTorus(tri):
     """
@@ -31,7 +32,7 @@ def fill_LayeredTorus(tri):
     swaping longitude and meridians
     """
     Fill = Triangulation3().fromSig("dHKcbcchas")
-    return glueKnotExteriors(tri,Fill,True,BOUNDARYLOOP)
+    return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
 
 def fill_Trefoil(tri):
     """
@@ -39,7 +40,7 @@ def fill_Trefoil(tri):
     complement swaping longitude and meridians
     """
     Fill = Triangulation3().fromSig("fLHPccdeeeqcieh")
-    return glueKnotExteriors(tri,Fill,True,BOUNDARYLOOP)
+    return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
 
 def fill_FigEight(tri):
     """
@@ -47,7 +48,7 @@ def fill_FigEight(tri):
     eight knot complement swaping longitude and meridians
     """
     Fill = Triangulation3().fromSig("kfLPfzQQdefghjiijjramkrqudaj")
-    return glueKnotExteriors(tri,Fill,True,BOUNDARYLOOP)
+    return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
 
 
 def fill_Mirror(tri):
@@ -55,7 +56,7 @@ def fill_Mirror(tri):
     For tri a knot complement, fill the complement with a copy
     of itself swaping longitude and meridians
     """
-    return glueKnotExteriors(tri,tri,True,BOUNDARYLOOP)
+    return glueKnotExteriors(tri,tri,VERBOSE,BOUNDARYLOOP)
 
 
 def fill_Random(tri, name = False):
@@ -73,10 +74,10 @@ def fill_Random(tri, name = False):
     Kreg = Link().fromPD(KPD)
     Fill = knotSigToTri(Kreg.sig())
     if name :
-        return glueKnotExteriors(tri,Fill,True,BOUNDARYLOOP),k.name()
+        return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP),k.name()
     else:
         print(k.name())
-        return glueKnotExteriors(tri,Fill,True,BOUNDARYLOOP)
+        return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
 
 
 def certifyToughness(tri, tough_cap = 25, furturHeuristic=False):
