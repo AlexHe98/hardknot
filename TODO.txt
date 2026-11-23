@@ -1,6 +1,5 @@
 --- Unify hard knot constructions using a helper class
 --- Tidy up old code and comments
---- Decide whether to keep or delete randombraid.py
 --- Look into implementing simplifyUpDown(), perhaps with an interface something like what's pasted below
 
 

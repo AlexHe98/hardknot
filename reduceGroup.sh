@@ -11,7 +11,7 @@ fundGroup() {
     # Write the presentation of the fundamental group of the given
     # triangulation to the temporary file.
     echo "$1"
-    $HOME/git/regina/build-group/python/regina-python group/write.py "$1" "$tempGroup"
+    group/group "$1" > "$tempGroup"
 
     # Try to simplify the group using GAP.
     sage -python group/simplify.py "$tempGroup"
@@ -42,11 +42,12 @@ done
 shift $((OPTIND - 1))
 
 # Try to simplify the fundamental group.
+MAX23=8
 echo
 if $RANDOMISE; then
     echo "RANDOMISED TRIANGULATION"
     echo "========================"
-    sig=$($HOME/git/regina/mybuild/python/regina-python randomise/tri.py "$1" 2>&1 >/dev/null)
+    sig=$($HOME/git/hardknot/retria/randomise "$1" $MAX23)
 else
     echo "ORIGINAL TRIANGULATION"
     echo "======================"

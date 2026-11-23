@@ -6,7 +6,7 @@ from regina import *
 from exterior import exteriorMeridianLongitude
 
 
-def glueKnotExteriors( myKnot, yourKnot, simplify=True,
+def glueKnotExteriors( myKnot, yourKnot, verbose=False, simplify=True,
                       useBoundaryLoops=False ):
     """
     Returns a triangulation of the closed 3-manifold obtained by gluing two
@@ -21,12 +21,12 @@ def glueKnotExteriors( myKnot, yourKnot, simplify=True,
         ignored.
     """
     myTri, myMer, myLong = exteriorMeridianLongitude(
-            myKnot, useBoundaryLoops )
+            myKnot, verbose, useBoundaryLoops )
     if ( type(yourKnot) is type(myKnot) ) and ( yourKnot == myKnot ):
         yourTri, yourMer, yourLong = myTri, myMer, myLong
     else:
         yourTri, yourMer, yourLong = exteriorMeridianLongitude(
-                yourKnot, useBoundaryLoops )
+                yourKnot, verbose, useBoundaryLoops )
     myBC = myTri.boundaryComponent(0)
     yourBC = yourTri.boundaryComponent(0)
 
@@ -119,9 +119,10 @@ if __name__ == "__main__":
         yourKnot = Triangulation3(yourKnotSig)
 
     # Do the construction.
+    verbose = True
     simplify = True
     attemptedHardTriSig = glueKnotExteriors(
-            myKnot, yourKnot, simplify, useBoundaryLoops ).isoSig()
+            myKnot, yourKnot, verbose, simplify, useBoundaryLoops ).isoSig()
     print(attemptedHardTriSig)
     tri = Triangulation3(attemptedHardTriSig)
     print( f"Size: {tri.size()}" )
