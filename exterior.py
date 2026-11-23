@@ -29,7 +29,7 @@ def exteriorMeridianLongitude( knot, verbose=False, useBoundaryLoops=False ):
         argument will be ignored. In this case, this routine will not modify
         the given triangulation, and will instead work on a clone.
     """
-    #start = default_timer()
+    start = default_timer()
     if isinstance( knot, Link ):
         if useBoundaryLoops:
             # Handle the boundary loops construction separately. This is
