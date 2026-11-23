@@ -2,6 +2,7 @@
 Build boundary-minimal knot exterior with meridian and longitude running
 along boundary edges.
 """
+import subprocess
 from timeit import default_timer
 from regina import *
 from loop.drill import drillMeridian
@@ -59,7 +60,12 @@ def exteriorMeridianLongitude( knot, verbose=False, useBoundaryLoops=False ):
     if verbose:
         print( "After simplifying: {:.6f}".format(
             default_timer() - start ) )
-    merEdge, longEdge = tri.meridianLongitude()
+    try:
+        # First try the version of meridianLongitude() which uses GAP. This
+        # raises FileNotFoundError if the required executable doesn't exist.
+        tri, merEdge, longEdge = _meridianLongitudeUsingGap(tri)
+    except FileNotFoundError:
+        merEdge, longEdge = tri.meridianLongitude()
     if verbose:
         print( "After meridianLongitude(): {:.6f}".format(
             default_timer() - start ) )
@@ -68,6 +74,19 @@ def exteriorMeridianLongitude( knot, verbose=False, useBoundaryLoops=False ):
     #   the edges, then the triangulation will get garbage-collected and the
     #   edges will no longer have any triangulation to reference.
     return ( tri, merEdge, longEdge )
+
+
+def _meridianLongitudeUsingGap(tri):
+    # Last line of the output consists of:
+    #   --> tightEncoding
+    #   --> meridian edge index
+    #   --> longitude edge index
+    lines = subprocess.run(
+            ["retria/meridian", tri.isoSig()],
+            stdout=subprocess.PIPE ).stdout.splitlines()
+    enc, mer, lon = lines[-1].decode().split(" ")
+    newTri = Triangulation3.tightDecoding(enc)
+    return ( newTri, newTri.edge( int(mer) ), newTri.edge( int(lon) ) )
 
 
 def _exteriorMeridianLongitudeUsingBoundaryLoops( knot, verbose=False ):
@@ -130,4 +149,7 @@ if __name__ == "__main__":
     knotSig = "eabcdbadcvbZa"   # Figure-eight knot.
     #knotSig = "-cQcaabacadaeafagahaiajafakalamanaoapaqarasatauavawaxayazaAaBaCaDaEaFaGaHalaIaJaKaLaMaNaJaOaPaQaRaiahaSaTaMaLaUaQaVaWaXaYaZasa0a1a2a3a4a5a6a7a8a9a+a-aabbbcbdbeb4afbgbhbibjbkblbmbnbobpbqbrbsbtbfbubEavbbawbxbybzbAbBbCbXaDboabbEbFb+akbGbHblbIbJbqbKbLbMbNbhbObGaPbQbcawbRbSbBbTbUbybVbRbWbZaraXbdbYbZb8aJb0bob1b2bLb3brb7a4b5b6asb6bMb7b8bnb9bIb9a+b-bcbpaacYabcSbcczbdcecAbccVbxbdafcgcHahcibic7b2bjcpb0b9bmbkclcjb-amcncabnaocWapcTbecdcUbeaqcgcPbFarcgbsc6b3bKbjc1b8bkcHbGblcicNbsctb5atcYb-bEbncmcFb+bZb4b5btcebucvcwcxcXbqaacDbocycPazcKaNaAcBcgajaCcVaycDcIaAcTaUazcOaDcmahcObrcubEcFcGcHcIcJcKcLcMcNcOc0axcuc3aEcDaPcaaWbbcCbpcCcRaSaBckaqcfcQbvbPcuaNcIczayaJcMcvaCaFc2avcwc1aGcBawaLcKcxaAaHcOcta-mFnZEZmZ8hIHzMzGbMzgsMHN5zMhMjHzMbgyMzggH-mZm7nZ88ZpZmmdhMvMzQzMzwn30mZm1SYmtlZYYSmZQYS0mZktnZmttmtMzMPMzww5HzMMj"  # Attempted hard unknot.
     #knotSig = "-cIcaabacadaeafagahaiajakalamanaoapaqarasatauavawaxayazaAaBabaCaDaEaFaGaHaIajaJaKaLaMaNaraOaPawazaQaRaoaSaMaTaUadaVaWaXaGaYaZa0a1a2a3aDa4aWa5a6afa7aUa8ata9a+auaBaaa-aab2abbcbZadbeblafbJaiagbhbhaKaibmajbkb0albmb1anbobpbAavaqbrbsasbTatbgaubvbXawbEaxbbbmblbcbybFawb4azbca8asbNaAbpaBbCbyaxaDbEbqaAbSaFbibfbkaGbHbYaybxb3aIb-aJbpbQaCbDbPaqb+a9arbOaEbBbRaKbjbebGbIagbhbub6aLbVazbCaIbabnbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4bMbPb5b6b2b1b7b8bYbXb9b+b-bacbcccdcecfcgchcicSbVbjckcccfclcmcgcncoc-bpcqcacocrcscQbkbdbHbHavb5aLbea7atbLaFbnaKbRbtcucncbcvcwc+brcuchcxcycecdczcAcUbTbBcxcmclcyczckcvcqcpcwcCcWbZbDcEc0b3bFcGcObNbHcFc6b7bEcDc8b9bCcjcAcBcictcsc5bGcHc4bobJbFAmZmmgZ8mZyWWyggddgZmpZymkZmw+ZmZmZmZmZm-Z-mZmZmZmZmZRWyMz5uMPzMvLJ1SuwwvMzAM1yzM58QMzMzMzMzMzQMQzMzMzMzMzg"    # Hard unknot.
-    print( exteriorMeridianLongitude( Link(knotSig) ) )
+    tri, mer, lon = exteriorMeridianLongitude( Link(knotSig) )
+    print(tri)
+    print(mer)
+    print(lon)
