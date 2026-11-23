@@ -159,6 +159,7 @@ def applyMulti(tri, code, attempts, workers= 1, verbose=False):
     prev = start
     total = 0
     processed = 0
+    aborted = 0
     unfinished = dict()
     maxSize = 2*workers
     msg = "Time: {:.6f}. Generated: {}. Processed: {}."
@@ -180,16 +181,17 @@ def applyMulti(tri, code, attempts, workers= 1, verbose=False):
                 try:
                     output = unfinished[i].get( timeout=0.01 )
                 except TimeoutError:
-                    if default_timer()-prev > 5:
+                    if default_timer()-prev > 10:
                         #Kill process
                         nowFinished.add(i)
                         prev = default_timer()
                         processed +=1
+                        aborted +=1
                 else:
                     nowFinished.add(i)
                     processed += 1
                     if output is not None:
-                        return output, processed
+                        return output, processed, (aborted >= attempts)
             for i in nowFinished:
                 del unfinished[i]
 
@@ -203,7 +205,7 @@ def applyMulti(tri, code, attempts, workers= 1, verbose=False):
                     stdout.flush()
 
             if processed > attempts :
-                return None, processed
+                return None, processed, (aborted >= attempts)
 
     # Should never reach this point.
     raise RuntimeError()
@@ -254,9 +256,9 @@ if __name__ == "__main__":
                 if MULTI:
                     print("Generation {}: trying from {}, number of tries:{} ".format(i, index+1, tries))
                     try:
-                        Ssig, processed = applyMulti(sig, code, attempts , workers)
+                        Ssig, processed, aborted = applyMulti(sig, code, attempts , workers)
                     except RuntimeError:
-                        Ssig, processed = None, attempts 
+                        Ssig, processed, aborted = None, attempts, False
                     tries += processed
                     if Ssig is not None:
                         S = Triangulation3().fromSig(Ssig)
@@ -264,7 +266,9 @@ if __name__ == "__main__":
                         generated = True
                         recordHardSphere("Expe/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
                         break
-
+                    elif aborted :
+                        with open("Expe/Output/Sphere/fail_sphere","a") as file:
+                            file.write(str(index+1)+" "+method+" "+str(attempts)+"\n")
                 else :
                     T = Triangulation3().fromSig(sig)
                     print("Generation {}: trying from {}, number of tries:{} ".format(i, index+1, tries))
