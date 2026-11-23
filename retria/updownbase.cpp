@@ -12,130 +12,135 @@
 using regina::RandomEngine;
 using regina::Triangulation;
 
-/**
- * Internal simplification routine using only 2-0 and 2-1 moves.
- *
- * This routine directly modifies the given triangulation.
- */
-bool upDownDescentToLocalMinimum_(Triangulation<3>& tri) {
-    // This is a pared-down version of Triangulation<3>::simplifyToLocalMinimum(),
-    // which mirrors the new
-    //      Triangulation<3>::simplifyToLocalMinimumInternal<SimplifyContext:UpDownDescent>()
-    // function which is expected to be released as part of Regina 8.0.
+namespace {
+    /**
+     * Internal simplification routine using only 2-0 and 2-1 moves.
+     *
+     * This routine directly modifies the given triangulation.
+     */
+    bool upDownDescentToLocalMinimum_(Triangulation<3>& tri) {
+        // This is a pared-down version of
+        //      Triangulation<3>::simplifyToLocalMinimum(),
+        // which mirrors the new
+        //      Triangulation<3>::simplifyToLocalMinimumInternal<
+        //          SimplifyContext:UpDownDescent>()
+        // function which is expected to be released as part of Regina 8.0.
 
-    bool changed = false;   // Has anything changed ever (for return value)?
-    bool changedNow = true; // Did we just change something (for loop control)?
-    while (changedNow) {
-        changedNow = false;
+        bool changed = false;   // Has anything changed ever (return value)?
+        bool changedNow = true; // Did we just change something (loop control)?
+        while (changedNow) {
+            changedNow = false;
 
-        // Look for internal simplifications.
-        for ( regina::Edge<3>* edge : tri.edges() ) {
-            if ( tri.move20(edge) ) {
-                changedNow = changed = true;
-                break;
+            // Look for internal simplifications.
+            for ( regina::Edge<3>* edge : tri.edges() ) {
+                if ( tri.move20(edge) ) {
+                    changedNow = changed = true;
+                    break;
+                }
+                if ( tri.move21(edge, 0) ) {
+                    changedNow = changed = true;
+                    break;
+                }
+                if ( tri.move21(edge, 1) ) {
+                    changedNow = changed = true;
+                    break;
+                }
             }
-            if ( tri.move21(edge, 0) ) {
-                changedNow = changed = true;
-                break;
+            if (changedNow) {
+                continue;
             }
-            if ( tri.move21(edge, 1) ) {
-                changedNow = changed = true;
-                break;
+            for ( regina::Vertex<3>* vertex : tri.vertices() ) {
+                if ( tri.move20(vertex) ) {
+                    changedNow = changed = true;
+                    break;
+                }
+            }
+            if (changedNow) {
+                continue;
             }
         }
-        if (changedNow) {
-            continue;
-        }
-        for ( regina::Vertex<3>* vertex : tri.vertices() ) {
-            if ( tri.move20(vertex) ) {
-                changedNow = changed = true;
-                break;
-            }
-        }
-        if (changedNow) {
-            continue;
-        }
+
+        return changed;
     }
 
-    return changed;
-}
+    /**
+     * Internal simplification routine using only 2-0, 2-1 and 4-4 moves.
+     *
+     * This routine directly modifies the given triangulation.
+     */
+    bool upDownDescent_(Triangulation<3>& tri) {
+        // This is a pared-down version of Triangulation<3>::simplify(),
+        // which mirrors the new
+        //      Triangulation<3>::simplifyInternal<
+        //          SimplifyContext:UpDownDescent>()
+        // function which is expected to be released as part of Regina 8.0.
 
-/**
- * Internal simplification routine using only 2-0, 2-1 and 4-4 moves.
- *
- * This routine directly modifies the given triangulation.
- */
-bool upDownDescent_(Triangulation<3>& tri) {
-    // This is a pared-down version of Triangulation<3>::simplify(), which
-    // mirrors the new
-    //      Triangulation<3>::simplifyInternal<SimplifyContext:UpDownDescent>()
-    // function which is expected to be released as part of Regina 8.0.
+        bool changed;
 
-    bool changed;
+        // Reduce to a local minimum.
+        changed = upDownDescentToLocalMinimum_(tri);
 
-    // Reduce to a local minimum.
-    changed = upDownDescentToLocalMinimum_(tri);
+        // Variables used for selecting random 4-4 moves.
+        std::vector<std::pair<regina::Edge<3>*, int>> fourFourAvailable;
+        std::pair<regina::Edge<3>*, int> fourFourChoice;
 
-    // Variables used for selecting random 4-4 moves.
-    std::vector<std::pair<regina::Edge<3>*, int>> fourFourAvailable;
-    std::pair<regina::Edge<3>*, int> fourFourChoice;
+        size_t fourFourAttempts, fourFourCap;
+        int axis;
 
-    size_t fourFourAttempts, fourFourCap;
-    int axis;
-
-    while (true) {
-        // --- Random 4-4 moves ---
-
-        // For a large triangulation which might otherwise be very
-        // difficult to simplify, it can help to try a bit harder here.
-        size_t coeff44 = tri.size() / SCALE_4_4_DIVISOR;
-        if ( coeff44 < MINIMUM_COEFF_4_4 ) {
-            coeff44 = MINIMUM_COEFF_4_4;
-        }
-        fourFourAttempts = fourFourCap = 0;
         while (true) {
-            // Calculate the list of available 4-4 moves.
-            fourFourAvailable.clear();
-            // Use edges() to ensure the skeleton has been calculated.
-            for ( regina::Edge<3>* edge : tri.edges() ) {
-                for (axis = 0; axis < 2; axis++) {
-                    if ( tri.has44(edge, axis) ) {
-                        fourFourAvailable.emplace_back(edge, axis);
+            // --- Random 4-4 moves ---
+
+            // For a large triangulation which might otherwise be very
+            // difficult to simplify, it can help to try a bit harder here.
+            size_t coeff44 = tri.size() / SCALE_4_4_DIVISOR;
+            if ( coeff44 < MINIMUM_COEFF_4_4 ) {
+                coeff44 = MINIMUM_COEFF_4_4;
+            }
+            fourFourAttempts = fourFourCap = 0;
+            while (true) {
+                // Calculate the list of available 4-4 moves.
+                fourFourAvailable.clear();
+                // Use edges() to ensure the skeleton has been calculated.
+                for ( regina::Edge<3>* edge : tri.edges() ) {
+                    for (axis = 0; axis < 2; axis++) {
+                        if ( tri.has44(edge, axis) ) {
+                            fourFourAvailable.emplace_back(edge, axis);
+                        }
                     }
+                }
+
+                // Increment fourFourCap if needed.
+                if (fourFourCap < coeff44 * fourFourAvailable.size())
+                    fourFourCap = coeff44 * fourFourAvailable.size();
+
+                // Have we tried enough 4-4 moves?
+                if (fourFourAttempts >= fourFourCap) {
+                    break;
+                }
+
+                // Perform a random 4-4 move on the clone.
+                fourFourChoice = fourFourAvailable[
+                    RandomEngine::rand(fourFourAvailable.size())];
+                tri.move44(fourFourChoice.first, fourFourChoice.second);
+
+                // See if we can simplify now.
+                if ( upDownDescentToLocalMinimum_(tri) ) {
+                    // We have successfully simplified!
+                    // Start all over again.
+                    fourFourAttempts = fourFourCap = 0;
+                } else {
+                    ++fourFourAttempts;
                 }
             }
 
-            // Increment fourFourCap if needed.
-            if (fourFourCap < coeff44 * fourFourAvailable.size())
-                fourFourCap = coeff44 * fourFourAvailable.size();
-
-            // Have we tried enough 4-4 moves?
-            if (fourFourAttempts >= fourFourCap) {
-                break;
-            }
-
-            // Perform a random 4-4 move on the clone.
-            fourFourChoice = fourFourAvailable[
-                RandomEngine::rand(fourFourAvailable.size())];
-            tri.move44(fourFourChoice.first, fourFourChoice.second);
-
-            // See if we can simplify now.
-            if ( upDownDescentToLocalMinimum_(tri) ) {
-                // We have successfully simplified!
-                // Start all over again.
-                fourFourAttempts = fourFourCap = 0;
-            } else {
-                ++fourFourAttempts;
-            }
+            // At this point we have decided that 4-4 moves will help us
+            // no more.
+            break;
         }
 
-        // At this point we have decided that 4-4 moves will help us
-        // no more.
-        break;
+        return changed;
     }
-
-    return changed;
-}
+}   // anonymous namespace
 
 bool simplifyUpDown(
         Triangulation<3>& tri, ssize_t max23, bool alwaysModify ) {

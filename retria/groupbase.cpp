@@ -8,39 +8,13 @@
  * step at the end has been removed.
  **/
 
-#include "triangulation/dim3.h"
+#include "groupbase.h"
 
 using regina::Face;
 using regina::GroupExpression;
 using regina::GroupPresentation;
 using regina::Triangulation;
 
-/**
- * Returns an unsimplified presentation of the fundamental group of the given
- * 3-manifold triangulation.
- *
- * The fundamental group is computed in the dual 2-skeleton. This means:
- *
- * - If the triangulation contains any ideal vertices, the fundamental group
- *   will be calculated as if each such vertex had been truncated.
- *
- * - In contrast, if the triangulation contains any invalid edges (i.e.,
- *   edges that are identified with themselves in reverse), the fundamental
- *   group will be computed _without_ truncating the projective plane cusps
- *   at midpoints of such edges. This means that, if a barycentric
- *   subdivision is performed on a such a triangulation, the result of this
- *   routine might change.
- *
- * \pre The given triangulation has at most one component.
- *
- * \exception FailedPrecondition This triangulation has more than one
- * component.
- *
- * \param tri the 3-manifold triangulation whose fundamental group should be
- * computed.
- *
- * \return the fundamental group.
- */
 const GroupPresentation unsimplifiedGroup(const Triangulation<3>& tri) {
     if (tri.countComponents() > 1) {
         throw regina::FailedPrecondition("Computing fundamental group "
@@ -103,28 +77,4 @@ const GroupPresentation unsimplifiedGroup(const Triangulation<3>& tri) {
     // Tidy up.
     delete[] genIndex;
     return ans;
-}
-
-int main(int argc, char* argv[]) {
-    if (argc != 2) {
-        std::cerr << "Program expects exactly 1 argument: " <<
-            "iso sig.\n";
-        return 1;
-    }
-    const std::string sig = argv[1];
-    regina::Triangulation<3> tri;
-    try {
-        tri = regina::Triangulation<3>::fromSig(sig);
-    } catch (const regina::InvalidArgument& ia) {
-        std::cerr << ia.what() << "\n";
-        return 1;
-    }
-
-    // Compute unsimplified fundamental group, and print details.
-    const GroupPresentation gp = unsimplifiedGroup(tri);
-    std::cout << gp.countGenerators() << "\n";
-    for (const GroupExpression& rel : gp.relations()) {
-        std::cout << rel << "\n";
-    }
-    return 0;
 }
