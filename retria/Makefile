@@ -11,10 +11,9 @@ REGINA_DIR = /usr/local
 all: group meridian randomise updown
 
 # Target-specific variables
-group: BASE += groupbase.cpp
-meridian: BASE += groupbase.cpp updownbase.cpp
+group meridian: BASE += groupbase.cpp updownbase.cpp
 randomise updown: BASE += updownbase.cpp
-meridian: LDLIBS += -lgap
+group meridian: LDLIBS += -lgap
 
 % : %.cpp $(BASE)
 	c++ $(CXXFLAGS) $(BASE) '$<' `$(REGINA_DIR)/bin/regina-engine-config --cflags --libs` $(LDLIBS) -o '$@'
