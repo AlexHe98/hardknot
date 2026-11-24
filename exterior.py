@@ -9,25 +9,53 @@ from loop.drill import drillMeridian
 from loop.embed import embedByFilling
 
 
-def exteriorMeridianLongitude( knot, verbose=False, useBoundaryLoops=False ):
+def exteriorMeridianLongitude( knot, verbose=False,
+                              useBoundaryLoops=False, useGAP=True ):
     """
     Returns a boundary-minimal triangulation T of the exterior of the given
     knot, together with a pair of boundary edges of T representing the
     meridian and longitude.
 
     The knot can be provided in either of the following ways:
+
     --> As a Regina Link. It is the user's responsibility to ensure that the
-        input is actually a knot, rather than a multi-component link. In this
-        case, if useBoundaryLoops is True, then the exterior will be
-        constructed using drillMeridian(). Otherwise, if useBoundaryLoops is
-        False, the exterior will be constructed by truncating the vertex of
-        an ideal triangulation of the complement.
+        input is actually a knot, rather than a multi-component link.
+
+        In this case, if useBoundaryLoops is True, then the exterior will be
+        constructed using drillMeridian(), and the useGAP argument will be
+        ignored.
+
+        Otherwise, if useBoundaryLoops is False (the default), the exterior
+        will be constructed by truncating the vertex of an ideal
+        triangulation of the complement. See below for details on how the
+        useGAP argument is used.
+
     --> As a Regina Triangulation3 representing the exterior. The boundary
         torus may be represented by either an ideal vertex or a real boundary
         component. It is the user's responsibility to ensure that the
         triangulation is indeed a knot exterior, and the useBoundaryLoops
-        argument will be ignored. In this case, this routine will not modify
-        the given triangulation, and will instead work on a clone.
+        argument will be ignored.
+
+        See below for details on how the useGAP argument is used.
+
+        This routine will not modify the given triangulation, and will
+        instead work on a clone.
+
+    In the cases described above where useGAP is not ignored, if useGAP is
+    True (the default), then this routine will attempt to use GAP to help
+    compute the meridian and longitude of the exterior. If the dependencies
+    for the GAP-assisted computation are not available, or if useGAP is
+    False, then this routine falls back on Regina's
+    Triangulation3.meridianLongitude().
+
+    Specifically, the GAP-assisted computation depends on the retria/meridian
+    program, which is built by compiling retria/meridian.cpp against Regina
+    and GAP.
+
+    Leaving useGAP as True is highly recommended, especially for large-scale
+    computations, since the GAP-assisted computation is much better in
+    practice at handling difficult triangulations for which Regina's 3-sphere
+    recognition heuristics get stuck.
     """
     start = default_timer()
     if isinstance( knot, Link ):
@@ -49,7 +77,7 @@ def exteriorMeridianLongitude( knot, verbose=False, useBoundaryLoops=False ):
                 "exteriorMeridianLongitude() requires the given knot to " +
                 "be an instance of either Link or Triangulation3" )
 
-    # Use Regina's meridianLongitude() heuristic.
+    # Simplify in preparation for Regina's meridianLongitude() heuristic.
     if tri.isIdeal():
         tri.idealToFinite()
     simplifiedNow = True
@@ -60,11 +88,19 @@ def exteriorMeridianLongitude( knot, verbose=False, useBoundaryLoops=False ):
     if verbose:
         print( "After simplifying: {:.6f}".format(
             default_timer() - start ) )
-    try:
-        # First try the version of meridianLongitude() which uses GAP. This
-        # raises FileNotFoundError if the required executable doesn't exist.
-        tri, merEdge, longEdge = _meridianLongitudeUsingGap(tri)
-    except FileNotFoundError:
+
+    # If possible, use GAP to help with finding the meridian and longitude.
+    useRegina = not useGAP
+    if useGAP:
+        try:
+            # First try the version of meridianLongitude() which uses GAP.
+            # This raises FileNotFoundError if the required executable
+            # doesn't exist.
+            tri, merEdge, longEdge = _meridianLongitudeUsingGAP(tri)
+        except FileNotFoundError:
+            # We must fall back on Regina after all.
+            useRegina = True
+    if useRegina:
         merEdge, longEdge = tri.meridianLongitude()
     if verbose:
         print( "After meridianLongitude(): {:.6f}".format(
@@ -76,7 +112,7 @@ def exteriorMeridianLongitude( knot, verbose=False, useBoundaryLoops=False ):
     return ( tri, merEdge, longEdge )
 
 
-def _meridianLongitudeUsingGap(tri):
+def _meridianLongitudeUsingGAP(tri):
     # Last line of the output consists of:
     #   --> tightEncoding
     #   --> meridian edge index
