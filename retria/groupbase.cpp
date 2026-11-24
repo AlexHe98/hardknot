@@ -14,34 +14,6 @@
 using regina::Face;
 using regina::GroupExpression;
 
-// Anonymous namespace for various helper routines.
-namespace {
-    /**
-     * Evaluates the given expression using GAP and returns the first result.
-     *
-     * \warning Calls to this function _must_ occur within a GAP_Enter() /
-     * GAP_Leave() block.
-     *
-     * \exception std::runtime_error GAP did not produce a usable result. 
-     */
-    Obj gapEval(const std::string& expr) {
-        Obj results = GAP_EvalString( expr.c_str() );
-        if ( !results || GAP_LenList(results) == 0 ) {
-            throw std::runtime_error("GAP returned empty result");
-        }
-
-        // Each element of results is a list of length at most 5, such that
-        // the first two entries are:
-        // (1) `true` iff evaluation succeeded
-        // (2) the result of the evaluation
-        Obj firstResult = GAP_ElmList( results, 1 );
-        if ( GAP_ElmList( firstResult, 1 ) != GAP_True ) {
-            throw std::runtime_error("GAP error evaluation: " + expr);
-        }
-        return GAP_ElmList( firstResult, 2 );
-    }
-}   // anonymous namespace
-
 const GroupPresentation unsimplifiedGroup(const Triangulation<3>& tri) {
     if (tri.countComponents() > 1) {
         throw regina::FailedPrecondition("Computing fundamental group "

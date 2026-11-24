@@ -5,8 +5,6 @@
  * Adapted from Regina's Triangulation<3>::meridianLongitude().
  **/
 
-//TODO Move GAP functions to group.cpp
-
 #include <chrono>
 #include "gap/libgap-api.h"
 #include "link/link.h"
@@ -24,63 +22,7 @@ using regina::Triangulation;
 // The max23 parameter that fastSphere() uses to randomise.
 #define RANDOMISE_MAX23 8
 
-// Anonymous namespace for various helper routines.
 namespace {
-    /**
-     * Evaluates the given expression using GAP and returns the first result.
-     *
-     * \warning Calls to this function _must_ occur within a GAP_Enter() /
-     * GAP_Leave() block.
-     *
-     * \exception std::runtime_error GAP did not produce a usable result. 
-     */
-    Obj gapEval(const std::string& expr) {
-        Obj results = GAP_EvalString( expr.c_str() );
-        if ( !results || GAP_LenList(results) == 0 ) {
-            throw std::runtime_error("GAP returned empty result");
-        }
-
-        // Each element of results is a list of length at most 5, such that
-        // the first two entries are:
-        // (1) `true` iff evaluation succeeded
-        // (2) the result of the evaluation
-        Obj firstResult = GAP_ElmList( results, 1 );
-        if ( GAP_ElmList( firstResult, 1 ) != GAP_True ) {
-            throw std::runtime_error("GAP error evaluation: " + expr);
-        }
-        return GAP_ElmList( firstResult, 2 );
-    }
-
-    /**
-     * Returns the number of generators after attempting to simplify the
-     * given group presentation using GAP.
-     *
-     * \param gp the group presentation to be simplified.
-     *
-     * \return the number of generators of the simplified presentation.
-     */
-    size_t gapSimplifiedGeneratorCount(
-            const GroupPresentation& gp ) {
-        int gapOK = GAP_Enter();
-        if (!gapOK) {
-            GAP_Leave();
-            throw std::runtime_error("GAP_Enter() failed");
-        }
-        Obj presentation = GAP_CallFunc2Args(
-                GAP_ValueGlobalVariable("PresentationFpGroup"),
-                gapEval( gp.gap() ) /* Convert from Regina to GAP */,
-                GAP_NewObjIntFromInt(0) /* Suppress console output */ );
-        GAP_CallFunc1Args(
-                GAP_ValueGlobalVariable("TzGoGo"), presentation );
-        Obj generators = GAP_CallFunc1Args(
-                GAP_ValueGlobalVariable("GeneratorsOfPresentation"),
-                presentation );
-        size_t ans = static_cast<size_t>( GAP_ValueInt( GAP_CallFunc1Args(
-                    GAP_ValueGlobalVariable("Length"), generators ) ) );
-        GAP_Leave();
-        return ans;
-    }
-
     /**
      * A variant of 3-sphere recognition whose priority is to be fast,
      * at the expense of possibly returning a false negative.
@@ -109,7 +51,7 @@ namespace {
         }
 
         // Try to simplify the group presentation.
-        if ( gapSimplifiedGeneratorCount( unsimplifiedGroup(t) ) == 0 ) {
+        if ( group(t).countGenerators() == 0 ) {
             // Poincare conjecture says yes!
             return true;
         }
@@ -124,7 +66,7 @@ namespace {
             if (t.size() <= 10) {
                 return t.isSphere();
             }
-            if ( gapSimplifiedGeneratorCount( unsimplifiedGroup(t) ) == 0 ) {
+            if ( group(t).countGenerators() == 0 ) {
                 return true;
             }
         }
