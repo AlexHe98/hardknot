@@ -239,7 +239,7 @@ if __name__ == "__main__":
     try:
         code = ["torus","trefoil","eight","mirror","random"].index(method)
     except ValueError:
-        print("method not recognised try either torus, trefoil, eight, mirror, random. Add method_ before to avoid being stuck in loops.")
+        print("method not recognised try either torus, trefoil, eight, mirror, random. Add multi_ before to avoid being stuck in loops.")
         exit()
 
     if filename is not None:
