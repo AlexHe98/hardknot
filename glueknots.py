@@ -7,7 +7,7 @@ from exterior import exteriorMeridianLongitude
 
 
 def glueKnotExteriors( myKnot, yourKnot, verbose=False, simplify=True,
-                      useBoundaryLoops=False ):
+                      useBoundaryLoops=False, useGAP=True ):
     """
     Returns a triangulation of the closed 3-manifold obtained by gluing two
     knot exteriors by exchanging meridian and longitude curves.
@@ -21,12 +21,12 @@ def glueKnotExteriors( myKnot, yourKnot, verbose=False, simplify=True,
         ignored.
     """
     myTri, myMer, myLong = exteriorMeridianLongitude(
-            myKnot, verbose, useBoundaryLoops )
+            myKnot, verbose, useBoundaryLoops, useGAP )
     if ( type(yourKnot) is type(myKnot) ) and ( yourKnot == myKnot ):
         yourTri, yourMer, yourLong = myTri, myMer, myLong
     else:
         yourTri, yourMer, yourLong = exteriorMeridianLongitude(
-                yourKnot, verbose, useBoundaryLoops )
+                yourKnot, verbose, useBoundaryLoops, useGAP )
     myBC = myTri.boundaryComponent(0)
     yourBC = yourTri.boundaryComponent(0)
 
@@ -107,6 +107,10 @@ if __name__ == "__main__":
         useBoundaryLoops = bool( int( sys.argv[3] ) )
     except IndexError:
         useBoundaryLoops = False
+    try:
+        useGAP = bool( int( sys.argv[4] ) )
+    except IndexError:
+        useGAP = True
 
     # Try to parse as either Link or Triangulation3.
     try:
@@ -122,7 +126,8 @@ if __name__ == "__main__":
     verbose = True
     simplify = True
     attemptedHardTriSig = glueKnotExteriors(
-            myKnot, yourKnot, verbose, simplify, useBoundaryLoops ).isoSig()
+            myKnot, yourKnot, verbose, simplify,
+            useBoundaryLoops, useGAP ).isoSig()
     print(attemptedHardTriSig)
     tri = Triangulation3(attemptedHardTriSig)
     print( f"Size: {tri.size()}" )
