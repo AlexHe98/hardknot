@@ -5,6 +5,8 @@
  * Adapted from Regina's Triangulation<3>::meridianLongitude().
  **/
 
+//TODO Move GAP functions to group.cpp
+
 #include <chrono>
 #include "gap/libgap-api.h"
 #include "link/link.h"
@@ -75,7 +77,7 @@ namespace {
                 presentation );
         size_t ans = static_cast<size_t>( GAP_ValueInt( GAP_CallFunc1Args(
                     GAP_ValueGlobalVariable("Length"), generators ) ) );
-        GAP_Leave()
+        GAP_Leave();
         return ans;
     }
 
