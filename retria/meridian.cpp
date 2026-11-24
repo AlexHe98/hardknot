@@ -75,7 +75,7 @@ namespace {
                 presentation );
         size_t ans = static_cast<size_t>( GAP_ValueInt( GAP_CallFunc1Args(
                     GAP_ValueGlobalVariable("Length"), generators ) ) );
-        GAP_Leave()
+        GAP_Leave();
         return ans;
     }
 
