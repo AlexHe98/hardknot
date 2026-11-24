@@ -17,7 +17,7 @@ using regina::GroupPresentation;
 using regina::Triangulation;
 
 // The maximum number of times fastSphere() attempts to randomise.
-#define MAX_RANDOMISE_ATTEMPTS 16
+#define MAX_RANDOMISE_ATTEMPTS 32
 
 // The max23 parameter that fastSphere() uses to randomise.
 #define RANDOMISE_MAX23 8
