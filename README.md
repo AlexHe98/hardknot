@@ -43,8 +43,6 @@ Experimental data
 
 We include databases of thousands of hard instances that were generated using
 our methods. See the Expe/ directory for our main databases of experimental
-data. This is supplemented by small collections of preliminary examples which
-we created using early versions of our code, which can be found in the data/
-directory.
+data. There is also some supplementary data in data/.
 
 — *Alex He (a.he@uqconnect.edu.au)* and *Corentin Lunel*, 25 Nov 2026
