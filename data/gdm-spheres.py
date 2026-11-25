@@ -13,10 +13,15 @@ from glueknots import glueKnotExteriors
 if __name__ == "__main__":
     FILEPATH = "data/gdm-unknotting/certified-hard.sig"
     FIG8 = Link.fromSig("eabcdbadcvbZa")
+    VERBOSE = False
+    SIMPLIFY = True
+    USE_LOOPS = False
+    USE_GAP = False # This seems faster.
     with open( FILEPATH, 'r' ) as sigfile:
         for sigline in sigfile:
             knot = Link.fromSig( sigline.rstrip() )
-            tri = glueKnotExteriors( knot, FIG8 )
+            tri = glueKnotExteriors( knot, FIG8,
+                                    VERBOSE, SIMPLIFY, USE_LOOPS, USE_GAP )
 
             # See if the triangulation is really hard.
             MAX_CONSEC_FAILURES = 3
