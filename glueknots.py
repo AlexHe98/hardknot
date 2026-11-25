@@ -13,12 +13,21 @@ def glueKnotExteriors( myKnot, yourKnot, verbose=False, simplify=True,
     knot exteriors by exchanging meridian and longitude curves.
 
     Each knot exterior can be provided in either of the following ways:
-    --> As a Regina Link L. In this case, the exterior will be constructed
-        using exteriorMeridianLongitude( L, useBoundaryLoops ).
+    --> As a Regina Link.
     --> As a Regina Triangulation3 representing the exterior. In this case,
         it is the user's responsibility to ensure that the triangulation is
         indeed a knot exterior, and the useBoundaryLoops argument will be
         ignored.
+
+    Regardless of how either knot exterior K is provided in the input, this
+    routine will run exteriorMeridianLongitude(K, useBoundaryLoops, useGAP).
+    This routine will pass on any exceptions (see below) which are raised by
+    exteriorMeridianLongitude().
+
+    Exceptions
+    --> FileNotFoundError
+            The GAP-assisted computation failed because the required
+            retria/meridian is missing.
     """
     myTri, myMer, myLong = exteriorMeridianLongitude(
             myKnot, verbose, useBoundaryLoops, useGAP )

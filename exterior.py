@@ -43,19 +43,17 @@ def exteriorMeridianLongitude( knot, verbose=False,
 
     In the cases described above where useGAP is not ignored, if useGAP is
     True (the default), then this routine will attempt to use GAP to help
-    compute the meridian and longitude of the exterior. If the dependencies
-    for the GAP-assisted computation are not available, or if useGAP is
-    False, then this routine falls back on Regina's
-    Triangulation3.meridianLongitude().
+    compute the meridian and longitude of the exterior. This GAP-assisted
+    computation depends on the retria/meridian module, so this routine will
+    raise an exception (see below) if this module has not been compiled yet.
 
-    Specifically, the GAP-assisted computation depends on the retria/meridian
-    program, which is built by compiling retria/meridian.cpp against Regina
-    and GAP.
+    On the other hand, if useGAP is False, this routine falls back on
+    Regina's Triangulation3.meridianLongitude().
 
-    Leaving useGAP as True is highly recommended, especially for large-scale
-    computations, since the GAP-assisted computation is much better in
-    practice at handling difficult triangulations for which Regina's 3-sphere
-    recognition heuristics get stuck.
+    Exceptions
+    --> FileNotFoundError
+            The GAP-assisted computation failed because the required
+            retria/meridian is missing.
     """
     start = default_timer()
     if isinstance( knot, Link ):
@@ -90,17 +88,11 @@ def exteriorMeridianLongitude( knot, verbose=False,
             default_timer() - start ) )
 
     # If possible, use GAP to help with finding the meridian and longitude.
-    useRegina = not useGAP
     if useGAP:
-        try:
-            # First try the version of meridianLongitude() which uses GAP.
-            # This raises FileNotFoundError if the required executable
-            # doesn't exist.
-            tri, merEdge, longEdge = _meridianLongitudeUsingGAP(tri)
-        except FileNotFoundError:
-            # We must fall back on Regina after all.
-            useRegina = True
-    if useRegina:
+        # This raises FileNotFoundError if the required retria/meridian
+        # module doesn't exist.
+        tri, merEdge, longEdge = _meridianLongitudeUsingGAP(tri)
+    else:
         merEdge, longEdge = tri.meridianLongitude()
     if verbose:
         print( "After meridianLongitude(): {:.6f}".format(
