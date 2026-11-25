@@ -2,8 +2,10 @@
 Build boundary-minimal knot exterior with meridian and longitude running
 along boundary edges.
 """
+from concurrent.futures import ProcessPoolExecutor, as_completed
 import subprocess
 from timeit import default_timer
+from warnings import warn
 from regina import *
 from loop.drill import drillMeridian
 from loop.embed import embedByFilling
@@ -90,17 +92,35 @@ def exteriorMeridianLongitude( knot, verbose=False,
             default_timer() - start ) )
 
     # If possible, use GAP to help with finding the meridian and longitude.
-    useRegina = not useGAP
     if useGAP:
-        try:
-            # First try the version of meridianLongitude() which uses GAP.
-            # This raises FileNotFoundError if the required executable
-            # doesn't exist.
-            tri, merEdge, longEdge = _meridianLongitudeUsingGAP(tri)
-        except FileNotFoundError:
-            # We must fall back on Regina after all.
-            useRegina = True
-    if useRegina:
+        # It's hard to know in advance whether the computation would be
+        # faster with or without GAP, so just try both in parallel and see
+        # which one wins the race.
+        enc = tri.tightEncoding()
+        executor = ProcessPoolExecutor(max_workers=2, max_tasks_per_child=1)
+        withoutGAP = executor.submit(
+                _meridianLongitudeWorkerWithoutGAP, enc )
+        withGAP = executor.submit( _meridianLongitudeWorkerWithGAP, enc )
+        for future in as_completed([ withoutGAP, withGAP ]):
+            try:
+                result = future.result()
+            except FileNotFoundError:
+                warn("exteriorMeridianLongitude() could not use GAP due " +
+                     "to missing retria/meridian module")
+            else:
+                # Cancel the other computation.
+                if future == withoutGAP:
+                    withGAP.cancel()
+                else:
+                    withoutGAP.cancel()
+                break
+
+        # At this point, one of the workers must have given us a result.
+        enc, merIndex, longIndex = result
+        tri = Triangulation3.tightDecoding(enc)
+        merEdge = tri.edge( int(merIndex) )
+        longEdge = tri.edge( int(longIndex) )
+    else:
         merEdge, longEdge = tri.meridianLongitude()
     if verbose:
         print( "After meridianLongitude(): {:.6f}".format(
@@ -112,17 +132,28 @@ def exteriorMeridianLongitude( knot, verbose=False,
     return ( tri, merEdge, longEdge )
 
 
-def _meridianLongitudeUsingGAP(tri):
+def _meridianLongitudeWorkerWithoutGAP(enc):
+    tri = Triangulation3.tightDecoding(enc)
+    mer, lon = tri.meridianLongitude()
+    return tri.tightEncoding(), str( mer.index() ), str( lon.index() )
+
+
+def _meridianLongitudeWorkerWithGAP(enc):
+    """
+    Exceptions
+    --> FileNotFoundError
+            The retria/meridian program doesn't exist.
+    """
+    sig = Triangulation3.tightDecoding(enc).isoSig()
+
     # Last line of the output consists of:
     #   --> tightEncoding
-    #   --> meridian edge index
-    #   --> longitude edge index
+    #   --> meridian edge index (as a string)
+    #   --> longitude edge index (as a string)
     lines = subprocess.run(
-            ["retria/meridian", tri.isoSig()],
+            ["retria/meridian", sig],
             stdout=subprocess.PIPE ).stdout.splitlines()
-    enc, mer, lon = lines[-1].decode().split(" ")
-    newTri = Triangulation3.tightDecoding(enc)
-    return ( newTri, newTri.edge( int(mer) ), newTri.edge( int(lon) ) )
+    return lines[-1].decode().split(" ")
 
 
 def _exteriorMeridianLongitudeUsingBoundaryLoops( knot, verbose=False ):
