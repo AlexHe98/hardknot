@@ -1,3 +1,6 @@
+--- Make retria/group terminate early any time it simplifies down to any free group
+--- How many of the gdm unknots give hard solid tori?
+--- Try running meridian-longitude computation both with and without GAP in parallel
 --- Unify hard knot constructions using a helper class
 --- Tidy up old code and comments
 --- Look into implementing simplifyUpDown(), perhaps with an interface something like what's pasted below
