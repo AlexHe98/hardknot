@@ -69,13 +69,13 @@ int main(int argc, char* argv[]) {
         }
         std::cout << tri.isoSig() << "\n";
         regina::GroupPresentation gp = group(tri);
-        size_t numGens = gp.countGenerators();
+        size_t numRels = gp.countRelations();
         auto end = std::chrono::steady_clock::now();
         std::chrono::duration<double> timeInSeconds = end - start;
         std::cout << "Time: " << timeInSeconds << "\n";
-        std::cout << numGens << " generators, " << gp.countRelations() <<
-            " relations" << "\n\n";
-        if (numGens == 0) {
+        std::cout << "Generators: " << gp.countGenerators() <<
+            ", Relations: " << numRels << "\n\n";
+        if (numRels == 0) {
             break;
         }
     }
