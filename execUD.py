@@ -10,29 +10,29 @@ import snappy
 from Expe.fileman import recordHardSphere, FileToLists
 import random
 
-def UpDownRaw(sig, filename=None):
+def UpDownRaw(sig, max23, filename=None):
     """
     run updown and either write the output in given file, or gives a list of the raw output
     """
     if filename is None:
-        return subprocess.run(["./retria/updown", sig], stdout=subprocess.PIPE).stdout.splitlines()
+        return subprocess.run(["./retria/updown", sig, str(max23)], stdout=subprocess.PIPE).stdout.splitlines()
     else :
         with open(filename,"a") as file:
-            subprocess.run(["./retria/updown",sample("Expe/Output/Sphere/sig_sphere", sig, 512)], stdout=file)
+            subprocess.run(["./retria/updown",sample("Expe/Output/Sphere/sig_sphere"), sig, str(max23)], stdout=file)
 
-def UpDown(sig):
+def UpDown(sig, max23 = 128):
     """
     Apply UpDown and output the result in a python usable way, size, signature of the output
     and time of execution
     """
-    l = UpDownRaw(sig)
+    l = UpDownRaw(sig, max23)
     l = [x.decode("utf-8") for x in l]
     time = float(l[2].replace("s","").split()[1])
     outsig = l[3]
     size = int(l[4].split()[2])
     return size, outsig, time
 
-def certifyToughnessUD(tri, tough_cap = 25, ud_cap = 5):
+def certifyToughnessUD(tri, max23=128, tough_cap = 25, ud_cap = 5):
     """
     Test whether T is tough by siplifying it until it becomes 
     trivial or survives tough_cap simplify in a row and then ud_cap 
@@ -50,7 +50,7 @@ def certifyToughnessUD(tri, tough_cap = 25, ud_cap = 5):
             if not broken :
                 simplified = False
                 for _ in range(ud_cap):
-                    size,sig,_ = UpDown(tri.sig())
+                    size,sig,_ = UpDown(tri.sig(),max23)
                     if size < tri.size():
                         simplified = True
                         tri = Triangulation3().fromSig(sig)
@@ -60,7 +60,7 @@ def certifyToughnessUD(tri, tough_cap = 25, ud_cap = 5):
                     return tri
     return None
 
-def FindHardUDSphere(filename):
+def FindHardUDSphere(filename, max23 = 128):
     """
     Try to find hard spheres for UpDown among the ones we know
     """
@@ -73,12 +73,15 @@ def FindHardUDSphere(filename):
         index = random.randint(0, len(siglist)-1)
         print("Try {}, on triangulation {}".format(tries, index+1))
         tri = Triangulation3().fromSig(siglist[index])
-        tri = certifyToughnessUD(tri)
+        tri = certifyToughnessUD(tri, max23)
         tries += 1
         if tri is not None:
             end = default_timer()
             generated = True
-            recordHardSphere("Expe/Output/UpDown/","_updown",tri, index, tries, end-start, "find", end-start)
+            if max23 == 128:
+                recordHardSphere("Expe/Output/UpDown/","_updown",tri, index, tries, end-start, "find", end-start)
+            else:
+                recordHardSphere("Expe/Output/UpDown/","_updown",tri, index, tries, end-start, "find_"+str(max23), end-start)
     return tri
 
 if __name__ == "__main__":
@@ -89,8 +92,18 @@ if __name__ == "__main__":
     except IndexError:
         filename = "Expe/Output/Sphere/sig_sphere"
     
+    try:
+        max23 = int(argv[3])
+    except IndexError:
+        max23 = 128
+
+    try:
+        index = int(argv[4])
+    except IndexError:
+        index = None
+
     for i in range(total):
         print("Finding hard sphere for updown number",i)
         print()
-        FindHardUDSphere(filename)
+        FindHardUDSphere(filename, max23)
     print()
