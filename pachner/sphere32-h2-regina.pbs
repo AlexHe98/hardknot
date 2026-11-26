@@ -13,4 +13,4 @@
 set -e
 
 # 32-tetrahedron hard 3-sphere.
-retriangulate --height=2 --threads=48 GLLAwPLwPwzzPMAAvMvAQQccdecegikilnnnqrttutvuvyzDBCFDEFEFhsmrqmfhnkpijlquffsasaoshahnvgocb > /scratch/bo35/ah2202/out/sphere32-h2-regina.log 2>&1
+/home/562/ah2202/.local/bin/retriangulate --height=2 --threads=48 GLLAwPLwPwzzPMAAvMvAQQccdecegikilnnnqrttutvuvyzDBCFDEFEFhsmrqmfhnkpijlquffsasaoshahnvgocb > /scratch/bo35/ah2202/out/sphere32-h2-regina.log 2>&1
