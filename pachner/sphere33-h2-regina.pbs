@@ -1,0 +1,16 @@
+#!/bin/bash
+
+#PBS -P bo35
+#PBS -q normal
+#PBS -l ncpus=48
+#PBS -l mem=190GB
+#PBS -l walltime=02:00:00
+#PBS -l storage=scratch/bo35
+#PBS -m abe
+#PBS -M alexander.he@sydney.edu.au
+#PBS -l wd
+
+set -e
+
+# 33-tetrahedron hard 3-sphere.
+/home/562/ah2202/.local/bin/retriangulate --height=2 --threads=48 HLLAAwLwPPwvwQAAMLvPwQQcdecefgikklmonsrttvtwvwyADEDEGFFGGhsmrqjhnannxnnnfhqeebjbbidaijcckbr > /scratch/bo35/ah2202/out/sphere33-h2-regina.log 2>&1
