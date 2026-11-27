@@ -2,11 +2,12 @@
 Try to generate a hard diagram of a composite knot by randomly composing
 prime knots using the overlaying construction.
 """
+from multiprocessing import Pool, TimeoutError
+from os import cpu_count
 from sys import argv, stdout
 from timeit import default_timer
-from multiprocessing import Pool, TimeoutError
-import snappy
 from regina import *
+import snappy
 from impl.composite import attemptHardComposite
 
 
@@ -80,7 +81,10 @@ def randomHardComposite( numSummands, workers, verbose=True ):
 
 if __name__ == "__main__":
     numSummands = int( argv[1] )
-    workers = int( argv[2] )
+    try:
+        workers = int( argv[2] )
+    except IndexError:
+        workers = cpu_count() - 1
     print( "{} summands. {} workers.".format(
         numSummands, workers ) )
     print()
@@ -91,9 +95,9 @@ if __name__ == "__main__":
     print(comp)
     print()
 
+    # Print knot signature.
+    print( Link.fromPD(pd).knotSig() )
+
     # View the knot diagram using the PLink viewer.
     #NOTE This doesn't seem to work on all machines.
     comp.view().window.mainloop()
-
-    # Print knot signature.
-    print( Link.fromPD(pd).knotSig() )

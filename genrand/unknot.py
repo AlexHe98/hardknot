@@ -1,11 +1,12 @@
 """
 Generate random hard unknot diagrams.
 """
-from timeit import default_timer
-from sys import argv, stdout
 from multiprocessing import Pool, TimeoutError
-import snappy
+from os import cpu_count
+from sys import argv, stdout
+from timeit import default_timer
 from regina import *
+import snappy
 from impl.unknot import attemptHardUnknot
 
 
@@ -76,7 +77,10 @@ def randomHardUnknot( workers, verbose=True ):
 
 
 if __name__ == "__main__":
-    workers = int( argv[1] )
+    try:
+        workers = int( argv[1] )
+    except IndexError:
+        workers = cpu_count() - 1
     print( "{} workers.".format(workers) )
     print()
     names, pd, comp = randomHardUnknot(workers)
@@ -86,9 +90,9 @@ if __name__ == "__main__":
     print(comp)
     print()
 
+    # Print knot signature.
+    print( Link.fromPD(pd).knotSig() )
+
     # View the knot diagram using the PLink viewer.
     #NOTE This doesn't seem to work on all machines.
     comp.view().window.mainloop()
-
-    # Print knot signature.
-    print( Link.fromPD(pd).knotSig() )
