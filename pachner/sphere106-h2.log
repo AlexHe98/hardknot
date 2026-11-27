@@ -1,0 +1,31 @@
+Triangulation size: 106
+Retriangulating up to height 2
+Number of threads: 48
+
+212 triangulations at distance 1
+Time: 4.26181s
+
+23632 triangulations at distance 2
+Time: 26.3687s
+
+4757 triangulations at distance 3
+Time: 53.3934s
+
+538775 triangulations at distance 4
+Time: 513.011s
+
+46714 triangulations at distance 5
+Time: 1061.39s
+
+5444562 triangulations at distance 6
+Time: 5538.93s
+
+289070 triangulations at distance 7
+Time: 10670.5s
+
+34855702 triangulations at distance 8
+Time: 38446.5s
+
+1344541 triangulations at distance 9
+Time: 69669.8s
+

@@ -1,0 +1,157 @@
+Triangulation size: 33
+Retriangulating up to height 2
+Number of threads: 48
+
+65 triangulations at distance 1
+Time: 0.136747s
+
+2466 triangulations at distance 2
+Time: 0.377924s
+
+840 triangulations at distance 3
+Time: 0.672812s
+
+31478 triangulations at distance 4
+Time: 3.34462s
+
+4919 triangulations at distance 5
+Time: 5.97091s
+
+184499 triangulations at distance 6
+Time: 17.6001s
+
+17609 triangulations at distance 7
+Time: 32.3822s
+
+666937 triangulations at distance 8
+Time: 76.0971s
+
+42358 triangulations at distance 9
+Time: 124.126s
+
+1647992 triangulations at distance 10
+Time: 228.864s
+
+76056 triangulations at distance 11
+Time: 339.894s
+
+3039146 triangulations at distance 12
+Time: 528.369s
+
+106526 triangulations at distance 13
+Time: 721.898s
+
+4359439 triangulations at distance 14
+Time: 987.245s
+
+117141 triangulations at distance 15
+Time: 1251.97s
+
+4938614 triangulations at distance 16
+Time: 1545.28s
+
+101082 triangulations at distance 17
+Time: 1828.26s
+
+4475352 triangulations at distance 18
+Time: 2083.83s
+
+70224 triangulations at distance 19
+Time: 2322.76s
+
+3353450 triangulations at distance 20
+Time: 2500.49s
+
+43619 triangulations at distance 21
+Time: 2665.19s
+
+2265445 triangulations at distance 22
+Time: 2775.53s
+
+28735 triangulations at distance 23
+Time: 2879.23s
+
+1572560 triangulations at distance 24
+Time: 2951.5s
+
+21907 triangulations at distance 25
+Time: 3021.53s
+
+1213840 triangulations at distance 26
+Time: 3076.88s
+
+17961 triangulations at distance 27
+Time: 3130.71s
+
+994013 triangulations at distance 28
+Time: 3176.57s
+
+14437 triangulations at distance 29
+Time: 3220.22s
+
+798664 triangulations at distance 30
+Time: 3255.91s
+
+11578 triangulations at distance 31
+Time: 3290.67s
+
+645728 triangulations at distance 32
+Time: 3320.6s
+
+10359 triangulations at distance 33
+Time: 3348.83s
+
+583875 triangulations at distance 34
+Time: 3374.38s
+
+10293 triangulations at distance 35
+Time: 3399.97s
+
+580414 triangulations at distance 36
+Time: 3425.31s
+
+9909 triangulations at distance 37
+Time: 3450.77s
+
+554720 triangulations at distance 38
+Time: 3475.17s
+
+8269 triangulations at distance 39
+Time: 3499.94s
+
+459172 triangulations at distance 40
+Time: 3521.58s
+
+5766 triangulations at distance 41
+Time: 3541.38s
+
+317889 triangulations at distance 42
+Time: 3556.56s
+
+3279 triangulations at distance 43
+Time: 3570.9s
+
+179459 triangulations at distance 44
+Time: 3579.44s
+
+1456 triangulations at distance 45
+Time: 3587.18s
+
+78860 triangulations at distance 46
+Time: 3591.06s
+
+412 triangulations at distance 47
+Time: 3594.43s
+
+22142 triangulations at distance 48
+Time: 3595.79s
+
+30 triangulations at distance 49
+Time: 3596.73s
+
+1680 triangulations at distance 50
+Time: 3596.86s
+
+0 triangulations at distance 51
+Time: 3596.94s
+

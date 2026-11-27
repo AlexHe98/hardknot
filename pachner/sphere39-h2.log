@@ -1,0 +1,109 @@
+Triangulation size: 39
+Retriangulating up to height 2
+Number of threads: 48
+
+78 triangulations at distance 1
+Time: 0.184574s
+
+3470 triangulations at distance 2
+Time: 0.562007s
+
+886 triangulations at distance 3
+Time: 1.03862s
+
+40067 triangulations at distance 4
+Time: 5.42261s
+
+4391 triangulations at distance 5
+Time: 9.33379s
+
+207318 triangulations at distance 6
+Time: 25.8231s
+
+14593 triangulations at distance 7
+Time: 45.0381s
+
+719306 triangulations at distance 8
+Time: 102.539s
+
+40564 triangulations at distance 9
+Time: 166.206s
+
+2042092 triangulations at distance 10
+Time: 326.22s
+
+96504 triangulations at distance 11
+Time: 501.62s
+
+4964724 triangulations at distance 12
+Time: 883.301s
+
+198861 triangulations at distance 13
+Time: 1288.89s
+
+10487185 triangulations at distance 14
+Time: 2084.05s
+
+370739 triangulations at distance 15
+Time: 2924.22s
+
+19857329 triangulations at distance 16
+Time: 4416.52s
+
+617936 triangulations at distance 17
+Time: 5994.18s
+
+33896643 triangulations at distance 18
+Time: 8512.5s
+
+955623 triangulations at distance 19
+Time: 11111.3s
+
+53154403 triangulations at distance 20
+Time: 15023.3s
+
+1346857 triangulations at distance 21
+Time: 19021.7s
+
+76625110 triangulations at distance 22
+Time: 24539.9s
+
+1772003 triangulations at distance 23
+Time: 30279.7s
+
+102461083 triangulations at distance 24
+Time: 37585.1s
+
+2176426 triangulations at distance 25
+Time: 45015.7s
+
+128208020 triangulations at distance 26
+Time: 54035.8s
+
+2540539 triangulations at distance 27
+Time: 63167.9s
+
+151787236 triangulations at distance 28
+Time: 73711.5s
+
+2864668 triangulations at distance 29
+Time: 84536.4s
+
+172880637 triangulations at distance 30
+Time: 96437.1s
+
+3174820 triangulations at distance 31
+Time: 108420s
+
+192706573 triangulations at distance 32
+Time: 121599s
+
+3505649 triangulations at distance 33
+Time: 134976s
+
+213066930 triangulations at distance 34
+Time: 149546s
+
+3837499 triangulations at distance 35
+Time: 164462s
+
