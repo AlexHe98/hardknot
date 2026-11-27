@@ -29,7 +29,7 @@ def _parallel4PDImpl(braid):
     # their corresponding elements in the braid word. We then have 38
     # additional crossings to realise the 4-parallel-strands construction.
     braidCrossings = len(braid)
-    totalCrossings = braidCrossings + 9
+    totalCrossings = braidCrossings + 38
     builder = PDBuilder(totalCrossings)
 
     # Traverse "threads" of the braid. (Here we use the word "thread" to
