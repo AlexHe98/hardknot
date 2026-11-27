@@ -11,7 +11,11 @@ import snappy
 from impl.composite import attemptHardComposite
 
 
-def randomHardComposite( numSummands, workers, verbose=True ):
+SIMP_ATTEMPTS = 5
+
+
+def randomHardComposite(
+        numSummands, workers, simpAttempts=1, verbose=True ):
     """
     Randomly generate a hard diagram of a composite knot by repeatedly
     composing n random prime knots, where n = numSummands.
@@ -21,6 +25,10 @@ def randomHardComposite( numSummands, workers, verbose=True ):
     with multiple concurrent worker processes. It may also be helpful to
     regularly print progress updates using verbose mode (which is switched on
     by default).
+
+    The simpAttempts parameter determines, for each candidate hard diagram
+    that this routine examines, the number of times SnapPy's global
+    simplification is applied before deciding that the diagram is hard.
     """
     start = default_timer()
     if verbose:
@@ -31,16 +39,18 @@ def randomHardComposite( numSummands, workers, verbose=True ):
     maxSize = 2*workers
     msg = "Time: {:.6f}. Generated: {}. Processed: {}."
     with Pool( processes=workers ) as pool:
-        # Generate random composite knots, overlay, and check whether this
-        # leads to a hard diagram.
+        # Sample random composite knots via the overlaying construction, and
+        # check whether this leads to a (potential) hard diagram.
         for _ in range(maxSize):
             unfinished[total] = pool.apply_async(
-                    attemptHardComposite, args = (numSummands,) )
+                    attemptHardComposite,
+                    args = (numSummands, simpAttempts) )
             total += 1
         while unfinished:
             if len(unfinished) < maxSize:
                 unfinished[total] = pool.apply_async(
-                        attemptHardComposite, args = (numSummands,) )
+                        attemptHardComposite,
+                        args = (numSummands, simpAttempts) )
                 total += 1
 
             # Check for new results.
@@ -59,10 +69,11 @@ def randomHardComposite( numSummands, workers, verbose=True ):
                     if output is not None:
                         names, compPD = output
                         comp = snappy.Link(compPD)
+                        elapsed = default_timer() - start
                         print( msg.format(
-                            default_timer() - start, total, processed ) )
+                            elapsed, total, processed ) )
                         print()
-                        return names, compPD, comp
+                        return names, compPD, elapsed, total, processed, comp
             for i in nowFinished:
                 del unfinished[i]
 
@@ -88,7 +99,8 @@ if __name__ == "__main__":
     print( "{} summands. {} workers.".format(
         numSummands, workers ) )
     print()
-    names, pd, comp = randomHardComposite( numSummands, workers )
+    names, pd, elapsed_, total_, processed_, comp = randomHardComposite(
+            numSummands, workers, SIMP_ATTEMPTS )
     for n in names:
         print(n)
     print()
