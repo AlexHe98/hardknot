@@ -19,12 +19,16 @@ import snappy
 from regina import *
 from Expe.unknot import attemptHardUnknot
 from Expe.fileman import FileToLists, knotSigToTri, recordHardDiagram, recordHardTorus, recordHardSphere, FileSize
-from hard_unknot import randomHardUnknot
+from genrand.unknot import randomHardUnknot
 from hard_torus import attemptHardComplement
 from glueknots import glueKnotExteriors
 import random
-BOUNDARYLOOP=False #flag for alternate algo for longitude/meridian
-VERBOSE= False #flag for verbose mode of glueKnotExteriors
+
+
+BOUNDARYLOOP = False #flag for alternate algo for longitude/meridian
+VERBOSE = False #flag for verbose mode of glueKnotExteriors
+NUM_SUMMANDS = 2 # number of summands for randomHardUnknot()
+
 
 def fill_LayeredTorus(tri):
     """
@@ -292,7 +296,8 @@ if __name__ == "__main__":
     
             while not generated:
                 print("attempd hard unknot diagram")
-                names, pd , time, generated, processed = randomHardUnknot(workers, attempts)
+                names, pd, time, generated, processed, ignored_ = randomHardUnknot(
+                        NUM_SUMMANDS, workers, attempts)
                 
                 recordHardDiagram("Expe/Output/Unknot/","_unknot",pd, processed, time, generated, names)
                 index = FileSize("Expe/Output/Unknot/data_unknot")-1 
