@@ -1,0 +1,9 @@
+In data_torus the columns are for
+
+size of the triangulation, number of attempts to get one from signatures of hard unknots, time to attempt hard complement, method used, total time
+
+id contains line number of the sig used in sig_unknot
+
+In fail_torus, the columns are for
+
+The index of the unknot used, the number of attempts for which it failed

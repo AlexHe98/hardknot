@@ -1,0 +1,5 @@
+In data_sphere the columns are for
+
+size of the triangulation, number of attempts to get one from signatures of hard torus, time to attempt certification, method used, total time
+
+index contains line number of the sig used in torus_sig and method used

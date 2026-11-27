@@ -1,0 +1,3 @@
+Triangulation_size Tries_to_get_it_from_knot_signature Time_to_get_it_from_knot_signature Method_used Total_time
+int int float str float
+1 1 0 1 1

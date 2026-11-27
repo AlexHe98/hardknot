@@ -1,0 +1,121 @@
+"""
+Compute and create pdf of triangulation without labels and without using regina-gui.
+Use: 
+python dual_viz.py -s <signature> option: <ouput_name> -v
+python dual_viz.py -g <input_file> option: <ouput_name> -v
+python dual_viz.py -d <type_object> <line_number> option: <ouput_name> -n -v
+
+-n with -d use standard naming convention if no output_name is given.
+-v displays the dualgraph afterward
+if no output_name is given, the standard one is graphviz/dual_viz.pdf
+""" 
+import subprocess
+from sys import argv, stdout, exit
+from regina import *
+from Expe.fileman import get_line
+
+def sigToGraph(sig):
+    """
+    Return the string producing the graphviz code of the dual graph of the triagulation stemming from 
+    the signature sig
+    """
+    tri = Triangulation3().fromSig(sig)
+    return tri.dot()
+
+def graphToFile(graph,filename, folder = ""):
+    """
+    write the graphviz code in filename, adding .graph at the end if not included
+    and working in folder if provided
+    """
+    if not (".graph" in filename):
+        filename += ".graph"
+    with open(folder+filename, "w") as file:
+        file.write(graph)
+
+def filegraphToPDF(filename, folder=""):
+    """
+    Produces a pdf with same name as filename (put aside the extension) from the graphviz code
+    in filename, working in folder if given.
+    """
+    outname = standard_name(filename,"pdf")
+    subprocess.run("neato -Tpdf "+folder+filename+" -o "+folder+outname, shell = True)
+
+def standard_name(filename,kind):
+    """
+    return filename with extension .kind and swap any existing one if necessary
+    """
+    try:
+        extindex = filename.rindex(".")
+        return filename[:extindex]+"."+kind
+    except ValueError:
+        return filename+"."+kind
+
+if __name__ == "__main__":
+    mode = str(argv[1])
+
+    if "-v" in argv:
+        end_vis = True
+        argv.remove("-v")
+    else:
+        end_vis = False
+
+    if "-n" in argv:
+        standard_naming = True
+        argv.remove("-n")
+    else:
+        standard_naming = False
+    
+    if mode == "-s":
+        sig = str(argv[2])
+        try:
+            filename = str(argv[3])
+            filename = standard_name(filename, "graph")
+        except IndexError:
+            filename = "dual_viz.graph"
+
+        try:
+            lslash = filename.rindex("/")
+            folder = filename[:(lslash+1)]
+        except ValueError:
+            folder = "graphviz/"
+        graphToFile(sigToGraph(sig),filename, folder)
+        filegraphToPDF(filename, folder)
+    elif mode == "-g":
+        folder = ""
+        try:
+            filename = str(argv[2])
+        except IndexError:
+            print("A file must be provided with this option")
+            exit()
+        filegraphToPDF(filename)
+    elif mode == "-d":
+        kind = str(argv[2])
+        index = int(argv[3])
+            
+        ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
+        ref = "Expe/Output/"+ref_folder[kind]+"/sig_"+kind
+
+        try:
+            filename = str(argv[4])
+            filename = standard_name(filename, "graph")
+        except IndexError:
+            if standard_naming:
+                filename = kind+"_"+str(index)+".graph"
+            else :
+                filename = "dual_viz.graph"
+        folder = "graphviz/"
+        sig = get_line(ref,index)
+        graphToFile(sigToGraph(sig), filename, folder)
+        filegraphToPDF(filename, folder)
+
+    else:
+        print("Mode unrecognised, try -s, -g, or -d")
+        exit()
+    
+    if end_vis:
+        outname = standard_name(filename,".pdf")
+        try: 
+            open(folder+filename+".pdf","r")
+            subprocess.run(["evince", folder+filename+".pdf"])
+        except FileNotFoundError:
+            subprocess.run(["evince", folder+filename.replace(".graph",".pdf")])
