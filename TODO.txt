@@ -4,6 +4,7 @@
 --- Clean-up after merging large_gen into main
     --> Unify aux/pd.py and execREAPR.py
     --> Unify genrand/*.py with the generation scripts in large_gen
+--- Consider removing loop/, as well as the useBoundaryLoops option in exteriorMeridianLongitude() and glueKnotExteriors()
 --- Look into implementing simplifyUpDown(), perhaps with an interface something like what's pasted below
 
 
