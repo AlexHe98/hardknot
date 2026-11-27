@@ -35,8 +35,12 @@ if __name__ == "__main__":
             # Otherwise, abort.
             print( "    {}".format( knot.knotSig() ) )
             sys.stdout.flush()
-            if knot.size() < 200:
-                if not knot.complement().isSolidTorus():
+            complement = knot.complement()
+            complement.simplify()
+            complement.simplify()
+            print( "    {}".format( complement.isoSig() ) )
+            if complement.size() < 10:
+                if not complement.isSolidTorus():
                     raise AssertionError( "Failed to construct unknot!" )
                 print( "    Unknot!" )
             else:
