@@ -10,7 +10,9 @@ if provided too, otherwise it is random. If no <source file> is provided, genera
 a hard diagram of the unknot using 14 workers by default. All data is reccorded in Expe/Output/
 
 Available methods are : trefoil, eight, torus, mirror, and random
-Adding multi_ before any of these methods (e.g. multi_mirror) avoids getting stuck in loops
+Adding multi_ before any of these methods (e.g. multi_mirror) avoids getting stuck in loops if
+GAP is not installed (otherwise GAP seems to work in all of our examples) by stopping the
+meridian search if it takes too long (and records this in fail_sphere).
 """
 from timeit import default_timer
 from sys import argv, stdout
