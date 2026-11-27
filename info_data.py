@@ -6,6 +6,7 @@ Use : python info_data.py -l <type_object> <line_number>
       python info_data.py -a <type_object>   option <subtype>
       python info_data.py -o <type_object>   option <size>
 """
+import sys
 from Expe.analise import analyse, order_data, print_history, print_info
 
 
