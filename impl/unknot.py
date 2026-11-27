@@ -12,10 +12,24 @@ from impl.pd import PDBuilder
 from simplify import simplifyLevel
 
 
-def attemptHardUnknot(cycleBraids=False):
+def attemptHardUnknot(simpAttempts=1, cycleBraids=False):
     """
     Attempt to construct a hard unknot by randomly sampling two prime knots
     and then applying the knob and bite construction.
+
+    The algorithm repeatedly performs "rounds" of heuristic simplification
+    until it goes through a round which fails to reduce the number of
+    crossings. Each round consists of simpAttempts iterations of SnapPy's
+    global knot simplification. After all of these rounds, it then attempts
+    exhaustive simplification, which either certifies hardness or leads to a
+    smaller diagram; in the latter case, if the number of crossings is still
+    positive, this routine starts over again with the repeated rounds of
+    heuristic simplification.
+
+    If all of this simplification eventually leads to the trivial diagram,
+    then this routine simply returns None. Otherwise, this routine returns
+    the resulting nontrivial knot diagram, which is necessarily certified to
+    be hard.
     """
     # Randomly sample some knots to compose together.
     knots = snappy.HTLinkExteriors(cusps=1)
@@ -64,8 +78,16 @@ def attemptHardUnknot(cycleBraids=False):
     candidateDiagram = snappy.Link(pd)
     simplified = True
     while simplified:
-        simplified = candidateDiagram.simplify("global")
+        simplified = False
+        for _ in range(simpAttempts):
+            simplified = candidateDiagram.simplify("global") or simplified
         if not simplified:
+            # This is an exhaustive search using non-increasing Reidemeister
+            # moves together with strictly decreasing strand pickup moves.
+            # Therefore when this fails to produce a smaller diagram (and
+            # hence returns None), we know that we exit this loop with a
+            # diagram which either has 0 crossings or is certified to be a
+            # hard unknot.
             tryHarder = simplifyLevel( Link.fromPD(
                 candidateDiagram.PD_code( min_strand_index=1 ) ) )
             if tryHarder is not None:

@@ -10,7 +10,7 @@ import snappy
 from impl.unknot import attemptHardUnknot
 
 
-def randomHardUnknot( workers, verbose=True ):
+def randomHardUnknot( workers, simpAttempts=1, verbose=True ):
     """
     Randomly generate a candidate for a hard unknot diagram.
 
@@ -33,11 +33,13 @@ def randomHardUnknot( workers, verbose=True ):
         # construction, and check whether this leads to a (potential) hard
         # unknot diagram.
         for _ in range(maxSize):
-            unfinished[total] = pool.apply_async(attemptHardUnknot)
+            unfinished[total] = pool.apply_async(
+                    attemptHardUnknot, args = (simpAttempts,) )
             total += 1
         while unfinished:
             if len(unfinished) < maxSize:
-                unfinished[total] = pool.apply_async(attemptHardUnknot)
+                unfinished[total] = pool.apply_async(
+                        attemptHardUnknot, args = (simpAttempts,) )
                 total += 1
 
             # Check for new results.
@@ -56,10 +58,11 @@ def randomHardUnknot( workers, verbose=True ):
                     if output is not None:
                         names, compPD = output
                         comp = snappy.Link(compPD)
+                        elapsed = default_timer() - start
                         print( msg.format(
-                            default_timer() - start, total, processed ) )
+                            elapsed, total, processed ) )
                         print()
-                        return names, compPD, comp
+                        return names, compPD, elapsed, total, processed, comp
             for i in nowFinished:
                 del unfinished[i]
 
@@ -83,7 +86,7 @@ if __name__ == "__main__":
         workers = cpu_count() - 1
     print( "{} workers.".format(workers) )
     print()
-    names, pd, comp = randomHardUnknot(workers)
+    names, pd, elapsed_, total_, processed_, comp = randomHardUnknot(workers)
     for n in names:
         print(n)
     print()
