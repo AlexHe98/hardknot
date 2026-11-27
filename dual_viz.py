@@ -10,7 +10,7 @@ python dual_viz.py -d <type_object> <line_number> option: <ouput_name> -n -v
 if no output_name is given, the standard one is graphviz/dual_viz.pdf
 """ 
 import subprocess
-from sys import argv, stdout, exit
+import sys
 from regina import *
 from Expe.fileman import get_line
 
@@ -51,24 +51,24 @@ def standard_name(filename,kind):
         return filename+"."+kind
 
 if __name__ == "__main__":
-    mode = str(argv[1])
+    mode = str(sys.argv[1])
 
-    if "-v" in argv:
+    if "-v" in sys.argv:
         end_vis = True
-        argv.remove("-v")
+        sys.argv.remove("-v")
     else:
         end_vis = False
 
-    if "-n" in argv:
+    if "-n" in sys.argv:
         standard_naming = True
-        argv.remove("-n")
+        sys.argv.remove("-n")
     else:
         standard_naming = False
     
     if mode == "-s":
-        sig = str(argv[2])
+        sig = str(sys.argv[2])
         try:
-            filename = str(argv[3])
+            filename = str(sys.argv[3])
             filename = standard_name(filename, "graph")
         except IndexError:
             filename = "dual_viz.graph"
@@ -83,20 +83,20 @@ if __name__ == "__main__":
     elif mode == "-g":
         folder = ""
         try:
-            filename = str(argv[2])
+            filename = str(sys.argv[2])
         except IndexError:
             print("A file must be provided with this option")
-            exit()
+            sys.exit()
         filegraphToPDF(filename)
     elif mode == "-d":
-        kind = str(argv[2])
-        index = int(argv[3])
+        kind = str(sys.argv[2])
+        index = int(sys.argv[3])
             
         ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
         ref = "Expe/Output/"+ref_folder[kind]+"/sig_"+kind
 
         try:
-            filename = str(argv[4])
+            filename = str(sys.argv[4])
             filename = standard_name(filename, "graph")
         except IndexError:
             if standard_naming:
@@ -110,7 +110,7 @@ if __name__ == "__main__":
 
     else:
         print("Mode unrecognised, try -s, -g, or -d")
-        exit()
+        sys.exit()
     
     if end_vis:
         outname = standard_name(filename,".pdf")

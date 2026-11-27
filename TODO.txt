@@ -1,10 +1,12 @@
 --- How many of the gdm unknots give hard solid tori?
 --- Unify hard knot constructions using a helper class
 --- Tidy up old code and comments
+    --> Continue tidying up imports
     --> Decide what to do with grid.py and scratch.py
 --- Clean-up after merging large_gen into main
     --> Unify aux/pd.py and execREAPR.py
     --> Unify genrand/*.py with the generation scripts in large_gen
+    --> Unify grid.py and Expe/PD_grid.py
 --- Consider removing loop/, as well as the useBoundaryLoops option in exteriorMeridianLongitude() and glueKnotExteriors()
 --- Look into implementing simplifyUpDown(), perhaps with an interface something like what's pasted below
 

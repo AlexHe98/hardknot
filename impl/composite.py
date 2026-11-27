@@ -1,8 +1,8 @@
 """
 Attempt to generate a hard diagram of a composite knot.
 """
-from impl.overlay import overlayPD
 import snappy
+from impl.overlay import overlayPD
 
 
 def attemptHardComposite( numSummands, simpAttempts ):

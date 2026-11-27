@@ -7,15 +7,13 @@ on the complement on a hard diagram of the unknot. If <source file> is provided 
 is done on a random signature of the file. Otherwise, it should be a number <workers> of workers
 which will to create such a diagram first. All data is reccorded in Expe/Output/
 """
-from timeit import default_timer
-from sys import argv, stdout
-from multiprocessing import Pool, TimeoutError
-import snappy
-from regina import *
-from Expe.unknot import attemptHardUnknot
-from Expe.fileman import FileToLists, knotSigToTri, recordHardDiagram, recordHardTorus, FileSize
-from genrand.unknot import randomHardUnknot
 import random
+from sys import argv
+from timeit import default_timer
+from regina import *
+from Expe.fileman import FileSize, FileToLists
+from Expe.fileman import knotSigToTri, recordHardDiagram, recordHardTorus
+from genrand.unknot import randomHardUnknot
 
 
 NUM_SUMMANDS = 2

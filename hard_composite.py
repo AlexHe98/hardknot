@@ -10,12 +10,8 @@ script will default to using `os.cpu_count() - 1`. Write the PD codes in a
 file, the names of the knots, signature, and other data in other files of
 Expe/Output/Composite/
 """
-from multiprocessing import Pool, TimeoutError
 from os import cpu_count
-from sys import argv, stdout
-from timeit import default_timer
-from regina import *
-import snappy
+from sys import argv
 from genrand.composite import randomHardComposite
 from Expe.fileman import recordHardDiagram
 
@@ -32,7 +28,6 @@ if __name__ == "__main__":
         workers = cpu_count() - 1
     print( "{} workers.".format(workers) )
     print()
-
 
     for i in range(total):
         print()

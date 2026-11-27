@@ -1,9 +1,8 @@
 """
 Functions to extract and analyse the data stored in the data base Expe/Output
 """
-from sys import argv, stdout
 from math import sqrt
-from Expe.fileman import FileToLists, get_line, get_lines
+from Expe.fileman import get_line, get_lines
 
 def average(l):
     """

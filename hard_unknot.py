@@ -9,12 +9,8 @@ knots using the Knob and Bites construction on <workers> parallel threads with
 will default to using `os.cpu_count() - 1`. Write the PD codes in a file, the
 names of the knots, signature, and other data in other files of Expe/Output/Unknot/
 """
-from multiprocessing import Pool, TimeoutError
 from os import cpu_count
-from sys import argv, stdout
-from timeit import default_timer
-from regina import *
-import snappy
+from sys import argv
 from Expe.fileman import recordHardDiagram
 from genrand.unknot import randomHardUnknot
 

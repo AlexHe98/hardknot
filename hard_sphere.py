@@ -12,17 +12,17 @@ a hard diagram of the unknot using 14 workers by default. All data is reccorded 
 Available methods are : trefoil, eight, torus, mirror, and random
 Adding multi_ before any of these methods (e.g. multi_mirror) avoids getting stuck in loops
 """
-from timeit import default_timer
-from sys import argv, stdout
 from multiprocessing import Pool, TimeoutError
-import snappy
-from regina import *
-from Expe.unknot import attemptHardUnknot
-from Expe.fileman import FileToLists, knotSigToTri, recordHardDiagram, recordHardTorus, recordHardSphere, FileSize
-from genrand.unknot import randomHardUnknot
-from hard_torus import attemptHardComplement
-from glueknots import glueKnotExteriors
 import random
+from sys import argv, stdout
+from timeit import default_timer
+from regina import *
+import snappy
+from Expe.fileman import FileSize, FileToLists
+from Expe.fileman import knotSigToTri, recordHardDiagram, recordHardSphere, recordHardTorus
+from genrand.unknot import randomHardUnknot
+from glueknots import glueKnotExteriors
+from hard_torus import attemptHardComplement
 
 
 BOUNDARYLOOP = False #flag for alternate algo for longitude/meridian

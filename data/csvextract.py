@@ -5,8 +5,8 @@ This script accepts a file name together with a column name as input. If no
 column name is given, then this script simply prints all available column
 names.
 """
-import sys
 from csv import DictReader
+import sys
 
 
 def _printColumnNames(row):

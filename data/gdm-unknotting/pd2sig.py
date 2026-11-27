@@ -4,8 +4,8 @@ Convert a collection of PD codes to Regina knot signatures.
 This script accepts the path to a CSV file as input. This CSV must have a
 "pd_code" column.
 """
-import sys
 from csv import DictReader
+import sys
 from regina import *
 
 

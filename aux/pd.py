@@ -1,8 +1,8 @@
 """
 Writes PD codes to tsv files for Knoodle.
 """
-from sys import argv
 from csv import writer
+from sys import argv
 from regina import *
 
 

@@ -2,13 +2,12 @@
 File to execute UpDown C algorithm and implementation to look 
 for tough spheres with respect to Regina 8.
 """
-from timeit import default_timer
+import random
 import subprocess
 from sys import argv, stdout
+from timeit import default_timer
 from regina import *
-import snappy
-from Expe.fileman import recordHardSphere, FileToLists
-import random
+from Expe.fileman import FileToLists, recordHardSphere
 
 def UpDownRaw(sig, max23, filename=None):
     """

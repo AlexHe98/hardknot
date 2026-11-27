@@ -2,14 +2,9 @@
 Construct candidate hard unknot diagrams using a scheme with 4 parallel sets
 of strands.
 """
-from regina import *
-import snappy
-from timeit import default_timer
-from sys import argv, stdout
 from aux.braid import braidWidth, quadBraid
 from impl.overlay import overlayBraids
 from impl.pd import PDBuilder
-from simplify import simplifyLevel
 
 
 def parallel4PD( firstBraid, secondBraid ):

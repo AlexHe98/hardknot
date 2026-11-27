@@ -2,10 +2,10 @@
 Construct candidate hard diagrams of unknots using the knob and bite
 construction.
 """
+from sys import argv, stdout
+from timeit import default_timer
 from regina import *
 import snappy
-from timeit import default_timer
-from sys import argv, stdout
 from aux.braid import braidWidth, doubleBraid
 from impl.overlay import overlayBraids
 from impl.pd import PDBuilder

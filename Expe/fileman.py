@@ -1,10 +1,8 @@
 """
 Manipulation of data in files
 """
-import sys
-from regina import *
-import snappy
 import random
+from regina import *
 
 def FileToLists(filename):
     """
