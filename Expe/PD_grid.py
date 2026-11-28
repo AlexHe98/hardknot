@@ -7,10 +7,7 @@ By default, it will not be able to resolve all imports if it is run from
 within Expe/ as PD_grid.
 """
 import sys
-from typing import NamedTuple
-from regina import *
 import snappy
-from spherogram.links.orthogonal import OrthogonalLinkDiagram
 from Expe.fileman import ListToFile, PDFileToLists
 from grid import formatGridDiagram, gridDiagramCoordinates
 
@@ -24,6 +21,7 @@ if __name__ == "__main__":
         output_name = None
     
     l = PDFileToLists(filename)
+    #TODO Avoid loading everything into memory.
     grid_list = [formatGridDiagram(gridDiagramCoordinates(snappy.Link(x))) for x in l]
     
     # Output
