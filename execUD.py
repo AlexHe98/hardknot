@@ -4,7 +4,7 @@ for tough spheres with respect to Regina 8.
 """
 from timeit import default_timer
 import subprocess
-from sys import argv, stdout
+from sys import argv, stdout, exit
 from regina import *
 import snappy
 from Expe.fileman import recordHardSphere, FileToLists
@@ -84,6 +84,30 @@ def FindHardUDSphere(filename, max23 = 128):
                 recordHardSphere("Expe/Output/UpDown/","_updown",tri, index, tries, end-start, "find_"+str(max23), end-start)
     return tri
 
+
+def tryHardUDSphere(filename, num, attempts = 10, max23 = 128):
+    """
+    Try to find hard spheres for UpDown among the ones we know
+    """
+
+    index = num -1
+    siglist = [x.replace("\n","") for x in FileToLists(filename)]
+    sig = siglist[index]
+    start = default_timer()
+    for tries in range(attempts):
+        print("Try {}, on triangulation {}".format(tries, index+1))
+        tri = Triangulation3().fromSig(sig)
+        tri = certifyToughnessUD(tri, max23)
+        if tri is not None:
+            end = default_timer()
+            if max23 == 128:
+                recordHardSphere("Expe/Output/UpDown/","_updown",tri, index, tries+1, end-start, "try", end-start)
+            else:
+                recordHardSphere("Expe/Output/UpDown/","_updown",tri, index, tries+1, end-start, "try_"+str(max23), end-start)
+            break
+    return tri
+
+
 if __name__ == "__main__":
     total = int(argv[1])
 
@@ -101,6 +125,14 @@ if __name__ == "__main__":
         index = int(argv[4])
     except IndexError:
         index = None
+
+    if index is not None:
+        try:
+            attempts = int(argv[5])
+        except IndexError:
+            attempts = 10
+        tryHardUDSphere(filename, index, attempts, max23)
+        exit()
 
     for i in range(total):
         print("Finding hard sphere for updown number",i)
