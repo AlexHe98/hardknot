@@ -1,0 +1,14 @@
+#.gitignore
+__pycache__
+data/braid
+data/group
+data/pd
+gap
+
+# Ignore compiled C++ utilities
+pachner/moves
+pachner/retria
+retria/group
+retria/meridian
+retria/randomise
+retria/updown
