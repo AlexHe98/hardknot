@@ -1,0 +1,12 @@
+
+======================================================================================
+                  Resource Usage on 2026-11-26 15:14:05:
+   Job Id:             185277714.gadi-pbs
+   Project:            bo35
+   Exit Status:        127
+   Service Units:      0.03
+   NCPUs Requested:    48                  CPU Time Used: 00:00:00        
+   Memory Requested:   190.0GB               Memory Used: 7.17MB          
+   Walltime Requested: 02:00:00            Walltime Used: 00:00:01        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================
