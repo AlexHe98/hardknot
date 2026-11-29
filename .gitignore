@@ -4,6 +4,7 @@ data/braid
 data/group
 data/pd
 gap
+graphviz
 
 # Ignore compiled C++ utilities
 pachner/moves
