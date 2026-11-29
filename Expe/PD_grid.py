@@ -12,9 +12,9 @@ import snappy
 # Make sure this script can find local modules.
 from pathlib import Path
 try:
-    PARENT_DIR = Path(__file__).resolve().parent
+    PARENT_DIR = str(Path(__file__).resolve().parents[1])
 except NameError:
-    PARENT_DIR = Path.cwd()
+    PARENT_DIR = str(Path.cwd())
 if PARENT_DIR not in sys.path:
     sys.path.insert(0, PARENT_DIR)
 from Expe.fileman import ListToFile, PDFileToLists
@@ -23,6 +23,7 @@ from grid import formatGridDiagram, gridDiagramCoordinates
 
 if __name__ == "__main__":
     filename = sys.argv[1]
+
     
     try:
         output_name = sys.argv[2]
