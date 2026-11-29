@@ -13,3 +13,7 @@ retria/group
 retria/meridian
 retria/randomise
 retria/updown
+
+# Ignore HPC output files
+*.pbs.o*
+*.pbs.e*
