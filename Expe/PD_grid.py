@@ -14,10 +14,11 @@ from pathlib import Path
 try:
     PARENT_DIR = str(Path(__file__).resolve().parents[1])
 except NameError:
-    PARENT_DIR = str(Path.cwd())
-if PARENT_DIR not in sys.path:
-    sys.path.insert(0, PARENT_DIR)
-from Expe.fileman import ListToFile, PDFileToLists
+    pass
+else:
+    if PARENT_DIR not in sys.path:
+        sys.path.insert(0, PARENT_DIR)
+from aux.fileman import ListToFile, PDFileToLists
 from grid import formatGridDiagram, gridDiagramCoordinates
 
 
