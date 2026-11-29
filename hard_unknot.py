@@ -11,7 +11,7 @@ names of the knots, signature, and other data in other files of Expe/Output/Unkn
 """
 from os import cpu_count
 from sys import argv
-from Expe.fileman import recordHardDiagram
+from aux.fileman import recordHardDiagram
 from genrand.unknot import randomHardUnknot
 
 

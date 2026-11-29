@@ -12,7 +12,7 @@ if no output_name is given, the standard one is graphviz/dual_viz.pdf
 import subprocess
 import sys
 from regina import *
-from Expe.fileman import get_line
+from aux.fileman import get_line
 
 def sigToGraph(sig):
     """

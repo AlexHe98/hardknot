@@ -20,8 +20,8 @@ from sys import argv, stdout
 from timeit import default_timer
 from regina import *
 import snappy
-from Expe.fileman import FileSize, FileToLists
-from Expe.fileman import knotSigToTri, recordHardDiagram, recordHardSphere, recordHardTorus
+from aux.fileman import FileSize, FileToLists
+from aux.fileman import knotSigToTri, recordHardDiagram, recordHardSphere, recordHardTorus
 from genrand.unknot import randomHardUnknot
 from glueknots import glueKnotExteriors
 from hard_torus import attemptHardComplement

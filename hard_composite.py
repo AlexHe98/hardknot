@@ -13,7 +13,7 @@ Expe/Output/Composite/
 from os import cpu_count
 from sys import argv
 from genrand.composite import randomHardComposite
-from Expe.fileman import recordHardDiagram
+from aux.fileman import recordHardDiagram
 
 
 NUM_SUMMANDS = 2

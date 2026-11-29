@@ -11,8 +11,8 @@ import random
 from sys import argv
 from timeit import default_timer
 from regina import *
-from Expe.fileman import FileSize, FileToLists
-from Expe.fileman import knotSigToTri, recordHardDiagram, recordHardTorus
+from aux.fileman import FileSize, FileToLists
+from aux.fileman import knotSigToTri, recordHardDiagram, recordHardTorus
 from genrand.unknot import randomHardUnknot
 
 

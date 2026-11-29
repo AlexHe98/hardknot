@@ -7,7 +7,7 @@ import subprocess
 import sys
 from timeit import default_timer
 from regina import *
-from Expe.fileman import FileToLists, recordHardSphere
+from aux.fileman import FileToLists, recordHardSphere
 
 def UpDownRaw(sig, max23, filename=None):
     """

@@ -6,7 +6,7 @@ import subprocess
 import sys
 from tempfile import NamedTemporaryFile
 from timeit import default_timer
-from Expe.fileman import FileToLists, REAPR_code
+from aux.fileman import FileToLists, REAPR_code
 
 
 def runKnoodleSimplify( pd, simplifyLevel="6" ):
