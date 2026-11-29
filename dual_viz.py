@@ -93,7 +93,7 @@ if __name__ == "__main__":
         index = int(sys.argv[3])
             
         ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
-        ref = "Expe/Output/"+ref_folder[kind]+"/sig_"+kind
+        ref = "experiments/Output/"+ref_folder[kind]+"/sig_"+kind
 
         try:
             filename = str(sys.argv[4])

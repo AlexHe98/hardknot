@@ -8,7 +8,7 @@ prime knots using the folding braid construction on <workers> parallel threads
 with <attempts> simplification attempts; if <workers> is omitted, then this
 script will default to using `os.cpu_count() - 1`. Write the PD codes in a
 file, the names of the knots, signature, and other data in other files of
-Expe/Output/Composite/
+experiments/Output/Composite/
 """
 from os import cpu_count
 from sys import argv
@@ -34,7 +34,7 @@ if __name__ == "__main__":
         print("Generation of composite", i)
         names, pd , temps, tot, processed, ignored_ = randomHardComposite(
                 NUM_SUMMANDS, workers, attempts)
-        recordHardDiagram("Expe/Output/Composite/", "_composite",
+        recordHardDiagram("experiments/Output/Composite/", "_composite",
                           pd, processed, temps, tot, names)
     print()
 

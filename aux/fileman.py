@@ -170,7 +170,7 @@ def sampleTri(filename=None):
     returns a random triangulation from a given signature file, if none given, takes Output/sig_sphere
     """
     if filename is None:
-        return Triangulation3().fromSig(sample("Expe/Output/Sphere/sig_sphere"))
+        return Triangulation3().fromSig(sample("experiments/Output/Sphere/sig_sphere"))
     else:
         return Triangulation3().fromSig(sample(filename))
 

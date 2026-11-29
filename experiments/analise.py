@@ -1,5 +1,5 @@
 """
-Functions to extract and analyse the data stored in the data base Expe/Output
+Functions to extract and analyse the data stored in the data base experiments/Output
 """
 from math import sqrt
 from aux.fileman import get_line, get_lines
@@ -32,7 +32,7 @@ def print_info(kind, num):
     """
     ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
     ref = ref_folder[kind]
-    folder = "Expe/Output/"+ref+"/"
+    folder = "experiments/Output/"+ref+"/"
     print("Information of {} number {} from {}".format(kind, num, folder))
     print()
 
@@ -70,7 +70,7 @@ def print_history(kind, num):
     for i in range(len(ref_order[kind])):
         hist = ref_order[kind][i]
         ref = ref_folder[hist]
-        folder = "Expe/Output/"+ref+"/"
+        folder = "experiments/Output/"+ref+"/"
         print_info(hist, index)
         if i < len(ref_order[kind])-1:
             index = int(get_line(folder+"index_"+hist,index))
@@ -78,12 +78,12 @@ def print_history(kind, num):
         
 def extract_data(kind, pattern = False):
     """
-    list of lines of Expe/Output/data_kind in machine format
+    list of lines of experiments/Output/data_kind in machine format
     """
     
     ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
     ref = ref_folder[kind]
-    folder = "Expe/Output/"+ref+"/"
+    folder = "experiments/Output/"+ref+"/"
     data_format = [x.split() for x in get_lines(folder+".format_data")]
     data = [x. split() for x in get_lines(folder+"data_"+kind)]
     for i in range (len(data_format[2])):
@@ -116,7 +116,7 @@ def extract_pattern(kind, lower = False):
     """
     ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
     ref = ref_folder[kind]
-    folder = "Expe/Output/"+ref+"/"
+    folder = "experiments/Output/"+ref+"/"
     data_format = [x.split() for x in get_lines(folder+".format_data")]
     pattern = []
     for i in range (len(data_format[2])):

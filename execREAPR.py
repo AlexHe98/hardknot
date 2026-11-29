@@ -28,7 +28,7 @@ if __name__ == "__main__":
     except IndexError:
         # Use REAPR by default.
         simplifyLevel = "6"
-    filename = "Expe/Output/Unknot/pd_unknot"
+    filename = "experiments/Output/Unknot/pd_unknot"
     pdList = [ line.rstrip() for line in FileToLists(filename) ]
     count = 0
     failed = 0

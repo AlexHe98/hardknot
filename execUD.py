@@ -17,7 +17,7 @@ def UpDownRaw(sig, max23, filename=None):
         return subprocess.run(["./retria/updown", sig, str(max23)], stdout=subprocess.PIPE).stdout.splitlines()
     else :
         with open(filename,"a") as file:
-            subprocess.run(["./retria/updown",sample("Expe/Output/Sphere/sig_sphere"), sig, str(max23)], stdout=file)
+            subprocess.run(["./retria/updown",sample("experiments/Output/Sphere/sig_sphere"), sig, str(max23)], stdout=file)
 
 def UpDown(sig, max23 = 128):
     """
@@ -78,9 +78,9 @@ def FindHardUDSphere(filename, max23 = 128):
             end = default_timer()
             generated = True
             if max23 == 128:
-                recordHardSphere("Expe/Output/UpDown/","_updown",tri, index, tries, end-start, "find", end-start)
+                recordHardSphere("experiments/Output/UpDown/","_updown",tri, index, tries, end-start, "find", end-start)
             else:
-                recordHardSphere("Expe/Output/UpDown/","_updown",tri, index, tries, end-start, "find_"+str(max23), end-start)
+                recordHardSphere("experiments/Output/UpDown/","_updown",tri, index, tries, end-start, "find_"+str(max23), end-start)
     return tri
 
 
@@ -100,9 +100,9 @@ def tryHardUDSphere(filename, num, attempts = 10, max23 = 128):
         if tri is not None:
             end = default_timer()
             if max23 == 128:
-                recordHardSphere("Expe/Output/UpDown/","_updown",tri, index, tries+1, end-start, "try", end-start)
+                recordHardSphere("experiments/Output/UpDown/","_updown",tri, index, tries+1, end-start, "try", end-start)
             else:
-                recordHardSphere("Expe/Output/UpDown/","_updown",tri, index, tries+1, end-start, "try_"+str(max23), end-start)
+                recordHardSphere("experiments/Output/UpDown/","_updown",tri, index, tries+1, end-start, "try_"+str(max23), end-start)
             break
     return tri
 
@@ -113,7 +113,7 @@ if __name__ == "__main__":
     try:
         filename = str(sys.argv[2])
     except IndexError:
-        filename = "Expe/Output/Sphere/sig_sphere"
+        filename = "experiments/Output/Sphere/sig_sphere"
     
     try:
         max23 = int(sys.argv[3])

@@ -7,7 +7,7 @@ time to fill the complement of a tough solid torus using given <method>. The com
 to be the complement on a hard diagram of the unknot described by its signature. 
 The signature is taken in <source file> if given, and is the one stored in line <line number> 
 if provided too, otherwise it is random. If no <source file> is provided, generates 
-a hard diagram of the unknot using 14 workers by default. All data is reccorded in Expe/Output/
+a hard diagram of the unknot using 14 workers by default. All data is recorded in experiments/Output/
 
 Available methods are : trefoil, eight, torus, mirror, and random
 Adding multi_ before any of these methods (e.g. multi_mirror) avoids getting stuck in loops if
@@ -271,10 +271,10 @@ if __name__ == "__main__":
                         S = Triangulation3().fromSig(Ssig)
                         end = default_timer()
                         generated = True
-                        recordHardSphere("Expe/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
+                        recordHardSphere("experiments/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
                         break
                     elif aborted :
-                        with open("Expe/Output/Sphere/fail_sphere","a") as file:
+                        with open("experiments/Output/Sphere/fail_sphere","a") as file:
                             file.write(str(index+1)+" "+method+" "+str(attempts)+"\n")
                 else :
                     T = Triangulation3().fromSig(sig)
@@ -284,7 +284,7 @@ if __name__ == "__main__":
                         S = attemptHardSphere(T, code)
                         if S is not None:
                             end = default_timer()
-                            recordHardSphere("Expe/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
+                            recordHardSphere("experiments/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
                             generated = True
                             break
     else:
@@ -301,21 +301,21 @@ if __name__ == "__main__":
                 names, pd, time, generated, processed, ignored_ = randomHardUnknot(
                         NUM_SUMMANDS, workers, attempts)
                 
-                recordHardDiagram("Expe/Output/Unknot/","_unknot",pd, processed, time, generated, names)
-                index = FileSize("Expe/Output/Unknot/data_unknot")-1 
+                recordHardDiagram("experiments/Output/Unknot/","_unknot",pd, processed, time, generated, names)
+                index = FileSize("experiments/Output/Unknot/data_unknot")-1 
                 Tor = attemptHardComplement(Link.fromPD(pd).knotSig())
                 while Tor is None:
                     Tor = attemptHardComplement(Link.fromPD(pd).knotSig())
                 end = default_timer()
-                recordHardTorus("Expe/Output/Torus/","_torus",Tor, index, tries, end-start-time, "from_scratch", end-start)
+                recordHardTorus("experiments/Output/Torus/","_torus",Tor, index, tries, end-start-time, "from_scratch", end-start)
                 time = start-end
-                index = FileSize("Expe/Output/Torus/data_torus")-1 
+                index = FileSize("experiments/Output/Torus/data_torus")-1 
                 for _ in range(10*attempts):
                     tries += 1
                     S = attemptHardSphere(Tor, code)
                     if S is not None:
                         end = default_timer()
-                        recordHardSphere("Expe/Output/Sphere/","_sphere",S, index, tries, end-start-time, method+"_from_scratch", end-start)
+                        recordHardSphere("experiments/Output/Sphere/","_sphere",S, index, tries, end-start-time, method+"_from_scratch", end-start)
                         generated = True
                         break
     

@@ -5,7 +5,7 @@ hard_torus.py <total> <attempts> <workers>/<source file>
 Try to generate <total> tough triangulations of solid torus by trying <attempts> time
 on the complement on a hard diagram of the unknot. If <source file> is provided it 
 is done on a random signature of the file. Otherwise, it should be a number <workers> of workers
-which will to create such a diagram first. All data is reccorded in Expe/Output/
+which will to create such a diagram first. All data is recorded in experiments/Output/
 """
 import random
 from sys import argv
@@ -65,11 +65,11 @@ if __name__ == "__main__":
                     T = attemptHardComplement(sig)
                     if T is not None:
                         end = default_timer()
-                        recordHardTorus("Expe/Output/Torus/","_torus",T, index, tries, end-start, "from_file", end-start)
+                        recordHardTorus("experiments/Output/Torus/","_torus",T, index, tries, end-start, "from_file", end-start)
                         generated = True
                         break
                 if T is None:
-                    with open("Expe/Output/Torus/fail_torus","a") as file:
+                    with open("experiments/Output/Torus/fail_torus","a") as file:
                         file.write(str(index+1)+" "+str(attempts)+"\n")
 
     else:
@@ -86,18 +86,18 @@ if __name__ == "__main__":
                 names, pd , time, generated, processed, ignored_ = randomHardUnknot(
                         NUM_SUMMANDS, workers, attempts)
                 
-                recordHardDiagram("Expe/Output/Unknot/","_unknot",pd, processed, time, generated, names)
-                index = FileSize("Expe/Output/Unknot/data_unknot")-1 
+                recordHardDiagram("experiments/Output/Unknot/","_unknot",pd, processed, time, generated, names)
+                index = FileSize("experiments/Output/Unknot/data_unknot")-1 
                 for _ in range(attempts):
                     tries += 1
                     T = attemptHardComplement(Link.fromPD(pd).knotSig())
                     if T is not None:
                         end = default_timer()
-                        recordHardTorus("Expe/Output/Torus/","_torus",T, index, tries, end-start-time, "from_scratch", end-start)
+                        recordHardTorus("experiments/Output/Torus/","_torus",T, index, tries, end-start-time, "from_scratch", end-start)
                         generated = True
                         break
                 if T is None:
-                    with open("Expe/Output/Torus/fail_torus","a") as file:
+                    with open("experiments/Output/Torus/fail_torus","a") as file:
                         file.write(str(index+1)+" "+str(attempts)+"\n")
     
     print()
