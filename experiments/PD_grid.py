@@ -18,8 +18,18 @@ except NameError:
 else:
     if PARENT_DIR not in sys.path:
         sys.path.insert(0, PARENT_DIR)
-from aux.fileman import ListToFile, PDFileToLists
+from aux.fileman import sequenceToFile, PDFileToLists, iteratePDFile
 from grid import formatGridDiagram, gridDiagramCoordinates
+
+
+def iterateFormattedGridDiagramsFromPDFile(filename):
+    """
+    Iterates through the PD codes in the given filename, converts them to
+    grid diagrams, and yields the resulting formatted grid diagrams.
+    """
+    for pd in iteratePDFile(filename):
+        yield formatGridDiagram( gridDiagramCoordinates( snappy.Link(pd) ) )
+    return
 
 
 if __name__ == "__main__":
@@ -30,15 +40,11 @@ if __name__ == "__main__":
         output_name = sys.argv[2]
     except IndexError:
         output_name = None
-    
-    l = PDFileToLists(filename)
-    #TODO Avoid loading everything into memory.
-    grid_list = [formatGridDiagram(gridDiagramCoordinates(snappy.Link(x))) for x in l]
-    
-    # Output
-    if output_name is None:
-        for x in grid_list:
-            print(x)
-        sys.exit()
-    ListToFile(grid_list,output_name)
 
+    # Output
+    gridIter = iterateFormattedGridDiagramsFromPDFile(filename)
+    if output_name is None:
+        for grid in gridIter:
+            print(grid)
+        sys.exit()
+    sequenceToFile( gridIter, output_name )

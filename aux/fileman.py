@@ -27,6 +27,16 @@ def get_lines(filename):
     return [x.replace("\n","") for x in FileToLists(filename)]
 
 
+def iteratePDFile(filename):
+    """
+    Yields all PD codes in the given filename.
+    """
+    with open( filename, 'r' ) as file:
+        for line in file:
+            yield PDstrToList(line)
+    return
+
+
 def PDFileToLists(filename):
     """
     list of lines as PD code in filename
@@ -54,9 +64,11 @@ def PDstrToList(line):
             l[i][j] = int(l[i][j])
     return l
 
-def ListToFile(l,filename):
+def sequenceToFile(l,filename):
     """
-    Writes each element of l as a line in filename erasing what is in it.
+    Writes each element of of the given sequence l as a line in filename.
+
+    Note that this function overwrites the contents of the given filename.
     """
     with open(filename,'w') as file:
         for x in l:
