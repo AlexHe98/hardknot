@@ -1,0 +1,18 @@
+#!/bin/bash
+
+#PBS -P io00
+#PBS -q hugemem
+#PBS -l ncpus=48
+#PBS -l mem=1470GB
+#PBS -l walltime=48:00:00
+#PBS -l storage=scratch/io00
+#PBS -m abe
+#PBS -M alexander.he@sydney.edu.au
+#PBS -l wd
+
+set -e
+
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/.local/lib64
+
+# 30-tetrahedron hard 3-sphere.
+stdbuf -oL -eL ./retria ELLAwPvAAwwzPMQzLwLQQcdecegiijmmlnqrssusuvvxzDCBDCDChsmrqmfnmxinwaihggcvteardqrconr 3 48 > /scratch/io00/ah2202/out/sphere30-h3.log 2>&1
