@@ -45,4 +45,4 @@ We include databases of thousands of hard instances that were generated using
 our methods. See the experiments/ directory for our main databases of
 experimental data. There is also some supplementary data in data/.
 
-— *Alex He (a.he@uqconnect.edu.au)* and *Corentin Lunel*, 25 Nov 2026
+— *Alex He (a.he@uqconnect.edu.au)* and *Corentin Lunel* (corentin.lunel@kam.mff.cuni.cz), 25 Nov 2026
