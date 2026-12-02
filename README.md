@@ -6,6 +6,15 @@ hard instances of objects in low-dimensional topology, including hard diagrams
 of unknots and composite knots, as well as experimentally hard triangulations
 of 3-manifolds and 4-manifolds.
 
+Setup
+-------------
+
+Regina v7.4.1 should be properly installed. 
+Some programs in this repositories need GAP to work properly, it should
+be installed and softwares in retria should be compiled using the 
+makefile in the repository beforehand.
+
+
 Algorithms and procedures
 -------------------------
 
