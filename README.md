@@ -76,18 +76,16 @@ Algorithms and procedures
 The following scripts are likely of the most interest:
 
 - genrand/composite.py\
-    Generates a random hard diagram of a composite knot.
+    Generates a random hard diagram of a composite knot, and prints details
+    (including a knot/link signature) to stdout.
 
 - genrand/s3.py\
-    Generates a random hard triangulation of the 3-sphere.
+    Generates a random hard triangulation of the 3-sphere, and prints details
+    (including a first-generation isomorphism signature) to stdout.
 
 - genrand/unknot.py\
-    Generates a random hard diagram of the unknot.
-
-- retria/group.cpp\
-    Uses GAP to attempt to simplify the fundamental group of a 3-manifold
-    triangulation. In practice, this is the most effective way to verify that
-    the hard 3-sphere triangulations that we generate are indeed 3-spheres.
+    Generates a random hard diagram of the unknot, and prints details
+    (including a knot/link signature) to stdout.
 
 - retria/group.cpp\
     Uses GAP to attempt to simplify the fundamental group of a 3-manifold
@@ -98,6 +96,19 @@ The following scripts are likely of the most interest:
     Uses a new heuristic for attempting to simplify hard 3-manifold
     triangulations, designed in response to the hard triangulations we
     generate.
+
+- info\_data.py\
+    Used to query our experimental database.
+    In particular, the `-a` option prints averages and standard deviations
+    for instance sizes, generation times, number of attempts across our
+    various datasets.
+    Also, there is the `-l` option for extracting detailed information on any
+    single instance within the database.
+    See the documentation for more details.
+
+- Various scripts in gendata/\
+    Each of these scripts generates many hard instances and writes them to
+    the appropriate database in the experiments/ directory.
 
 For information on the other scripts and functions implemented in this
 repository, see the detailed documentation and comments within the code.
