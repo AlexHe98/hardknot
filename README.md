@@ -66,7 +66,7 @@ from within the retria/ directory. For example, run
 ```
 make updown
 ```
-to build the retria/updown executable.
+to build the retria/updown executable. See also retria/README.md
 
 For instructions on building the C modules in dynnikov/, see dynnikov/README
 
