@@ -9,11 +9,66 @@ of 3-manifolds and 4-manifolds.
 Setup
 -------------
 
-Regina v7.4.1 should be properly installed. 
-Some programs in this repositories need GAP to work properly, it should
-be installed and softwares in retria should be compiled using the 
-makefile in the repository beforehand.
+The code depends on several widely-used mathematical software packages. Users
+on macOS or Linux can follow the setup instructions below directly.
 
+Users on Windows should use WSL to set up a Linux virtual machine, and then
+follow the setup instructions below for Linux. See
+<https://learn.microsoft.com/en-us/windows/wsl/install> for instructions on
+setting up WSL.
+
+The dependencies for our code are as follows:
+
+- Regina, ideally version 7.4 or newer\
+    See <https://regina-normal.github.io/> for installation instructions.
+
+- SnapPy's Python modules\
+    For macOS users, see
+    <https://snappy.computop.org/installing.html#python-modules-for-macos-or-windows>
+    for installation instructions.
+    For Linux (including WSL) users, see
+    <https://snappy.computop.org/installing.html#python-modules-for-linux>
+    for installation instrucitons.
+
+- C++ compiler which supports C++20\
+    This is required to build the C++ modules in retria/ and pachner/
+
+- libgap, a C++ interface for GAP (Groups, Algorithms and Programming)\
+    The only modules which strictly require libgap are retria/group.cpp and
+    retria/meridian.cpp.
+    The default modes for the python scripts exterior.py and glueknots.py in
+    turn rely on retria/meridian.cpp, but this dependency can be switched off
+    by the user if the retria/meridian executable has not yet been built.
+
+- C compiler with SDL installed\
+    This is only necessary for building the modules in dynnikov/
+
+To build the C++ module pachner/retria, first `cd` into the pachner/
+directory and use Regina's regina-helper utility to automatically generate
+the required Makefile to compile retria.cpp against Regina.
+```
+regina-helper makefile
+```
+Then, still from within the pachner/ directory, run
+```
+make retria
+```
+
+To build the C++ modules in retria/, we provide retria/Makefile. Depending on
+where you have installed Regina, you might need to modify `REGINA_DIR` in
+this Makefile. If you are unsure, this should be the same directory as the
+one used in the Makefile generated automatically by `regina-helper makefile`.
+Once this has been set up, you can build retria/foo by running
+```
+make foo
+```
+from within the retria/ directory. For example, run
+```
+make updown
+```
+to build the retria/updown executable.
+
+For instructions on building the C modules in dynnikov/, see dynnikov/README
 
 Algorithms and procedures
 -------------------------
