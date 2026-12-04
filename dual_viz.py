@@ -76,6 +76,7 @@ if __name__ == "__main__":
         try:
             lslash = filename.rindex("/")
             folder = filename[:(lslash+1)]
+            filename = filename[lslash:]
         except ValueError:
             folder = "graphviz/"
         graphToFile(sigToGraph(sig),filename, folder)
