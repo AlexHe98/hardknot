@@ -10,10 +10,16 @@ If no output_name is given, the standard one is graphviz/dual_viz.pdf
 -v displays the dual graph using Evince.
 -n with -d uses the standard naming convention if no output_name is given.
 """ 
+from argparse import ArgumentParser
+import enum
 import subprocess
 import sys
 from regina import *
 from aux.fileman import get_line
+
+
+_DESCRIPTION = "Create a PDF of an unlabelled dual graph of a triangulation."
+
 
 def sigToGraph(sig):
     """
@@ -22,6 +28,7 @@ def sigToGraph(sig):
     """
     tri = Triangulation3.fromSig(sig)
     return tri.dot()
+
 
 def graphToFile(graph,filename, folder = ""):
     """
@@ -33,6 +40,7 @@ def graphToFile(graph,filename, folder = ""):
     with open(folder+filename, "w") as file:
         file.write(graph)
 
+
 def filegraphToPDF(filename, folder=""):
     """
     Produces a pdf with same name as filename (put aside the extension) from the graphviz code
@@ -40,6 +48,7 @@ def filegraphToPDF(filename, folder=""):
     """
     outname = standard_name(filename,"pdf")
     subprocess.run("neato -Tpdf "+folder+filename+" -o "+folder+outname, shell = True)
+
 
 def standard_name(filename,kind):
     """
@@ -51,7 +60,37 @@ def standard_name(filename,kind):
     except ValueError:
         return filename+"."+kind
 
+
+class _Mode(enum.Enum):
+    SIG = enum.auto()
+    GRAPH = enum.auto()
+    DATA = enum.auto()
+    pass
+
+
 if __name__ == "__main__":
+    parser = ArgumentParser(description=_DESCRIPTION)
+
+    # Mode.
+    modeGroup = parser.add_argument_group(title="Mode")
+    exclusiveModes = modeGroup.add_mutually_exclusive_group(required=True)
+    exclusiveModes.add_argument(
+            "-s", "--sig",
+            action="store_const", const=_Mode.SIG, dest="mode",
+            help="Read dual graph from iso sig" )
+    exclusiveModes.add_argument(
+            "-g", "--graph",
+            action="store_const", const=_Mode.GRAPH, dest="mode",
+            help="Read graph from .graph file" )
+    exclusiveModes.add_argument(
+            "-d", "--data",
+            action="store_const", const=_Mode.DATA, dest="mode",
+            help="Read dual graph from experimental data" )
+
+    if True:
+        parser.print_help()
+    #TODO Wheels are off!
+
     mode = str(sys.argv[1])
 
     if "-v" in sys.argv:
