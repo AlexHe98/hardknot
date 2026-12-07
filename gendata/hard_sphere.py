@@ -51,7 +51,7 @@ def fill_LayeredTorus(tri):
     For tri a knot complement, fill the exterior with a solid torus
     swaping longitude and meridians
     """
-    Fill = Triangulation3().fromSig("dHKcbcchas")
+    Fill = Triangulation3.fromSig("dHKcbcchas")
     return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
 
 def fill_Trefoil(tri):
@@ -59,7 +59,7 @@ def fill_Trefoil(tri):
     For tri a knot complement, fill the exterior with a trefoil 
     complement swaping longitude and meridians
     """
-    Fill = Triangulation3().fromSig("fLHPccdeeeqcieh")
+    Fill = Triangulation3.fromSig("fLHPccdeeeqcieh")
     return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
 
 def fill_FigEight(tri):
@@ -67,7 +67,7 @@ def fill_FigEight(tri):
     For tri a knot complement, fill the exterior with a figure
     eight knot complement swaping longitude and meridians
     """
-    Fill = Triangulation3().fromSig("kfLPfzQQdefghjiijjramkrqudaj")
+    Fill = Triangulation3.fromSig("kfLPfzQQdefghjiijjramkrqudaj")
     return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
 
 
@@ -91,7 +91,7 @@ def fill_Random(tri, name = False):
     #Convert into a Regina Link
     KPD = K.PD_code()
     KPD = [[i+1 for i in list(x)] for x in KPD]
-    Kreg = Link().fromPD(KPD)
+    Kreg = Link.fromPD(KPD)
     Fill = knotSigToTri(Kreg.sig())
     if name :
         return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP),k.name()
@@ -150,7 +150,7 @@ def attemptHardSphere_multi(sig, method, fillfun = None):
     """
     #Signatures are compatible with multiprocesses
 
-    T = Triangulation3().fromSig(sig)
+    T = Triangulation3.fromSig(sig)
     if fillfun is None:
         if method == 0:
             fillfun = fill_LayeredTorus
@@ -282,7 +282,7 @@ if __name__ == "__main__":
                         Ssig, processed, aborted = None, attempts, False
                     tries += processed
                     if Ssig is not None:
-                        S = Triangulation3().fromSig(Ssig)
+                        S = Triangulation3.fromSig(Ssig)
                         end = default_timer()
                         generated = True
                         recordHardSphere("experiments/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
@@ -291,7 +291,7 @@ if __name__ == "__main__":
                         with open("experiments/Output/Sphere/fail_sphere","a") as file:
                             file.write(str(index+1)+" "+method+" "+str(attempts)+"\n")
                 else :
-                    T = Triangulation3().fromSig(sig)
+                    T = Triangulation3.fromSig(sig)
                     print("Generation {}: trying from {}, number of tries:{} ".format(i, index+1, tries))
                     for _ in range(attempts):
                         tries += 1

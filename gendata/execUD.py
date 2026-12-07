@@ -52,7 +52,7 @@ def certifyToughnessUD(tri, max23=128, tough_cap = 25, ud_cap = 5):
                     size,sig,_ = UpDown(tri.sig(),max23)
                     if size < tri.size():
                         simplified = True
-                        tri = Triangulation3().fromSig(sig)
+                        tri = Triangulation3.fromSig(sig)
                         break
                 if not simplified:
                     print("tough")
@@ -71,7 +71,7 @@ def FindHardUDSphere(filename, max23 = 128):
     while not generated:
         index = random.randint(0, len(siglist)-1)
         print("Try {}, on triangulation {}".format(tries, index+1))
-        tri = Triangulation3().fromSig(siglist[index])
+        tri = Triangulation3.fromSig(siglist[index])
         tri = certifyToughnessUD(tri, max23)
         tries += 1
         if tri is not None:
@@ -95,7 +95,7 @@ def tryHardUDSphere(filename, num, attempts = 10, max23 = 128):
     start = default_timer()
     for tries in range(attempts):
         print("Try {}, on triangulation {}".format(tries, index+1))
-        tri = Triangulation3().fromSig(sig)
+        tri = Triangulation3.fromSig(sig)
         tri = certifyToughnessUD(tri, max23)
         if tri is not None:
             end = default_timer()

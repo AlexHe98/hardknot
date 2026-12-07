@@ -20,7 +20,7 @@ def sigToGraph(sig):
     Return the string producing the graphviz code of the dual graph of the triagulation stemming from 
     the signature sig
     """
-    tri = Triangulation3().fromSig(sig)
+    tri = Triangulation3.fromSig(sig)
     return tri.dot()
 
 def graphToFile(graph,filename, folder = ""):
