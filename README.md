@@ -25,7 +25,7 @@ The dependencies for our code are as follows:
 - SnapPy's Python modules\
     For macOS users, see
     <https://snappy.computop.org/installing.html#python-modules-for-macos-or-windows>
-    for installation instructions.
+    for installation instructions.\
     For Linux (including WSL) users, see
     <https://snappy.computop.org/installing.html#python-modules-for-linux>
     for installation instrucitons.
@@ -35,7 +35,7 @@ The dependencies for our code are as follows:
 
 - libgap, a C++ interface for GAP (Groups, Algorithms and Programming)\
     The only modules which strictly require libgap are retria/group.cpp and
-    retria/meridian.cpp.
+    retria/meridian.cpp.\
     The default modes for the python scripts exterior.py and glueknots.py in
     turn rely on retria/meridian.cpp, but this dependency can be switched off
     by the user if the retria/meridian executable has not yet been built.
@@ -47,7 +47,7 @@ The dependencies for our code are as follows:
     This is only necessary for building the modules in dynnikov/
 
 - Knoodle\
-    This is only used by experiments/execREAPR.py
+    This is only used by experiments/execREAPR.py\
     For installation instructions, see
     <https://github.com/HenrikSchumacher/Knoodle/blob/main/INSTALLATION_GUIDE.txt>
 
@@ -106,10 +106,10 @@ The following scripts are likely of the most interest:
     generate.
 
 - info\_data.py\
-    Used to query our experimental database.
+    Used to query our experimental database.\
     In particular, the `-a` option prints averages and standard deviations
     for instance sizes, generation times, number of attempts across our
-    various datasets.
+    various datasets.\
     Also, there is the `-l` option for extracting detailed information on any
     single instance within the database.
     See the documentation for more details.
@@ -128,4 +128,4 @@ We include databases of thousands of hard instances that were generated using
 our methods. See the experiments/ directory for our main databases of
 experimental data. There is also some supplementary data in data/.
 
-— *Alex He (a.he@uqconnect.edu.au)* and *Corentin Lunel* (corentin.lunel@kam.mff.cuni.cz), 3 Dec 2026
+— *Alex He (a.he@uqconnect.edu.au)* and *Corentin Lunel (corentin.lunel@kam.mff.cuni.cz)*, 3 Dec 2026
