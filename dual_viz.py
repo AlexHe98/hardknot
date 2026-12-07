@@ -1,13 +1,14 @@
 """
-Compute and create pdf of triangulation without labels and without using regina-gui.
-Use: 
-python dual_viz.py -s <signature> option: <ouput_name> -v
-python dual_viz.py -g <input_file> option: <ouput_name> -v
-python dual_viz.py -d <type_object> <line_number> option: <ouput_name> -n -v
+Create a PDF of an unlabelled dual graph of a triangulation.
 
--n with -d use standard naming convention if no output_name is given.
--v displays the dualgraph afterward
-if no output_name is given, the standard one is graphviz/dual_viz.pdf
+Usage:
+regina-python dual_viz.py -s <signature> [<output_name>] [-v]
+regina-python dual_viz.py -g <input_file> [<output_name>] [-v]
+regina-python dual_viz.py -d <type_object> <line_number> [<output_name>] [-n] [-v]
+
+If no output_name is given, the standard one is graphviz/dual_viz.pdf
+-v displays the dual graph using Evince.
+-n with -d uses the standard naming convention if no output_name is given.
 """ 
 import subprocess
 import sys
@@ -117,6 +118,10 @@ if __name__ == "__main__":
         outname = standard_name(filename,".pdf")
         try: 
             open(folder+filename+".pdf","r")
-            subprocess.run(["evince", folder+filename+".pdf"])
+            subprocess.Popen(
+                    ["evince", folder+filename+".pdf"],
+                    start_new_session=True)
         except FileNotFoundError:
-            subprocess.run(["evince", folder+filename.replace(".graph",".pdf")])
+            subprocess.Popen(
+                    ["evince", folder+filename.replace(".graph",".pdf")],
+                    start_new_session=True)

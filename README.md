@@ -40,8 +40,16 @@ The dependencies for our code are as follows:
     turn rely on retria/meridian.cpp, but this dependency can be switched off
     by the user if the retria/meridian executable has not yet been built.
 
+- Evince\
+    This is only used by dual\_viz.py when run with the -v option.
+
 - C compiler with SDL installed\
     This is only necessary for building the modules in dynnikov/
+
+- Knoodle\
+    This is only used by experiments/execREAPR.py
+    For installation instructions, see
+    <https://github.com/HenrikSchumacher/Knoodle/blob/main/INSTALLATION_GUIDE.txt>
 
 To build the C++ module pachner/retria, first `cd` into the pachner/
 directory and use Regina's regina-helper utility to automatically generate
