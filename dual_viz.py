@@ -6,12 +6,13 @@ regina-python dual_viz.py -s <signature> [<output_name>] [-v]
 regina-python dual_viz.py -g <input_file> [<output_name>] [-v]
 regina-python dual_viz.py -d <type_object> <line_number> [<output_name>] [-n] [-v]
 
-If no output_name is given, the standard one is graphviz/dual_viz.pdf
+If no output_name is given, the default is graphviz/dual_viz.pdf
 -v displays the dual graph using Evince.
--n with -d uses the standard naming convention if no output_name is given.
+-n with -d uses a standardised naming convention if no output_name is given.
 """ 
 from argparse import ArgumentParser
 import enum
+from pathlib import Path
 import subprocess
 import sys
 from regina import *
@@ -19,6 +20,8 @@ from aux.fileman import get_line
 
 
 _DESCRIPTION = "Create a PDF of an unlabelled dual graph of a triangulation."
+_DEFAULT_FOLDER = "graphviz/"
+_DEFAULT_OUTPUT = "dual_viz.graph"
 
 
 def sigToGraph(sig):
@@ -72,95 +75,89 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=_DESCRIPTION)
 
     # Mode.
-    modeGroup = parser.add_argument_group(title="Mode")
+    modeGroup = parser.add_argument_group(title="mode")
     exclusiveModes = modeGroup.add_mutually_exclusive_group(required=True)
     exclusiveModes.add_argument(
             "-s", "--sig",
-            action="store_const", const=_Mode.SIG, dest="mode",
+            action="store", dest="sig",
+            nargs=1, metavar="<signature>",
             help="Read dual graph from iso sig" )
     exclusiveModes.add_argument(
             "-g", "--graph",
-            action="store_const", const=_Mode.GRAPH, dest="mode",
+            action="store", dest="graphFile",
+            nargs=1, metavar="<input_file>",
             help="Read graph from .graph file" )
     exclusiveModes.add_argument(
             "-d", "--data",
-            action="store_const", const=_Mode.DATA, dest="mode",
+            action="store", dest="dataLocation",
+            nargs=2, metavar=("<object_type>", "<line_number>"),
             help="Read dual graph from experimental data" )
 
-    if True:
-        parser.print_help()
-    #TODO Wheels are off!
+    # Other arguments.
+    parser.add_argument(
+            "-n",
+            default=False, action="store_true", dest="standardNaming",
+            help="Use standardised naming scheme for output file. " +\
+                    "Only used when running -d mode with no output_file" )
+    parser.add_argument(
+            "-v", "--view",
+            default=False, action="store_true", dest="view",
+            help="View PDF of the graph using Evince" )
+    parser.add_argument(
+            "output_file",
+            nargs="?", action="store",
+            help="File in which the graph should be saved. " +\
+                    "Only used when running -s or -d mode" )
 
-    mode = str(sys.argv[1])
-
-    if "-v" in sys.argv:
-        end_vis = True
-        sys.argv.remove("-v")
-    else:
-        end_vis = False
-
-    if "-n" in sys.argv:
-        standard_naming = True
-        sys.argv.remove("-n")
-    else:
-        standard_naming = False
-    
-    if mode == "-s":
-        sig = str(sys.argv[2])
-        try:
-            filename = str(sys.argv[3])
-            filename = standard_name(filename, "graph")
-        except IndexError:
-            filename = "dual_viz.graph"
-
+    # Process input arguments.
+    args = parser.parse_args()
+    if args.sig is not None:
+        sig = args.sig[0]
+        if args.output_file is None:
+            filename = standard_name( _DEFAULT_OUTPUT, "graph" )
+        else:
+            filename = standard_name( args.output_file, "graph" )
         try:
             lslash = filename.rindex("/")
             folder = filename[:(lslash+1)]
             filename = filename[lslash:]
         except ValueError:
-            folder = "graphviz/"
-        graphToFile(sigToGraph(sig),filename, folder)
+            folder = _DEFAULT_FOLDER
+        graphToFile( sigToGraph(sig), filename, folder )
         filegraphToPDF(filename, folder)
-    elif mode == "-g":
+    elif args.graphFile is not None:
         folder = ""
-        try:
-            filename = str(sys.argv[2])
-        except IndexError:
-            print("A file must be provided with this option")
-            sys.exit()
+        filename = args.graphFile[0]
         filegraphToPDF(filename)
-    elif mode == "-d":
-        kind = str(sys.argv[2])
-        index = int(sys.argv[3])
-            
-        ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
-        ref = "experiments/Output/"+ref_folder[kind]+"/sig_"+kind
+    elif args.dataLocation is not None:
+        # Get iso sig at the requested location.
+        kind, indexString = args.dataLocation
+        index = int(indexString)
+        ref_folder = {
+                "unknot": "Unknot",
+                "composite": "Composite",
+                "sphere": "Sphere",
+                "updown": "UpDown",
+                "torus": "Torus" }
+        ref = "experiments/Output/" + ref_folder[kind] + "/sig_" + kind
+        sig = get_line(ref, index)
 
-        try:
-            filename = str(sys.argv[4])
-            filename = standard_name(filename, "graph")
-        except IndexError:
-            if standard_naming:
-                filename = kind+"_"+str(index)+".graph"
-            else :
-                filename = "dual_viz.graph"
-        folder = "graphviz/"
-        sig = get_line(ref,index)
-        graphToFile(sigToGraph(sig), filename, folder)
+        # Write dual graph to .graph and .pdf files.
+        if args.output_file is None:
+            if args.standardNaming:
+                filename = kind + "_" + indexString + ".graph"
+            else:
+                filename = _DEFAULT_OUTPUT
+        else:
+            filename = standard_name( args.output_file, "graph" )
+        folder = _DEFAULT_FOLDER
+        graphToFile( sigToGraph(sig), filename, folder )
         filegraphToPDF(filename, folder)
-
     else:
-        print("Mode unrecognised, try -s, -g, or -d")
-        sys.exit()
-    
-    if end_vis:
-        outname = standard_name(filename,".pdf")
-        try: 
-            open(folder+filename+".pdf","r")
-            subprocess.Popen(
-                    ["evince", folder+filename+".pdf"],
-                    start_new_session=True)
-        except FileNotFoundError:
-            subprocess.Popen(
-                    ["evince", folder+filename.replace(".graph",".pdf")],
-                    start_new_session=True)
+        raise AssertionError( "dual_viz should never reach this point" )
+
+    # View PDF of graph, if requested.
+    if args.view:
+        pdfName = standard_name( folder + filename, "pdf" )
+        subprocess.Popen(
+                ["evince", pdfName], start_new_session=True )
