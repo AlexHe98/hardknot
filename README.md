@@ -43,12 +43,12 @@ The dependencies for our code are as follows:
 - _libgap, a C++ interface for GAP (Groups, Algorithms and Programming)._\
     The only modules which strictly require libgap are `retria/group.cpp` and
     `retria/meridian.cpp`.\
-    The default modes for the python scripts exterior.py and glueknots.py in
-    turn rely on `retria/meridian.cpp`, but this dependency can be switched off
-    by the user if the `retria/meridian` executable has not yet been built.
+    The default modes for the scripts `exterior.py` and `glueknots.py` in turn
+    rely on `retria/meridian.cpp`, but this dependency can be switched off by
+    the user if the `retria/meridian` executable has not yet been built.
 
 - _Evince._\
-    This is only used by `dual_viz.py` when run with the -v option.
+    This is only used by `dual_viz.py` when run with the `-v` option.
 
 - _C compiler with SDL installed._\
     This is only necessary for building the modules in `dynnikov/`.
@@ -58,7 +58,7 @@ The dependencies for our code are as follows:
     For installation instructions, see
     <https://github.com/HenrikSchumacher/Knoodle/blob/main/INSTALLATION_GUIDE.txt>
 
-To build the C++ module pachner/retria, first `cd` into the `pachner/`
+To build the C++ module `pachner/retria`, first `cd` into the `pachner/`
 directory and use Regina's `regina-helper` utility to automatically generate
 the required `Makefile` to compile `retria.cpp` against Regina.
 ```
@@ -73,9 +73,9 @@ To build the C++ modules in `retria/`, we provide `retria/Makefile`. Depending
 on where you have installed Regina, you might need to modify `REGINA_DIR` in
 this `Makefile`. If you are unsure, this should be the same directory as the
 one used in the `Makefile` generated automatically by `regina-helper makefile`.
-Once this has been set up, you can build `retria/foo` by running
+Once this has been set up, you can build `retria/<foo>` by running
 ```
-make foo
+make <foo>
 ```
 from within the `retria/` directory. For example, run
 ```
