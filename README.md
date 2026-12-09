@@ -113,7 +113,9 @@ The following scripts are likely of the most interest:
     various datasets.\
     Also, there is the `-l` option for extracting detailed information on any
     single instance within the database.\
-    See the documentation for more details.
+    See the documentation for more details.\
+    This script can be run without any of the dependencies listed above. Just
+    a relatively recent version of Python 3 is enough.
 
 - Various scripts in `gendata/`\
     Each of these scripts generates many hard instances and writes them to
@@ -129,4 +131,4 @@ We include databases of thousands of hard instances that were generated using
 our methods. See the `experiments/` directory for our main databases of
 experimental data. There is also some supplementary data in `data/`.
 
-— *Alex He (a.he@uqconnect.edu.au)* and *Corentin Lunel (corentin.lunel@kam.mff.cuni.cz)*, 8 Dec 2026
+— *Alex He (a.he@uqconnect.edu.au)* and *Corentin Lunel (corentin.lunel@kam.mff.cuni.cz)*, 9 Dec 2026
