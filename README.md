@@ -20,7 +20,7 @@ setting up WSL.
 
 The dependencies for our code are as follows:
 
-- Regina, ideally version 7.4 or newer.\
+- _Regina, ideally version 7.4 or newer._\
     In particular, you will need `regina-python` (Regina's command-line Python
     interface). The user manual for `regina-python` can be found at
     <https://regina-normal.github.io/docs/man-regina-python.html>.
@@ -31,29 +31,29 @@ The dependencies for our code are as follows:
     and Linux (including WSL) users should see
     <https://regina-normal.github.io/#linux>.
 
-- SnapPy's Python modules\
+- _SnapPy's Python modules._\
     For installation instructions, macOS users should see
     <https://snappy.computop.org/installing.html#python-modules-for-macos-or-windows>,
     and Linux (including WSL) users should see
     <https://snappy.computop.org/installing.html#python-modules-for-linux>.
 
-- C++ compiler which supports C++20\
+- _C++ compiler which supports C++20._\
     This is required to build the C++ modules in `retria/` and `pachner/`.
 
-- libgap, a C++ interface for GAP (Groups, Algorithms and Programming)\
+- _libgap, a C++ interface for GAP (Groups, Algorithms and Programming)._\
     The only modules which strictly require libgap are `retria/group.cpp` and
     `retria/meridian.cpp`.\
     The default modes for the python scripts exterior.py and glueknots.py in
     turn rely on `retria/meridian.cpp`, but this dependency can be switched off
     by the user if the `retria/meridian` executable has not yet been built.
 
-- Evince\
+- _Evince._\
     This is only used by `dual_viz.py` when run with the -v option.
 
-- C compiler with SDL installed\
+- _C compiler with SDL installed._\
     This is only necessary for building the modules in `dynnikov/`.
 
-- Knoodle\
+- _Knoodle._\
     This is only used by `experiments/execREAPR.py`.\
     For installation instructions, see
     <https://github.com/HenrikSchumacher/Knoodle/blob/main/INSTALLATION_GUIDE.txt>
