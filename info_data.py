@@ -5,8 +5,8 @@ Run `python3 info_data.py -h` or `python3 info_data.py --help` to display a
 help message which explains how to use this script.
 """
 from argparse import ArgumentParser
-from experiments.analise import OBJECT_TYPE_FOLDER_NAME
-from experiments.analise import analyse, order_data, print_history, print_info
+from experiments.analyse import OBJECT_TYPE_FOLDER_NAME
+from experiments.analyse import analyse, order_data, print_history, print_info
 
 
 _DESCRIPTION = "Query data in the experiments/ directory. For all modes, " +\

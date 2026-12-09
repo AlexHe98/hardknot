@@ -8,7 +8,7 @@ from argparse import ArgumentParser
 import subprocess
 from regina import *
 from aux.fileman import get_line
-from experiments.analise import OBJECT_TYPE_FOLDER_NAME
+from experiments.analyse import OBJECT_TYPE_FOLDER_NAME
 
 
 _DESCRIPTION = "Create a PDF of an unlabelled dual graph of a triangulation."
