@@ -1,8 +1,19 @@
 """
-Functions to extract and analyse the data stored in the data base experiments/Output
+Functions to extract and analyse the data stored in experiments/Output.
 """
 from math import sqrt
 from aux.fileman import get_line, get_lines
+
+
+# Maps object types to the names of the subfolders of experiments/Output
+# which contain examples of that type.
+OBJECT_TYPE_FOLDER_NAME = {
+        "unknot": "Unknot",
+        "composite": "Composite",
+        "sphere": "Sphere",
+        "updown": "UpDown",
+        "torus": "Torus" }
+
 
 def average(l):
     """
@@ -15,6 +26,7 @@ def average(l):
     else:
         return avg/len(l)
 
+
 def variance(l):
     """
     variance of elements of the list l
@@ -26,12 +38,12 @@ def variance(l):
     else : 
         return variance/len(l)
    
+
 def print_info(kind, num):
     """
     print all info of data of type kind stored in line num
     """
-    ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
-    ref = ref_folder[kind]
+    ref = OBJECT_TYPE_FOLDER_NAME[kind]
     folder = "experiments/Output/"+ref+"/"
     print("Information of {} number {} from {}".format(kind, num, folder))
     print()
@@ -64,25 +76,24 @@ def print_history(kind, num):
                       ["sphere",["sphere","torus","unknot"]],
                       ["updown",["updown","sphere","torus","unknot"]],
                       ["torus",["torus","unknot"]]])
-    ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
 
     index = num 
     for i in range(len(ref_order[kind])):
         hist = ref_order[kind][i]
-        ref = ref_folder[hist]
+        ref = OBJECT_TYPE_FOLDER_NAME[hist]
         folder = "experiments/Output/"+ref+"/"
         print_info(hist, index)
         if i < len(ref_order[kind])-1:
             index = int(get_line(folder+"index_"+hist,index))
             print()
         
+
 def extract_data(kind, pattern = False):
     """
     list of lines of experiments/Output/data_kind in machine format
     """
     
-    ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
-    ref = ref_folder[kind]
+    ref = OBJECT_TYPE_FOLDER_NAME[kind]
     folder = "experiments/Output/"+ref+"/"
     data_format = [x.split() for x in get_lines(folder+".format_data")]
     data = [x. split() for x in get_lines(folder+"data_"+kind)]
@@ -110,12 +121,12 @@ def extract_data(kind, pattern = False):
     else:
         return data
 
+
 def extract_pattern(kind, lower = False):
     """
     list of headlines for data of type kind
     """
-    ref_folder = dict([["unknot","Unknot"],["composite","Composite"],["sphere","Sphere"],["updown","UpDown"],["torus","Torus"]])
-    ref = ref_folder[kind]
+    ref = OBJECT_TYPE_FOLDER_NAME[kind]
     folder = "experiments/Output/"+ref+"/"
     data_format = [x.split() for x in get_lines(folder+".format_data")]
     pattern = []
@@ -145,6 +156,7 @@ def analyse(kind, subtype = None):
         data_col = [x[i] for x in data]
         print("{}: average {} with standard deviation {}".format(names[i], average(data_col), sqrt(variance(data_col))))
 
+
 def order_data(kind, tail = None):
     """
     return data_kind ordered by size of object, with line nnumber added at the end, only the tail
@@ -157,6 +169,7 @@ def order_data(kind, tail = None):
         return data
     else:
         return data[:tail]
+
 
 if __name__ == "__main__":
     print()

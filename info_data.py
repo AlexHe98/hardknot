@@ -1,26 +1,17 @@
 """
-Print the average values with variance of a diagram generation file or info about given object
+Query data in the experiments/ directory.
 
-Use : python info_data.py -l <type_object> <line_number>
-      python info_data.py -h <type_object> <line_number>
-      python info_data.py -a <type_object>   option <subtype>
-      python info_data.py -o <type_object>   option <size>
+Run `python3 info_data.py -h` or `python3 info_data.py --help` to display a
+help message which explains how to use this script.
 """
 from argparse import ArgumentParser
-#TODO
-import sys
+from experiments.analise import OBJECT_TYPE_FOLDER_NAME
 from experiments.analise import analyse, order_data, print_history, print_info
 
 
-_DESCRIPTION = "Query data in the experiments/ directory."
-_OBJECT_TYPES = {
-        "unknot": "Unknot",
-        "composite": "Composite",
-        "sphere": "Sphere",
-        "updown": "UpDown",
-        "torus": "Torus" }
-_OBJECT_TYPES_HELP = "Allowed values for <object_type> are: " +\
-        ", ".join(_OBJECT_TYPES)
+_DESCRIPTION = "Query data in the experiments/ directory. For all modes, " +\
+        "the allowed values for <object_type> are: " +\
+        ", ".join( OBJECT_TYPE_FOLDER_NAME.keys() )
 
 
 if __name__ == "__main__":
@@ -35,80 +26,57 @@ if __name__ == "__main__":
             nargs=2, metavar=("<object_type>", "<line_number>"),
             help="Display information about the example of the given " +\
                     "<object_type> at the given <line_number> in the " +\
-                    "experiments/ database. " +\
-                    _OBJECT_TYPES_HELP )
+                    "experiments/ database." )
     exclusiveModes.add_argument(
             "-d", "--detail",
-            action="store", dest="history",
+            action="store", dest="detail",
             nargs=2, metavar=("<object_type>", "<line_number>"),
             help="Display a detailed history of how we generated the " +\
                     "example of the given <object_type> at the given " +\
-                    "<line_number> in the experiments/ database. " +\
-                    _OBJECT_TYPES_HELP )
+                    "<line_number> in the experiments/ database." )
     exclusiveModes.add_argument(
             "-a", "--analyse",
             action="store", dest="analyse",
             nargs="+", metavar=("<object_type>", "<subtype>"),
             help="Display averages and standard deviations for examples " +\
                     "of the given <object_type> in the experiments/ " +\
-                    "database. " +\
-                    _OBJECT_TYPES_HELP )
+                    "database. If the optional <subtype> is provided, " +\
+                    "then the analysis will be restricted to objects of " +\
+                    "this given <subtype>. All subsequent arguments will " +\
+                    "be ignored." )
     exclusiveModes.add_argument(
             "-o", "--order",
-            action="store", dest="analyse",
+            action="store", dest="order",
             nargs="+", metavar=("<object_type>", "<count>"),
             help="Display examples of the given <object_type> in the " +\
                     "experiments/ database, sorted in ascending order by " +\
                     "size. If the optional <count> is provided, then " +\
                     "only the first <count> examples in the sorted list " +\
-                    "will be displayed. " +\
-                    _OBJECT_TYPES_HELP )
+                    "will be displayed. All subsequent arguments will be " +\
+                    "ignored." )
 
-    # Handle modes.
+    # Query data according to the requested mode.
     args = parser.parse_args()
-    #TODO Wheels are off!
-    mode = str( sys.argv[1] )
-    if mode == "-l":
-        try:
-            kind = str(sys.argv[2])
-            num = int(sys.argv[3])
-        except IndexError:
-            print("Specify type of object (composite, unknot, torus, sphere, updown) and line number.")
-            sys.exit()
-        print_info(kind,num)
-    elif mode == "-h":
-        try:
-            kind = str(sys.argv[2])
-            num = int(sys.argv[3])
-        except IndexError:
-            print("Specify type of object (composite, unknot, torus, sphere, updown) and line number.")
-            sys.exit()
-        print_history(kind,num)
-    elif mode == "-a":
-        try:
-            kind = str(sys.argv[2])
-        except IndexError:
-            print("Specify type of object (composite, unknot, torus, sphere, updown) and subtype as option")
-
-        try:
-            subtype = str(sys.argv[3])
-        except IndexError:
+    if args.line is not None:
+        kind, numString = args.line
+        print_info( kind, int(numString) )
+    elif args.detail is not None:
+        kind, numString = args.detail
+        print_history( kind, int(numString) )
+    elif args.analyse is not None:
+        kind = args.analyse[0]
+        if len(args.analyse) == 1:
             subtype = None
+        else:
+            subtype = str( args.analyse[1] )
         analyse(kind, subtype)
-    elif mode == "-o":
-        try:
-            kind = str(sys.argv[2])
-        except IndexError:
-            print("Specify type of object (composite, unknot, torus, sphere, updown) and size of tail as option")
-
-        try:
-            tail = int(sys.argv[3])
-        except IndexError:
+    elif args.order is not None:
+        kind = args.order[0]
+        if len(args.order) == 1:
             tail = None
+        else:
+            tail = int( args.order[1] )
         for x in order_data(kind, tail):
             print(x)
     else:
-        print("First argument non recognised, try -h (history), -l (line), or -a (analyse)")
-        sys.exit()
-
-
+        raise AssertionError( "info_data should never reach this point" )

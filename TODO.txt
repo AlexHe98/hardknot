@@ -1,5 +1,3 @@
---- Tidy up argument parsing
-    --> info_data.py
 --- How many of the gdm unknots give hard solid tori?
 --- Tidy up old code and comments
     --> Continue tidying up imports

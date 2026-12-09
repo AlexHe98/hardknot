@@ -8,17 +8,12 @@ from argparse import ArgumentParser
 import subprocess
 from regina import *
 from aux.fileman import get_line
+from experiments.analise import OBJECT_TYPE_FOLDER_NAME
 
 
 _DESCRIPTION = "Create a PDF of an unlabelled dual graph of a triangulation."
 _DEFAULT_FOLDER = "graphviz/"
 _DEFAULT_OUTPUT = "dual_viz.graph"
-_OBJECT_TYPES = {
-        "unknot": "Unknot",
-        "composite": "Composite",
-        "sphere": "Sphere",
-        "updown": "UpDown",
-        "torus": "Torus" }
 
 
 def sigToGraph(sig):
@@ -91,7 +86,7 @@ if __name__ == "__main__":
             nargs=2, metavar=("<object_type>", "<line_number>"),
             help="Read dual graph from data in the experiments/ " +\
                     "directory. Allowed values for <object_type> are: " +\
-                    ", ".join(_OBJECT_TYPES) )
+                    ", ".join( OBJECT_TYPE_FOLDER_NAME.keys() ) )
 
     # Other arguments.
     parser.add_argument(
@@ -135,7 +130,8 @@ if __name__ == "__main__":
         # Get iso sig at the requested location in experiments/.
         kind, indexString = args.dataLocation
         index = int(indexString)
-        ref = "experiments/Output/" + _OBJECT_TYPES[kind] + "/sig_" + kind
+        ref = "experiments/Output/" + OBJECT_TYPE_FOLDER_NAME[kind] +\
+                "/sig_" + kind
         sig = get_line(ref, index)
 
         # Write dual graph to .graph and .pdf files.
