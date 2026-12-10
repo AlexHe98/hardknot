@@ -1,3 +1,4 @@
+--- Make `dual_viz.py -d` support "unknot" / "composite" options
 --- How many of the gdm unknots give hard solid tori?
 --- Tidy up old code and comments
     --> Continue tidying up imports

@@ -14,6 +14,7 @@ from experiments.analyse import OBJECT_TYPE_FOLDER_NAME
 _DESCRIPTION = "Create a PDF of an unlabelled dual graph of a triangulation."
 _DEFAULT_FOLDER = "graphviz/"
 _DEFAULT_OUTPUT = "dual_viz.graph"
+_SUPPORTED_OBJECT_TYPES = [ "sphere", "updown", "torus" ]
 
 
 def sigToGraph(sig):
@@ -86,7 +87,7 @@ if __name__ == "__main__":
             nargs=2, metavar=("<object_type>", "<line_number>"),
             help="Read dual graph from data in the experiments/ " +\
                     "directory. Allowed values for <object_type> are: " +\
-                    ", ".join( OBJECT_TYPE_FOLDER_NAME.keys() ) )
+                    ", ".join(_SUPPORTED_OBJECT_TYPES) )
 
     # Other arguments.
     parser.add_argument(
@@ -129,6 +130,10 @@ if __name__ == "__main__":
     elif args.dataLocation is not None:
         # Get iso sig at the requested location in experiments/.
         kind, indexString = args.dataLocation
+        if kind not in _SUPPORTED_OBJECT_TYPES:
+            raise ValueError( "dual_viz -d requires <object_type> to be " +\
+                    "one of: " +\
+                    ", ".join(_SUPPORTED_OBJECT_TYPES) )
         index = int(indexString)
         ref = "experiments/Output/" + OBJECT_TYPE_FOLDER_NAME[kind] +\
                 "/sig_" + kind
