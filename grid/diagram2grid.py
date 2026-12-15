@@ -1,5 +1,5 @@
 """
-Convert a SnapPy Link into a grid diagram.
+Convert a knot diagram into a grid diagram.
 """
 import sys
 from typing import NamedTuple
