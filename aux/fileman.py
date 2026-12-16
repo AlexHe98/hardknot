@@ -4,6 +4,7 @@ Manipulation of data in files
 import random
 from regina import *
 
+
 def FileToLists(filename):
     """
     List of lines as str in filename
@@ -14,11 +15,13 @@ def FileToLists(filename):
             data.append(line)
     return data
 
+
 def get_line(filename,i):
     """
     return line number i in the file filename filename
     """
     return get_lines(filename)[i-1]
+
 
 def get_lines(filename):
     """
@@ -64,6 +67,7 @@ def PDstrToList(line):
             l[i][j] = int(l[i][j])
     return l
 
+
 def sequenceToFile(l,filename):
     """
     Writes each element of of the given sequence l as a line in filename.
@@ -73,6 +77,7 @@ def sequenceToFile(l,filename):
     with open(filename,'w') as file:
         for x in l:
             file.write(str(x)+"\n")
+
 
 def knotSigToTri(line):
     """
@@ -84,6 +89,7 @@ def knotSigToTri(line):
     T.truncateIdeal()
     return T
 
+
 def FileSize(filename):
     """
     Number of lines in the file filename.
@@ -91,6 +97,7 @@ def FileSize(filename):
     with open(filename, "r") as file:
         filesize = len(file.readlines())
     return filesize
+
 
 def recordHardDiagram(folder, kind, pd, processed, time, generated, names):
     """
@@ -116,6 +123,7 @@ def recordHardDiagram(folder, kind, pd, processed, time, generated, names):
     with open(folder+"sig"+kind,"a") as file:
          file.write(str(Link.fromPD(pd).knotSig())+"\n")
 
+
 def recordHardTorus(folder, kind, triangulation, index, tries, time, method, total_time=0):
     """
     reccords data of generated hard solid torus in folder.
@@ -139,6 +147,7 @@ def recordHardTorus(folder, kind, triangulation, index, tries, time, method, tot
          file.write(str(index+1)+"\n")    
     with open(folder+"data"+kind,"a") as file:
          file.write(str(triangulation.size())+" "+str(tries)+" "+str(time)+" "+method+" "+str(total_time)+"\n")
+
 
 def recordHardSphere(folder, kind, triangulation, index, tries, time, method, total_time=0):
     """
@@ -164,6 +173,7 @@ def recordHardSphere(folder, kind, triangulation, index, tries, time, method, to
     with open(folder+"data"+kind,"a") as file:
          file.write(str(triangulation.size())+" "+str(tries)+" "+str(time)+" "+method+" "+str(total_time)+"\n")
 
+
 def sample(filename, num = None):
     """
     return a line of filename. It is random if none is given and prints the number in this case.
@@ -176,6 +186,7 @@ def sample(filename, num = None):
     else:
         num = num-1
     return flines[num].replace("\n","")
+
 
 def sampleTri(filename=None):
     """
