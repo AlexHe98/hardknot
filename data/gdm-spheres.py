@@ -16,7 +16,8 @@ if __name__ == "__main__":
     VERBOSE = False
     SIMPLIFY = True
     USE_LOOPS = False
-    USE_GAP = False # This seems faster.
+    # For the Applebaum dataset, it's much faster _not_ to use GAP.
+    USE_GAP = False
     with open( FILEPATH, 'r' ) as sigfile:
         for sigline in sigfile:
             knot = Link.fromSig( sigline.rstrip() )

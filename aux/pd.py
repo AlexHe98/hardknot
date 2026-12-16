@@ -2,7 +2,7 @@
 Writes PD codes to tsv files for Knoodle.
 """
 from csv import writer
-from sys import argv
+import sys
 from regina import *
 
 
@@ -23,8 +23,8 @@ def writeKnoodlePD(pdData, file):
 
 
 if __name__ == "__main__":
-    knotSig = argv[1]
+    knotSig = sys.argv[1]
     reginaLink = Link.fromSig(knotSig)
-    filepath = argv[2]
+    filepath = sys.argv[2]
     with open( filepath, 'x', newline='', encoding='utf-8' ) as pdFile:
         writeKnoodlePD( reginaLink.pdData(), pdFile )

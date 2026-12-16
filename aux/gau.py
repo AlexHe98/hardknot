@@ -1,12 +1,12 @@
 """
 Writes GAU files for the Petronio-Zanellati KnotSolver.
 """
-from sys import argv
+import sys
 from regina import *
 
 
 if __name__ == "__main__":
-    knotSig = argv[1]
+    knotSig = sys.argv[1]
     knot = Link.fromSig(knotSig)
     if knot.countComponents() != 1:
         raise ValueError( "Only knots allowed" )
@@ -51,7 +51,7 @@ if __name__ == "__main__":
             raise AssertionError( "Indices didn't match" )
 
     # Write to file.
-    filepath = argv[2]
+    filepath = sys.argv[2]
     with open( filepath, 'x', newline='\r\n' ) as newGauFile:
         newGauFile.write( "GaussCode={}\n".format(
             ",".join( [ str(i) for i in gauss ] ) ) )

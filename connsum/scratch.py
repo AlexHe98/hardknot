@@ -1,5 +1,6 @@
 """
-Connected sums of census triangulations with Regina-tough 3-spheres.
+Scratch work for experimenting with connected sums of census triangulations
+with Regina-tough 3-spheres.
 """
 import sys
 from timeit import default_timer
