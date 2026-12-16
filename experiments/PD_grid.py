@@ -1,10 +1,11 @@
 """
 Convert PD codes (listed in a file) into grid diagrams.
 
-This script should be run from the top-level directory as experiments/PD_grid.
+This script should be run from the top-level directory as
+regina-python experiments/PD_grid.py
 
-By default, it will not be able to resolve all imports if it is run from
-within experiments/ as PD_grid.
+It will not be able to resolve all imports if it is run from within
+experiments/ as PD_grid.py
 """
 import sys
 import snappy
@@ -34,8 +35,6 @@ def iterateFormattedGridDiagramsFromPDFile(filename):
 
 if __name__ == "__main__":
     filename = sys.argv[1]
-
-    
     try:
         output_name = sys.argv[2]
     except IndexError:

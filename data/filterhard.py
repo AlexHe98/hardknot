@@ -8,6 +8,16 @@ describing a knot (i.e., a one-component link).
 from os import cpu_count
 import sys
 from regina import *
+
+# Make sure this script can find local modules.
+from pathlib import Path
+try:
+    PARENT_DIR = str(Path(__file__).resolve().parents[1])
+except NameError:
+    pass
+else:
+    if PARENT_DIR not in sys.path:
+        sys.path.insert(0, PARENT_DIR)
 from simplify import simplifyLevel
 
 

@@ -7,7 +7,18 @@ import subprocess
 import sys
 from timeit import default_timer
 from regina import *
+
+# Make sure this script can find local modules.
+from pathlib import Path
+try:
+    PARENT_DIR = str(Path(__file__).resolve().parents[1])
+except NameError:
+    pass
+else:
+    if PARENT_DIR not in sys.path:
+        sys.path.insert(0, PARENT_DIR)
 from aux.fileman import FileToLists, recordHardSphere
+
 
 def UpDownRaw(sig, max23, filename=None):
     """
@@ -18,6 +29,7 @@ def UpDownRaw(sig, max23, filename=None):
     else :
         with open(filename,"a") as file:
             subprocess.run(["./retria/updown",sample("experiments/Output/Sphere/sig_sphere"), sig, str(max23)], stdout=file)
+
 
 def UpDown(sig, max23 = 128):
     """
@@ -30,6 +42,7 @@ def UpDown(sig, max23 = 128):
     outsig = l[3]
     size = int(l[4].split()[2])
     return size, outsig, time
+
 
 def certifyToughnessUD(tri, max23=128, tough_cap = 25, ud_cap = 5):
     """
@@ -58,6 +71,7 @@ def certifyToughnessUD(tri, max23=128, tough_cap = 25, ud_cap = 5):
                     print("tough")
                     return tri
     return None
+
 
 def FindHardUDSphere(filename, max23 = 128):
     """

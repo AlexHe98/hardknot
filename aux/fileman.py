@@ -197,6 +197,7 @@ def sampleTri(filename=None):
     else:
         return Triangulation3.fromSig(sample(filename))
 
+
 if __name__ == "__main__":
     
     print()

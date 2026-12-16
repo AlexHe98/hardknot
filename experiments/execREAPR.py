@@ -1,11 +1,21 @@
 """
-Run knoodlesimplify on the database of hard unknots.
+Run knoodlesimplify on the entire database of hard unknots.
 """
 from ast import literal_eval
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
 from timeit import default_timer
+
+# Make sure this script can find local modules.
+from pathlib import Path
+try:
+    PARENT_DIR = str(Path(__file__).resolve().parents[1])
+except NameError:
+    pass
+else:
+    if PARENT_DIR not in sys.path:
+        sys.path.insert(0, PARENT_DIR)
 from aux.fileman import FileToLists
 from aux.pd import writeKnoodlePD
 
@@ -28,8 +38,8 @@ if __name__ == "__main__":
     except IndexError:
         # Use REAPR by default.
         simplifyLevel = "6"
-    filename = "experiments/Output/Unknot/pd_unknot"
-    pdList = [ line.rstrip() for line in FileToLists(filename) ]
+    FILENAME = "experiments/Output/Unknot/pd_unknot"
+    pdList = [ line.rstrip() for line in FileToLists(FILENAME) ]
     count = 0
     failed = 0
     start = default_timer()

@@ -7,6 +7,16 @@ Attempt to build hard 3-spheres from the PR-hard knots of Applebaum et al.
 import sys
 from timeit import default_timer
 from regina import *
+
+# Make sure this script can find local modules.
+from pathlib import Path
+try:
+    PARENT_DIR = str(Path(__file__).resolve().parents[1])
+except NameError:
+    pass
+else:
+    if PARENT_DIR not in sys.path:
+        sys.path.insert(0, PARENT_DIR)
 from glueknots import glueKnotExteriors
 
 
