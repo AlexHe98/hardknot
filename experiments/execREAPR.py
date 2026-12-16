@@ -6,18 +6,18 @@ import subprocess
 import sys
 from tempfile import NamedTemporaryFile
 from timeit import default_timer
-from aux.fileman import FileToLists, REAPR_code
+from aux.fileman import FileToLists
+from aux.pd import writeKnoodlePD
 
 
 def runKnoodleSimplify( pd, simplifyLevel="6" ):
     """
     Runs Knoodle simplification and returns a list of the raw output.
     """
-    with NamedTemporaryFile( mode='w+', encoding='utf-8' ) as knoodlePD:
-        knoodlePD.write( REAPR_code(pd) )
-        knoodlePD.flush()
+    with NamedTemporaryFile( mode='w+', encoding='utf-8' ) as pdFile:
+        writeKnoodlePD( pd, pdFile )
         return subprocess.run(
-                ["knoodlesimplify", f"-s={simplifyLevel}", knoodlePD.name],
+                ["knoodlesimplify", f"-s={simplifyLevel}", pdFile.name],
                 stderr=subprocess.PIPE ).stderr.splitlines()
     raise AssertionError( "runKnoodleSimplify() should never reach here" )
 

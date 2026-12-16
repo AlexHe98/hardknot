@@ -2,7 +2,6 @@
 --- How many of the gdm unknots give hard solid tori?
 --- Tidy up old code and comments
     --> Continue tidying up imports
-    --> Unify aux/pd.py and experiments/execREAPR.py
 --- Consider removing loop/, as well as the useBoundaryLoops option in exteriorMeridianLongitude() and glueKnotExteriors()
 --- Look into implementing simplifyUpDown(), perhaps with an interface something like what's pasted below
 

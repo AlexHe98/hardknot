@@ -6,15 +6,25 @@ from sys import argv
 from regina import *
 
 
+def writeKnoodlePD(pdData, file):
+    """
+    Converts the given PD data into Knoodle's tab-separated format.
+
+    The given pdData should be a PD code encoded as a list of lists, as used
+    by Regina and SnapPy. The converted PD code will be written to the given
+    file.
+    """
+    # Knoodle uses 0-indexed PD codes.
+    writer( file, delimiter='\t' ).writerows(
+            [ [ strand - 1 for strand in crossing ]
+             for crossing in pdData ] )
+    file.flush()
+    return
+
+
 if __name__ == "__main__":
     knotSig = argv[1]
     reginaLink = Link.fromSig(knotSig)
-    pdData = reginaLink.pdData()
-
-    # Need to adjust the PD code to be 0-indexed.
-    shiftedPD = []
-    for crossing in pdData:
-        shiftedPD.append( [ k - 1 for k in crossing ] )
     filepath = argv[2]
     with open( filepath, 'x', newline='', encoding='utf-8' ) as pdFile:
-        writer( pdFile, delimiter='\t' ).writerows(shiftedPD)
+        writeKnoodlePD( reginaLink.pdData(), pdFile )

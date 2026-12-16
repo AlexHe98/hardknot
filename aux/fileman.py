@@ -186,19 +186,6 @@ def sampleTri(filename=None):
     else:
         return Triangulation3.fromSig(sample(filename))
 
-def REAPR_code(pd_code):
-    """
-    return a REAPR code from a pd code
-    """
-    reaprPD = ""
-    for crossing in pd_code:
-        reaprCrossing = ""
-        for strand in crossing:
-            # Knoodle uses 0-indexed PD codes.
-            reaprCrossing += str(strand - 1) + "\t"
-        reaprPD += reaprCrossing.rstrip() + "\n"
-    return reaprPD
-
 if __name__ == "__main__":
     
     print()
