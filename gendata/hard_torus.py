@@ -98,7 +98,7 @@ if __name__ == "__main__":
     
             while not generated:
                 print("attempt hard unknot diagram")
-                names, pd , time, generated, processed, ignored_ =\
+                names, pd, time, generated, processed, ignored_ =\
                         randomHardUnknot(NUM_SUMMANDS, workers, attempts)
                 
                 recordHardDiagram(

@@ -57,11 +57,12 @@ _TOTAL_HELP = "The total number of tough 3-sphere triangulations to generate"
 _METHOD_HELP = "The method used to select the knot exterior to be filled " +\
         "in with a tough solid torus. Available methods are: " +\
         ", ".join(_METHODS)
-_FILE_HELP = "The file from which to read the knot/link signature of a " +\
-        "hard unknot diagram, whose exterior will be the tough solid " +\
-        "torus that is used to perform the filling. If no <source_file> " +\
-        "is provided, this program generates a hard unknot diagram using " +\
-        "`os.cpu_count() - 1` worker processes"
+_FILE_HELP = "The file from which to read the isomorphism signature of " +\
+        "the tough solid torus that will be used to perform the filling. " +\
+        "If no <source_file> is provided, this program generates a hard " +\
+        "unknot diagram using `os.cpu_count() - 1` worker processes, and " +\
+        "takes the tough solid torus to be the knot exterior constructed " +\
+        "from the generated diagram"
 _LINE_HELP = "The (zero-based) line number of the <source_file> from " +\
         "which to read the knot/link signature of a hard unknot diagram. " +\
         "If no <line_number> is provided, this program chooses the line " +\
@@ -287,13 +288,11 @@ if __name__ == "__main__":
 
     # Run tough 3-sphere generation with requested parameters.
     args = parser.parse_args()
-    if True:
-        print(args)
     ATTEMPTS = 5
-    workers = 1
     lineIndex = args.line_number
     code = _METHODS.index(args.method)
     if args.source_file is not None:
+        workers = 1
         Siglist = FileToLists(args.source_file)
         alea = (lineIndex is None)
         for i in range(args.total):  
@@ -308,7 +307,7 @@ if __name__ == "__main__":
                 if args.multi:
                     print("Generation {}: trying from {}, number of tries:{} ".format(i, lineIndex+1, tries))
                     try:
-                        Ssig, processed, aborted = applyMulti(sig, code, ATTEMPTS , workers)
+                        Ssig, processed, aborted = applyMulti(sig, code, ATTEMPTS, workers)
                     except RuntimeError:
                         Ssig, processed, aborted = None, ATTEMPTS, False
                     tries += processed

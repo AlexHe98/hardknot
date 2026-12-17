@@ -59,7 +59,7 @@ if __name__ == "__main__":
     for i in range(args.total):
         print()
         print("Generation of composite", i)
-        names, pd , temps, tot, processed, ignored_ = randomHardComposite(
+        names, pd, temps, tot, processed, ignored_ = randomHardComposite(
                 _NUM_SUMMANDS, args.workers, args.attempts)
         recordHardDiagram("experiments/Output/Composite/", "_composite",
                           pd, processed, temps, tot, names)
