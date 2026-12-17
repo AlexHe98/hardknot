@@ -71,7 +71,7 @@ def certifyToughnessUD(tri, max23=DEFAULT_MAX23, tough_cap=25, ud_cap=5):
             if not broken :
                 simplified = False
                 for _ in range(ud_cap):
-                    size,sig,_ = UpDown(tri.sig(),max23)
+                    size,sig,_ = UpDown(tri.isoSig(),max23)
                     if size < tri.size():
                         simplified = True
                         tri = Triangulation3.fromSig(sig)

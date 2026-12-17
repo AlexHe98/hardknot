@@ -140,7 +140,7 @@ def recordHardTorus(folder, kind, triangulation, index, tries, time, method, tot
         
     #Writing in files    
     with open(folder+"sig"+kind,"a") as file:
-         file.write(triangulation.sig()+"\n")
+         file.write(triangulation.isoSig()+"\n")
     #with open(folder+"encoding"+kind,"a") as file:
     #     file.write(triangulation.tightEncoding()+"\n")
     with open(folder+"index"+kind,"a") as file:
@@ -165,7 +165,7 @@ def recordHardSphere(folder, kind, triangulation, index, tries, time, method, to
         
     #Writing in files    
     with open(folder+"sig"+kind,"a") as file:
-         file.write(triangulation.sig()+"\n")
+         file.write(triangulation.isoSig()+"\n")
     #with open(folder+"encoding"+kind,"a") as file:
     #     file.write(triangulation.tightEncoding()+"\n")
     with open(folder+"index"+kind,"a") as file:

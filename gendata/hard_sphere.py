@@ -116,7 +116,7 @@ def fill_Random(tri, name=False):
     KPD = K.PD_code()
     KPD = [[i+1 for i in list(x)] for x in KPD]
     Kreg = Link.fromPD(KPD)
-    Fill = knotSigToTri(Kreg.sig())
+    Fill = knotSigToTri(Kreg.knotSig())
     if name :
         return ( glueKnotExteriors(tri, Fill, _VERBOSE, _USE_BOUNDARY_LOOP),
                 k.name() )
@@ -197,7 +197,7 @@ def attemptHardSphere_multi(sig, method, fillfun=None):
     S = certifyToughness(S)
     if S is None:
         return None
-    return S.sig()
+    return S.isoSig()
 
 
 def applyMulti(tri, code, attempts, workers=1, verbose=False):
