@@ -1,6 +1,5 @@
 """
-File to execute UpDown C algorithm and implementation to look 
-for tough spheres with respect to Regina 8.
+Use up-down simplification to look for Regina-8.0-tough 3-spheres.
 """
 import random
 import subprocess
@@ -20,21 +19,31 @@ else:
 from aux.fileman import FileToLists, recordHardSphere
 
 
+DEFAULT_MAX23 = 128
+
+
 def UpDownRaw(sig, max23, filename=None):
     """
-    run updown and either write the output in given file, or gives a list of the raw output
+    Run updown, and either write the output in given file or give a list of
+    the raw output.
     """
     if filename is None:
-        return subprocess.run(["./retria/updown", sig, str(max23)], stdout=subprocess.PIPE).stdout.splitlines()
+        return subprocess.run(
+                ["./retria/updown", sig, str(max23)],
+                stdout=subprocess.PIPE).stdout.splitlines()
     else :
         with open(filename,"a") as file:
-            subprocess.run(["./retria/updown",sample("experiments/Output/Sphere/sig_sphere"), sig, str(max23)], stdout=file)
+            subprocess.run(
+                    ["./retria/updown",
+                     sample("experiments/Output/Sphere/sig_sphere"),
+                     sig,
+                     str(max23)],
+                    stdout=file)
 
 
-def UpDown(sig, max23 = 128):
+def UpDown(sig, max23=DEFAULT_MAX23):
     """
-    Apply UpDown and output the result in a python usable way, size, signature of the output
-    and time of execution
+    Run updown and output the size, isomorphism signature and execution time.
     """
     l = UpDownRaw(sig, max23)
     l = [x.decode("utf-8") for x in l]
@@ -44,11 +53,11 @@ def UpDown(sig, max23 = 128):
     return size, outsig, time
 
 
-def certifyToughnessUD(tri, max23=128, tough_cap = 25, ud_cap = 5):
+def certifyToughnessUD(tri, max23=DEFAULT_MAX23, tough_cap=25, ud_cap=5):
     """
-    Test whether T is tough by siplifying it until it becomes 
-    trivial or survives tough_cap simplify in a row and then ud_cap 
-    UpDown in a row.
+    Test whether tri is tough by simplifying it until it either becomes
+    trivial, or survives tough_cap applications of simplify() in a row
+    followed by ud_cap applications of UpDown() in a row.
     """
     simplified = False
     while tri.size() >= 2:
@@ -73,9 +82,9 @@ def certifyToughnessUD(tri, max23=128, tough_cap = 25, ud_cap = 5):
     return None
 
 
-def FindHardUDSphere(filename, max23 = 128):
+def FindHardUDSphere(filename, max23=DEFAULT_MAX23):
     """
-    Try to find hard spheres for UpDown among the ones we know
+    Try to find hard spheres for UpDown among the ones we know.
     """
     tries = 0
     siglist = [x.replace("\n","") for x in FileToLists(filename)]
@@ -91,19 +100,22 @@ def FindHardUDSphere(filename, max23 = 128):
         if tri is not None:
             end = default_timer()
             generated = True
-            if max23 == 128:
-                recordHardSphere("experiments/Output/UpDown/","_updown",tri, index, tries, end-start, "find", end-start)
+            if max23 == DEFAULT_MAX23:
+                recordHardSphere(
+                        "experiments/Output/UpDown/", "_updown", tri, index,
+                        tries, end-start, "find", end-start)
             else:
-                recordHardSphere("experiments/Output/UpDown/","_updown",tri, index, tries, end-start, "find_"+str(max23), end-start)
+                recordHardSphere(
+                        "experiments/Output/UpDown/", "_updown", tri, index,
+                        tries, end-start, "find_"+str(max23), end-start)
     return tri
 
 
-def tryHardUDSphere(filename, num, attempts = 10, max23 = 128):
+def tryHardUDSphere(filename, num, attempts=10, max23=DEFAULT_MAX23):
     """
     Try to find hard spheres for UpDown among the ones we know
     """
-
-    index = num -1
+    index = num - 1
     siglist = [x.replace("\n","") for x in FileToLists(filename)]
     sig = siglist[index]
     start = default_timer()
@@ -113,10 +125,14 @@ def tryHardUDSphere(filename, num, attempts = 10, max23 = 128):
         tri = certifyToughnessUD(tri, max23)
         if tri is not None:
             end = default_timer()
-            if max23 == 128:
-                recordHardSphere("experiments/Output/UpDown/","_updown",tri, index, tries+1, end-start, "try", end-start)
+            if max23 == DEFAULT_MAX23:
+                recordHardSphere(
+                        "experiments/Output/UpDown/", "_updown", tri, index,
+                        tries+1, end-start, "try", end-start)
             else:
-                recordHardSphere("experiments/Output/UpDown/","_updown",tri, index, tries+1, end-start, "try_"+str(max23), end-start)
+                recordHardSphere(
+                        "experiments/Output/UpDown/", "_updown", tri, index,
+                        tries+1, end-start, "try_"+str(max23), end-start)
             break
     return tri
 
@@ -132,7 +148,7 @@ if __name__ == "__main__":
     try:
         max23 = int(sys.argv[3])
     except IndexError:
-        max23 = 128
+        max23 = DEFAULT_MAX23
 
     try:
         index = int(sys.argv[4])

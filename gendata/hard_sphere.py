@@ -18,12 +18,12 @@ GAP is not installed (otherwise GAP seems to work in all of our examples) by sto
 meridian search if it takes too long (and records this in fail_sphere).
 """
 from multiprocessing import Pool, TimeoutError
+from os import cpu_count
 import random
+import sys
 from timeit import default_timer
 from regina import *
 import snappy
-from os import cpu_count
-import sys
 
 # Make sure this script can find local modules.
 from pathlib import Path
@@ -34,15 +34,15 @@ except NameError:
 else:
     if PARENT_DIR not in sys.path:
         sys.path.insert(0, PARENT_DIR)
-from aux.fileman import FileSize, FileToLists
-from aux.fileman import knotSigToTri, recordHardDiagram, recordHardSphere, recordHardTorus
+from aux.fileman import FileSize, FileToLists, knotSigToTri
+from aux.fileman import recordHardDiagram, recordHardSphere, recordHardTorus
 from genrand.unknot import randomHardUnknot
 from glueknots import glueKnotExteriors
 from hard_torus import attemptHardComplement
 
 
-BOUNDARYLOOP = False #flag for alternate algo for longitude/meridian
-VERBOSE = False #flag for verbose mode of glueKnotExteriors
+BOUNDARYLOOP = False # flag for alternate algo for longitude/meridian
+VERBOSE = False # flag for verbose mode of glueKnotExteriors
 NUM_SUMMANDS = 2 # number of summands for randomHardUnknot()
 
 
@@ -54,6 +54,7 @@ def fill_LayeredTorus(tri):
     Fill = Triangulation3.fromSig("dHKcbcchas")
     return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
 
+
 def fill_Trefoil(tri):
     """
     For tri a knot complement, fill the exterior with a trefoil 
@@ -61,6 +62,7 @@ def fill_Trefoil(tri):
     """
     Fill = Triangulation3.fromSig("fLHPccdeeeqcieh")
     return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
+
 
 def fill_FigEight(tri):
     """
@@ -119,6 +121,7 @@ def certifyToughness(tri, tough_cap = 25, furturHeuristic=False):
                     return tri
     return None
 
+
 def attemptHardSphere(tri, method, fillfun = None):
     """
     Try to generate a hard sphere from tri with the given method. 
@@ -142,6 +145,7 @@ def attemptHardSphere(tri, method, fillfun = None):
     S = fillfun(T)
     S = certifyToughness(S)
     return S
+
 
 def attemptHardSphere_multi(sig, method, fillfun = None):
     """
@@ -170,6 +174,7 @@ def attemptHardSphere_multi(sig, method, fillfun = None):
     if S is None:
         return None
     return S.sig()
+
 
 def applyMulti(tri, code, attempts, workers= 1, verbose=False):
     """
@@ -230,7 +235,6 @@ def applyMulti(tri, code, attempts, workers= 1, verbose=False):
 
     # Should never reach this point.
     raise RuntimeError()
-
 
 
 if __name__ == "__main__":

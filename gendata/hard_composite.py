@@ -22,8 +22,8 @@ except NameError:
 else:
     if PARENT_DIR not in sys.path:
         sys.path.insert(0, PARENT_DIR)
-from genrand.composite import randomHardComposite
 from aux.fileman import recordHardDiagram
+from genrand.composite import randomHardComposite
 
 
 NUM_SUMMANDS = 2
