@@ -11,6 +11,7 @@ import random
 import sys
 from timeit import default_timer
 from regina import *
+
 # Make sure this script can find local modules.
 from pathlib import Path
 try:
@@ -28,10 +29,10 @@ from genrand.unknot import randomHardUnknot
 NUM_SUMMANDS = 2
 
 
-def attemptHardComplement(sig, tough_cap = 25):
+def attemptHardComplement(sig, tough_cap=25):
     """
-    Attempt to get a hard complement from sig, signature of a knot, checking tough_cap 
-    simplify to certify toughness.
+    Attempt to get a hard complement from the knot/link signature sig,
+    performing tough_cap iterations of simplify() to certify toughness.
     """
     T = knotSigToTri(sig)
     simplified = False
@@ -74,11 +75,16 @@ if __name__ == "__main__":
                     T = attemptHardComplement(sig)
                     if T is not None:
                         end = default_timer()
-                        recordHardTorus("experiments/Output/Torus/","_torus",T, index, tries, end-start, "from_file", end-start)
+                        recordHardTorus(
+                                "experiments/Output/Torus/", "_torus",
+                                T, index, tries, end-start, "from_file",
+                                end-start)
                         generated = True
                         break
                 if T is None:
-                    with open("experiments/Output/Torus/fail_torus","a") as file:
+                    with open(
+                            "experiments/Output/Torus/fail_torus",
+                            "a") as file:
                         file.write(str(index+1)+" "+str(attempts)+"\n")
 
     else:
@@ -91,22 +97,29 @@ if __name__ == "__main__":
             tries = 0
     
             while not generated:
-                print("attempd hard unknot diagram")
-                names, pd , time, generated, processed, ignored_ = randomHardUnknot(
-                        NUM_SUMMANDS, workers, attempts)
+                print("attempt hard unknot diagram")
+                names, pd , time, generated, processed, ignored_ =\
+                        randomHardUnknot(NUM_SUMMANDS, workers, attempts)
                 
-                recordHardDiagram("experiments/Output/Unknot/","_unknot",pd, processed, time, generated, names)
-                index = FileSize("experiments/Output/Unknot/data_unknot")-1 
+                recordHardDiagram(
+                        "experiments/Output/Unknot/", "_unknot", pd,
+                        processed, time, generated, names)
+                index = FileSize("experiments/Output/Unknot/data_unknot")-1
                 for _ in range(attempts):
                     tries += 1
                     T = attemptHardComplement(Link.fromPD(pd).knotSig())
                     if T is not None:
                         end = default_timer()
-                        recordHardTorus("experiments/Output/Torus/","_torus",T, index, tries, end-start-time, "from_scratch", end-start)
+                        recordHardTorus(
+                                "experiments/Output/Torus/", "_torus",
+                                T, index, tries, end-start-time,
+                                "from_scratch", end-start)
                         generated = True
                         break
                 if T is None:
-                    with open("experiments/Output/Torus/fail_torus","a") as file:
+                    with open(
+                            "experiments/Output/Torus/fail_torus",
+                            "a") as file:
                         file.write(str(index+1)+" "+str(attempts)+"\n")
     
     print()

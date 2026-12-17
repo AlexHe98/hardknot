@@ -81,7 +81,7 @@ def fill_Mirror(tri):
     return glueKnotExteriors(tri,tri,VERBOSE,BOUNDARYLOOP)
 
 
-def fill_Random(tri, name = False):
+def fill_Random(tri, name=False):
     """
     For tri a knot complement, fill the complement with a copy
     of itself swaping longitude and meridians
@@ -102,7 +102,7 @@ def fill_Random(tri, name = False):
         return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
 
 
-def certifyToughness(tri, tough_cap = 25, furturHeuristic=False):
+def certifyToughness(tri, tough_cap=25, furturHeuristic=False):
     """
     Test whether T is tough by siplifying it until it becomes 
     trivial or survives tough_cap simplify in a row.
@@ -122,7 +122,7 @@ def certifyToughness(tri, tough_cap = 25, furturHeuristic=False):
     return None
 
 
-def attemptHardSphere(tri, method, fillfun = None):
+def attemptHardSphere(tri, method, fillfun=None):
     """
     Try to generate a hard sphere from tri with the given method. 
     """
@@ -147,7 +147,7 @@ def attemptHardSphere(tri, method, fillfun = None):
     return S
 
 
-def attemptHardSphere_multi(sig, method, fillfun = None):
+def attemptHardSphere_multi(sig, method, fillfun=None):
     """
     Try to generate a hard sphere from a triangulation signature with the given method. 
     Return the signature of the triangulation if successes.
@@ -176,7 +176,7 @@ def attemptHardSphere_multi(sig, method, fillfun = None):
     return S.sig()
 
 
-def applyMulti(tri, code, attempts, workers= 1, verbose=False):
+def applyMulti(tri, code, attempts, workers=1, verbose=False):
     """
     Tries to generate a tough sphere from a given triangulation signature by killing 
     processes stuck in meridianLongitude() loop.

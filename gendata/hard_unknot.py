@@ -21,7 +21,6 @@ except NameError:
 else:
     if PARENT_DIR not in sys.path:
         sys.path.insert(0, PARENT_DIR)
-
 from aux.fileman import recordHardDiagram
 from genrand.unknot import randomHardUnknot
 
@@ -46,4 +45,3 @@ if __name__ == "__main__":
                           pd, processed, temps, tot, names)
     print()
     print()
-
