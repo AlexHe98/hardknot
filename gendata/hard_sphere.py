@@ -1,21 +1,12 @@
 """
-Usage:
---- hard_sphere.py <total> <method>
---- hard_sphere.py <total> <method> <source file>
---- hard_sphere.py <total> <method> <source file> <line number>
+Generate tough triangulations of the 3-sphere by filling a knot exterior
+using a tough solid torus, and record the data in experiments/Output/Sphere/
 
-Try to generate <total> tough triangulations of the 3-sphere by trying attempts (5 by default) 
-time to fill the complement of a tough solid torus using given <method>. The complement is chosen
-to be the complement on a hard diagram of the unknot described by its signature. 
-The signature is taken in <source file> if given, and is the one stored in line <line number> 
-if provided too, otherwise it is random. If no <source file> is provided, generates 
-a hard diagram of the unknot using "os.cpu_count() -1" workers by default. 
-All data is recorded in experiments/Output/
-
-Available methods are : trefoil, eight, torus, mirror, and random
-Adding multi_ before any of these methods (e.g. multi_mirror) avoids getting stuck in loops if
-GAP is not installed (otherwise GAP seems to work in all of our examples) by stopping the
-meridian search if it takes too long (and records this in fail_sphere).
+From the top-level directory `../`, run
+```
+regina-python gendata/hard_sphere.py --help
+```
+to display a help message which explains how to use this script.
 """
 from argparse import ArgumentParser
 from multiprocessing import Pool, TimeoutError
@@ -146,54 +137,51 @@ def certifyToughness(tri, tough_cap=25, furturHeuristic=False):
     return None
 
 
-def attemptHardSphere(tri, method, fillfun=None):
+def attemptHardSphere(tri, method):
     """
     Try to generate a hard sphere from tri with the given method. 
     """
     T = Triangulation3(tri)
-    if fillfun is None:
-        if method == 0:
-            fillfun = fill_LayeredTorus
-        elif method == 1:
-            fillfun = fill_Trefoil
-        elif method == 2:
-            fillfun = fill_FigEight
-        elif method == 3:
-            fillfun = fill_Mirror
-        elif method == 4:
-            fillfun = fill_Random 
-        else : 
-            print("No method, no filling given, nothing happened")
-            return None
+    if method == "torus":
+        fillfun = fill_LayeredTorus
+    elif method == "trefoil":
+        fillfun = fill_Trefoil
+    elif method == "eight":
+        fillfun = fill_FigEight
+    elif method == "mirror":
+        fillfun = fill_Mirror
+    elif method == "random":
+        fillfun = fill_Random 
+    else : 
+        print("No method, no filling given, nothing happened")
+        return None
     S = fillfun(T)
     S = certifyToughness(S)
     return S
 
 
-def attemptHardSphere_multi(sig, method, fillfun=None):
+def attemptHardSphere_multi(sig, method):
     """
     Try to generate a hard sphere from a triangulation signature with the
     given method. 
 
     Return the signature of the triangulation if successes.
     """
-    #Signatures are compatible with multiprocesses
-
+    # Signatures are compatible with multiprocesses
     T = Triangulation3.fromSig(sig)
-    if fillfun is None:
-        if method == 0:
-            fillfun = fill_LayeredTorus
-        elif method == 1:
-            fillfun = fill_Trefoil
-        elif method == 2:
-            fillfun = fill_FigEight
-        elif method == 3:
-            fillfun = fill_Mirror
-        elif method == 4:
-            fillfun = fill_Random 
-        else : 
-            print("No method, no filling given, nothing happened")
-            return None
+    if method == "torus":
+        fillfun = fill_LayeredTorus
+    elif method == "trefoil":
+        fillfun = fill_Trefoil
+    elif method == "eight":
+        fillfun = fill_FigEight
+    elif method == "mirror":
+        fillfun = fill_Mirror
+    elif method == "random":
+        fillfun = fill_Random 
+    else : 
+        print("No method, no filling given, nothing happened")
+        return None
     S = fillfun(T)
     S = certifyToughness(S)
     if S is None:
@@ -201,7 +189,7 @@ def attemptHardSphere_multi(sig, method, fillfun=None):
     return S.isoSig()
 
 
-def applyMulti(tri, code, attempts, workers=1, verbose=False):
+def applyMulti(tri, method, attempts, workers=1, verbose=False):
     """
     Tries to generate a tough sphere from a given triangulation signature by
     killing processes stuck in meridianLongitude() loop.
@@ -220,12 +208,12 @@ def applyMulti(tri, code, attempts, workers=1, verbose=False):
         # unknot diagram.
         for _ in range(maxSize):
             unfinished[total] = pool.apply_async(
-                    attemptHardSphere_multi, args = (tri, code) )
+                    attemptHardSphere_multi, args = (tri, method) )
             total += 1
         while unfinished:
             while len(unfinished) < maxSize:
                 unfinished[total] = pool.apply_async(
-                        attemptHardSphere_multi, args = (tri, code) )
+                        attemptHardSphere_multi, args = (tri, method) )
                 total += 1
 
             # Check for new results.
@@ -290,7 +278,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     ATTEMPTS = 5
     lineIndex = args.line_number
-    code = _METHODS.index(args.method)
     if args.source_file is not None:
         workers = 1
         Siglist = FileToLists(args.source_file)
@@ -307,7 +294,7 @@ if __name__ == "__main__":
                 if args.multi:
                     print("Generation {}: trying from {}, number of tries:{} ".format(i, lineIndex+1, tries))
                     try:
-                        Ssig, processed, aborted = applyMulti(sig, code, ATTEMPTS, workers)
+                        Ssig, processed, aborted = applyMulti(sig, args.method, ATTEMPTS, workers)
                     except RuntimeError:
                         Ssig, processed, aborted = None, ATTEMPTS, False
                     tries += processed
@@ -325,7 +312,7 @@ if __name__ == "__main__":
                     print("Generation {}: trying from {}, number of tries:{} ".format(i, lineIndex+1, tries))
                     for _ in range(ATTEMPTS):
                         tries += 1
-                        S = attemptHardSphere(T, code)
+                        S = attemptHardSphere(T, args.method)
                         if S is not None:
                             end = default_timer()
                             recordHardSphere("experiments/Output/Sphere/", "_sphere", S, lineIndex, tries, end-start, args.method, end-start)
@@ -357,7 +344,7 @@ if __name__ == "__main__":
                 lineIndex = FileSize("experiments/Output/Torus/data_torus")-1 
                 for _ in range(10*ATTEMPTS):
                     tries += 1
-                    S = attemptHardSphere(Tor, code)
+                    S = attemptHardSphere(Tor, args.method)
                     if S is not None:
                         end = default_timer()
                         recordHardSphere("experiments/Output/Sphere/", "_sphere", S, lineIndex, tries, end-start-time, args.method+"_from_scratch", end-start)
