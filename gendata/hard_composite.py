@@ -10,10 +10,10 @@ to display a help message which explains how to use this script.
 """
 from argparse import ArgumentParser
 from os import cpu_count
-import sys
 
 # Make sure this script can find local modules.
 from pathlib import Path
+import sys
 try:
     PARENT_DIR = str(Path(__file__).resolve().parents[1])
 except NameError:
@@ -52,7 +52,7 @@ if __name__ == "__main__":
                     "optional argument is omitted, then the program " +\
                     "defaults to using os.cpu_count() - 1 workers")
 
-    # Run composite knot generation with requested parameters.
+    # Run hard composite knot generation with requested parameters.
     args = parser.parse_args()
     print( "{} workers.".format(args.workers) )
     print()

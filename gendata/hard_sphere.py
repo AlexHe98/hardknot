@@ -17,16 +17,17 @@ Adding multi_ before any of these methods (e.g. multi_mirror) avoids getting stu
 GAP is not installed (otherwise GAP seems to work in all of our examples) by stopping the
 meridian search if it takes too long (and records this in fail_sphere).
 """
+from argparse import ArgumentParser
 from multiprocessing import Pool, TimeoutError
 from os import cpu_count
 import random
-import sys
 from timeit import default_timer
 from regina import *
 import snappy
 
 # Make sure this script can find local modules.
 from pathlib import Path
+import sys
 try:
     PARENT_DIR = str(Path(__file__).resolve().parents[1])
 except NameError:
@@ -36,14 +37,35 @@ else:
         sys.path.insert(0, PARENT_DIR)
 from aux.fileman import FileSize, FileToLists, knotSigToTri
 from aux.fileman import recordHardDiagram, recordHardSphere, recordHardTorus
+from gendata.hard_torus import attemptHardComplement
 from genrand.unknot import randomHardUnknot
 from glueknots import glueKnotExteriors
-from hard_torus import attemptHardComplement
 
 
-BOUNDARYLOOP = False # flag for alternate algo for longitude/meridian
-VERBOSE = False # flag for verbose mode of glueKnotExteriors
-NUM_SUMMANDS = 2 # number of summands for randomHardUnknot()
+_USE_BOUNDARY_LOOP = False # flag for alternate algo for longitude/meridian
+_VERBOSE = False # flag for verbose mode of glueKnotExteriors
+_NUM_SUMMANDS = 2 # number of summands for randomHardUnknot()
+_METHODS = ["torus", "trefoil", "eight", "mirror", "random"]
+_DESCRIPTION = "Try to generate tough triangulations of the 3-sphere by " +\
+        "filling a knot exterior using a tough solid torus, and record " +\
+        "the data in experiments/Output/Sphere/"
+_MULTI_HELP = "This option avoids getting stuck in loops if GAP is not " +\
+        "installed (otherwise GAP seems to work in all of our examples) " +\
+        "by stopping the meridian search if it takes too long (and " +\
+        "records this in fail_sphere)"
+_TOTAL_HELP = "The total number of tough 3-sphere triangulations to generate"
+_METHOD_HELP = "The method used to select the knot exterior to be filled " +\
+        "in with a tough solid torus. Available methods are: " +\
+        ", ".join(_METHODS)
+_FILE_HELP = "The file from which to read the knot/link signature of a " +\
+        "hard unknot diagram, whose exterior will be the tough solid " +\
+        "torus that is used to perform the filling. If no <source_file> " +\
+        "is provided, this program generates a hard unknot diagram using " +\
+        "`os.cpu_count() - 1` worker processes"
+_LINE_HELP = "The (zero-based) line number of the <source_file> from " +\
+        "which to read the knot/link signature of a hard unknot diagram. " +\
+        "If no <line_number> is provided, this program chooses the line " +\
+        "number randomly"
 
 
 def fill_LayeredTorus(tri):
@@ -52,7 +74,7 @@ def fill_LayeredTorus(tri):
     swaping longitude and meridians
     """
     Fill = Triangulation3.fromSig("dHKcbcchas")
-    return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
+    return glueKnotExteriors(tri, Fill, _VERBOSE, _USE_BOUNDARY_LOOP)
 
 
 def fill_Trefoil(tri):
@@ -61,7 +83,7 @@ def fill_Trefoil(tri):
     complement swaping longitude and meridians
     """
     Fill = Triangulation3.fromSig("fLHPccdeeeqcieh")
-    return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
+    return glueKnotExteriors(tri, Fill, _VERBOSE, _USE_BOUNDARY_LOOP)
 
 
 def fill_FigEight(tri):
@@ -70,7 +92,7 @@ def fill_FigEight(tri):
     eight knot complement swaping longitude and meridians
     """
     Fill = Triangulation3.fromSig("kfLPfzQQdefghjiijjramkrqudaj")
-    return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
+    return glueKnotExteriors(tri, Fill, _VERBOSE, _USE_BOUNDARY_LOOP)
 
 
 def fill_Mirror(tri):
@@ -78,7 +100,7 @@ def fill_Mirror(tri):
     For tri a knot complement, fill the complement with a copy
     of itself swaping longitude and meridians
     """
-    return glueKnotExteriors(tri,tri,VERBOSE,BOUNDARYLOOP)
+    return glueKnotExteriors(tri, tri, _VERBOSE, _USE_BOUNDARY_LOOP)
 
 
 def fill_Random(tri, name=False):
@@ -96,10 +118,11 @@ def fill_Random(tri, name=False):
     Kreg = Link.fromPD(KPD)
     Fill = knotSigToTri(Kreg.sig())
     if name :
-        return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP),k.name()
+        return ( glueKnotExteriors(tri, Fill, _VERBOSE, _USE_BOUNDARY_LOOP),
+                k.name() )
     else:
         print(k.name())
-        return glueKnotExteriors(tri,Fill,VERBOSE,BOUNDARYLOOP)
+        return glueKnotExteriors(tri, Fill, _VERBOSE, _USE_BOUNDARY_LOOP)
 
 
 def certifyToughness(tri, tough_cap=25, furturHeuristic=False):
@@ -126,7 +149,6 @@ def attemptHardSphere(tri, method, fillfun=None):
     """
     Try to generate a hard sphere from tri with the given method. 
     """
-
     T = Triangulation3(tri)
     if fillfun is None:
         if method == 0:
@@ -149,7 +171,9 @@ def attemptHardSphere(tri, method, fillfun=None):
 
 def attemptHardSphere_multi(sig, method, fillfun=None):
     """
-    Try to generate a hard sphere from a triangulation signature with the given method. 
+    Try to generate a hard sphere from a triangulation signature with the
+    given method. 
+
     Return the signature of the triangulation if successes.
     """
     #Signatures are compatible with multiprocesses
@@ -178,8 +202,8 @@ def attemptHardSphere_multi(sig, method, fillfun=None):
 
 def applyMulti(tri, code, attempts, workers=1, verbose=False):
     """
-    Tries to generate a tough sphere from a given triangulation signature by killing 
-    processes stuck in meridianLongitude() loop.
+    Tries to generate a tough sphere from a given triangulation signature by
+    killing processes stuck in meridianLongitude() loop.
     """
     start = default_timer()
     prev = start
@@ -194,11 +218,13 @@ def applyMulti(tri, code, attempts, workers=1, verbose=False):
         # construction, and check whether this leads to a (potential) hard
         # unknot diagram.
         for _ in range(maxSize):
-            unfinished[total] = pool.apply_async(attemptHardSphere_multi, args = (tri, code, ))
+            unfinished[total] = pool.apply_async(
+                    attemptHardSphere_multi, args = (tri, code) )
             total += 1
         while unfinished:
             while len(unfinished) < maxSize:
-                unfinished[total] = pool.apply_async(attemptHardSphere_multi, args = (tri, code, ))
+                unfinished[total] = pool.apply_async(
+                        attemptHardSphere_multi, args = (tri, code) )
                 total += 1
 
             # Check for new results.
@@ -238,76 +264,77 @@ def applyMulti(tri, code, attempts, workers=1, verbose=False):
 
 
 if __name__ == "__main__":
-    total = int(sys.argv[1])
-    method = str(sys.argv[2])
-    attempts = 5
+    parser = ArgumentParser(description=_DESCRIPTION)
+
+    # Multi option.
+    parser.add_argument(
+            "-m", "--multi", dest="multi", action="store_const",
+            const=True, default=False, help=_MULTI_HELP)
+
+    # Positional arguments.
+    parser.add_argument(
+            "total", metavar="<total>", action="store", type=int,
+            help=_TOTAL_HELP)
+    parser.add_argument(
+            "method", metavar="<method>", action="store", choices=_METHODS,
+            help=_METHOD_HELP)
+    parser.add_argument(
+            "source_file", metavar="<source_file>", action="store",
+            nargs="?", default=None, help=_FILE_HELP)
+    parser.add_argument(
+            "line_number", metavar="<line_number>", action="store", type=int,
+            nargs="?", default=None, help=_LINE_HELP)
+
+    # Run tough 3-sphere generation with requested parameters.
+    args = parser.parse_args()
+    if True:
+        print(args)
+    ATTEMPTS = 5
     workers = 1
-    
-    try:
-        filename = str(sys.argv[3])
-    except IndexError:
-        filename = None
-
-    
-    try:
-        index = int(sys.argv[4])
-    except IndexError:
-        index = None
-        
-    if "multi" in method:
-        MULTI = True
-        method = method.replace("multi_","")
-    else:
-        MULTI = False
-
-    try:
-        code = ["torus","trefoil","eight","mirror","random"].index(method)
-    except ValueError:
-        print("method not recognised try either torus, trefoil, eight, mirror, random. Add multi_ before to avoid being stuck in loops.")
-        exit()
-
-    if filename is not None:
-        Siglist = FileToLists(filename)
-        alea = (index is None)
-        for i in range(total):  
+    lineIndex = args.line_number
+    code = _METHODS.index(args.method)
+    if args.source_file is not None:
+        Siglist = FileToLists(args.source_file)
+        alea = (lineIndex is None)
+        for i in range(args.total):  
             print("Generation of tough sphere", i)
             generated = False
             start = default_timer()
             tries = 0
             while not generated:
                 if alea:
-                    index = random.randint(0,len(Siglist)-1)
-                sig = Siglist[index]
-                if MULTI:
-                    print("Generation {}: trying from {}, number of tries:{} ".format(i, index+1, tries))
+                    lineIndex = random.randint(0, len(Siglist)-1)
+                sig = Siglist[lineIndex]
+                if args.multi:
+                    print("Generation {}: trying from {}, number of tries:{} ".format(i, lineIndex+1, tries))
                     try:
-                        Ssig, processed, aborted = applyMulti(sig, code, attempts , workers)
+                        Ssig, processed, aborted = applyMulti(sig, code, ATTEMPTS , workers)
                     except RuntimeError:
-                        Ssig, processed, aborted = None, attempts, False
+                        Ssig, processed, aborted = None, ATTEMPTS, False
                     tries += processed
                     if Ssig is not None:
                         S = Triangulation3.fromSig(Ssig)
                         end = default_timer()
                         generated = True
-                        recordHardSphere("experiments/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
+                        recordHardSphere("experiments/Output/Sphere/", "_sphere", S, lineIndex, tries, end-start, args.method, end-start)
                         break
                     elif aborted :
-                        with open("experiments/Output/Sphere/fail_sphere","a") as file:
-                            file.write(str(index+1)+" "+method+" "+str(attempts)+"\n")
+                        with open("experiments/Output/Sphere/fail_sphere", "a") as file:
+                            file.write(str(lineIndex+1)+" "+args.method+" "+str(ATTEMPTS)+"\n")
                 else :
                     T = Triangulation3.fromSig(sig)
-                    print("Generation {}: trying from {}, number of tries:{} ".format(i, index+1, tries))
-                    for _ in range(attempts):
+                    print("Generation {}: trying from {}, number of tries:{} ".format(i, lineIndex+1, tries))
+                    for _ in range(ATTEMPTS):
                         tries += 1
                         S = attemptHardSphere(T, code)
                         if S is not None:
                             end = default_timer()
-                            recordHardSphere("experiments/Output/Sphere/","_sphere",S, index, tries, end-start, method, end-start)
+                            recordHardSphere("experiments/Output/Sphere/", "_sphere", S, lineIndex, tries, end-start, args.method, end-start)
                             generated = True
                             break
     else:
         workers = cpu_count() - 1
-        for i in range(total):
+        for i in range(args.total):
             print()
             print("Generation of hard solid sphere", i)
             generated = False
@@ -316,25 +343,25 @@ if __name__ == "__main__":
             tries = 0
     
             while not generated:
-                print("attempd hard unknot diagram")
+                print("attempt hard unknot diagram")
                 names, pd, time, generated, processed, ignored_ = randomHardUnknot(
-                        NUM_SUMMANDS, workers, attempts)
+                        _NUM_SUMMANDS, workers, ATTEMPTS)
                 
-                recordHardDiagram("experiments/Output/Unknot/","_unknot",pd, processed, time, generated, names)
-                index = FileSize("experiments/Output/Unknot/data_unknot")-1 
+                recordHardDiagram("experiments/Output/Unknot/", "_unknot", pd, processed, time, generated, names)
+                lineIndex = FileSize("experiments/Output/Unknot/data_unknot")-1 
                 Tor = attemptHardComplement(Link.fromPD(pd).knotSig())
                 while Tor is None:
                     Tor = attemptHardComplement(Link.fromPD(pd).knotSig())
                 end = default_timer()
-                recordHardTorus("experiments/Output/Torus/","_torus",Tor, index, tries, end-start-time, "from_scratch", end-start)
+                recordHardTorus("experiments/Output/Torus/", "_torus", Tor, lineIndex, tries, end-start-time, "from_scratch", end-start)
                 time = start-end
-                index = FileSize("experiments/Output/Torus/data_torus")-1 
-                for _ in range(10*attempts):
+                lineIndex = FileSize("experiments/Output/Torus/data_torus")-1 
+                for _ in range(10*ATTEMPTS):
                     tries += 1
                     S = attemptHardSphere(Tor, code)
                     if S is not None:
                         end = default_timer()
-                        recordHardSphere("experiments/Output/Sphere/","_sphere",S, index, tries, end-start-time, method+"_from_scratch", end-start)
+                        recordHardSphere("experiments/Output/Sphere/", "_sphere", S, lineIndex, tries, end-start-time, args.method+"_from_scratch", end-start)
                         generated = True
                         break
     
