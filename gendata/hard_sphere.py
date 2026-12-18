@@ -58,6 +58,7 @@ _LINE_HELP = "The (zero-based) line number of the <source_file> from " +\
         "which to read the knot/link signature of a hard unknot diagram. " +\
         "If no <line_number> is provided, this program chooses the line " +\
         "number randomly"
+_ATTEMPT_MESSAGE = "Generation {}: trying from {}, number of tries: {}"
 
 
 def fill_LayeredTorus(tri):
@@ -292,9 +293,10 @@ if __name__ == "__main__":
                     lineIndex = random.randint(0, len(Siglist)-1)
                 sig = Siglist[lineIndex]
                 if args.multi:
-                    print("Generation {}: trying from {}, number of tries:{} ".format(i, lineIndex+1, tries))
+                    print(_ATTEMPT_MESSAGE.format(i, lineIndex + 1, tries))
                     try:
-                        Ssig, processed, aborted = applyMulti(sig, args.method, ATTEMPTS, workers)
+                        Ssig, processed, aborted = applyMulti(
+                                sig, args.method, ATTEMPTS, workers)
                     except RuntimeError:
                         Ssig, processed, aborted = None, ATTEMPTS, False
                     tries += processed
@@ -302,20 +304,29 @@ if __name__ == "__main__":
                         S = Triangulation3.fromSig(Ssig)
                         end = default_timer()
                         generated = True
-                        recordHardSphere("experiments/Output/Sphere/", "_sphere", S, lineIndex, tries, end-start, args.method, end-start)
+                        recordHardSphere(
+                                "experiments/Output/Sphere/", "_sphere",
+                                S, lineIndex, tries, end-start, args.method,
+                                end-start)
                         break
                     elif aborted :
-                        with open("experiments/Output/Sphere/fail_sphere", "a") as file:
-                            file.write(str(lineIndex+1)+" "+args.method+" "+str(ATTEMPTS)+"\n")
+                        with open("experiments/Output/Sphere/fail_sphere",
+                                  "a") as file:
+                            file.write(
+                                    str(lineIndex+1)+" "+args.method+" "+
+                                    str(ATTEMPTS)+"\n")
                 else :
                     T = Triangulation3.fromSig(sig)
-                    print("Generation {}: trying from {}, number of tries:{} ".format(i, lineIndex+1, tries))
+                    print(_ATTEMPT_MESSAGE.format(i, lineIndex + 1, tries))
                     for _ in range(ATTEMPTS):
                         tries += 1
                         S = attemptHardSphere(T, args.method)
                         if S is not None:
                             end = default_timer()
-                            recordHardSphere("experiments/Output/Sphere/", "_sphere", S, lineIndex, tries, end-start, args.method, end-start)
+                            recordHardSphere(
+                                    "experiments/Output/Sphere/", "_sphere",
+                                    S, lineIndex, tries, end-start,
+                                    args.method, end-start)
                             generated = True
                             break
     else:
@@ -330,24 +341,34 @@ if __name__ == "__main__":
     
             while not generated:
                 print("attempt hard unknot diagram")
-                names, pd, time, generated, processed, ignored_ = randomHardUnknot(
-                        _NUM_SUMMANDS, workers, ATTEMPTS)
+                names, pd, time, generated, processed, ignored_ =\
+                        randomHardUnknot(_NUM_SUMMANDS, workers, ATTEMPTS)
                 
-                recordHardDiagram("experiments/Output/Unknot/", "_unknot", pd, processed, time, generated, names)
-                lineIndex = FileSize("experiments/Output/Unknot/data_unknot")-1 
+                recordHardDiagram(
+                        "experiments/Output/Unknot/", "_unknot",
+                        pd, processed, time, generated, names)
+                lineIndex =\
+                        FileSize("experiments/Output/Unknot/data_unknot") - 1
                 Tor = attemptHardComplement(Link.fromPD(pd).knotSig())
                 while Tor is None:
                     Tor = attemptHardComplement(Link.fromPD(pd).knotSig())
                 end = default_timer()
-                recordHardTorus("experiments/Output/Torus/", "_torus", Tor, lineIndex, tries, end-start-time, "from_scratch", end-start)
+                recordHardTorus(
+                        "experiments/Output/Torus/", "_torus",
+                        Tor, lineIndex, tries, end-start-time,
+                        "from_scratch", end-start)
                 time = start-end
-                lineIndex = FileSize("experiments/Output/Torus/data_torus")-1 
+                lineIndex =\
+                        FileSize("experiments/Output/Torus/data_torus") - 1
                 for _ in range(10*ATTEMPTS):
                     tries += 1
                     S = attemptHardSphere(Tor, args.method)
                     if S is not None:
                         end = default_timer()
-                        recordHardSphere("experiments/Output/Sphere/", "_sphere", S, lineIndex, tries, end-start-time, args.method+"_from_scratch", end-start)
+                        recordHardSphere(
+                                "experiments/Output/Sphere/", "_sphere",
+                                S, lineIndex, tries, end-start-time,
+                                args.method+"_from_scratch", end-start)
                         generated = True
                         break
     
