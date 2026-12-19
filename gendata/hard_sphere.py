@@ -371,5 +371,4 @@ if __name__ == "__main__":
                                 args.method+"_from_scratch", end-start)
                         generated = True
                         break
-    
     print()

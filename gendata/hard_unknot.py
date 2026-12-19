@@ -1,19 +1,19 @@
 """
-Usage:
---- hard_unknot.py <total> <attempts>
---- hard_unknot.py <total> <attempts> <workers>
+Generate hard diagrams of the unknot, and record the data in
+experiments/Output/Unknot/
 
-Try to generate total hard diagram of the unknot by randomly composing prime
-knots using the Knob and Bites construction on <workers> parallel threads with
-<attempts> simplification attempts; if <workers> is omitted, then this script
-will default to using `os.cpu_count() - 1`. Write the PD codes in a file, the
-names of the knots, signature, and other data in other files of experiments/Output/Unknot/
+From the top-level directory `../`, run
+```
+regina-python gendata/hard_unknot.py --help
+```
+to display a help message which explains how to use this script.
 """
+from argparse import ArgumentParser
 from os import cpu_count
-import sys
 
 # Make sure this script can find local modules.
 from pathlib import Path
+import sys
 try:
     PARENT_DIR = str(Path(__file__).resolve().parents[1])
 except NameError:
@@ -25,23 +25,42 @@ from aux.fileman import recordHardDiagram
 from genrand.unknot import randomHardUnknot
 
 
-if __name__ == "__main__":
-    total = int(sys.argv[1])
-    attempts = int(sys.argv[2])
-    try:
-        workers = int(sys.argv[3] )
-    except IndexError:
-        workers = cpu_count() - 1
-    print( "{} workers.".format(workers) )
-    print()
+_DESCRIPTION = "Try to generate hard diagrams of the unknot by randomly " +\
+        "composing prime knots using the knob-and-bite construction, and " +\
+        "record the data in experiments/Output/Unknot/"
+_TOTAL_HELP = "The total number of hard unknot diagrams to generate"
+_ATTEMPTS_HELP = "The number of simplification attempts to use to check " +\
+        "whether a candidate diagram is hard"
+_WORKERS_HELP = "The number of parallel worker processes to use to " +\
+        "generate and check candidate diagrams. If this optional " +\
+        "argument is omitted, then the program defaults to using " +\
+        "`os.cpu_count() - 1` workers"
 
-    for i in range(total):
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=_DESCRIPTION)
+
+    # Positional arguments.
+    parser.add_argument(
+            "total", metavar="<total>", action="store", type=int,
+            help=_TOTAL_HELP )
+    parser.add_argument(
+            "attempts", metavar="<attempts>", action="store", type=int,
+            help=_ATTEMPTS_HELP )
+    parser.add_argument(
+            "workers", metavar="<workers>", action="store", type=int,
+            nargs="?", default=cpu_count() - 1,
+            help=_WORKERS_HELP )
+
+    # Run hard unknot generation with requested parameters.
+    args = parser.parse_args()
+    print( "{} workers.".format(args.workers) )
+    print()
+    for i in range(args.total):
         print()
         print("Generation of unknot", i)
-        print()
         names, pd, temps, tot, processed, ignored_ = randomHardUnknot(
-                workers, attempts)
+                args.workers, args.attempts)
         recordHardDiagram("experiments/Output/Unknot/", "_unknot",
                           pd, processed, temps, tot, names)
-    print()
     print()
