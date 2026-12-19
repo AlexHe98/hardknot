@@ -8,7 +8,7 @@ This directory implements the following modules:
     ```
     make group
     ```
-    from within this directory by running
+    from within this directory.
 
 - meridian\
     Uses GAP to assist with finding the meridian and longitude of a knot
@@ -17,7 +17,7 @@ This directory implements the following modules:
     ```
     make meridian
     ```
-    from within this directory by running
+    from within this directory.
 
 - randomise\
     Uses the same heuristic as updown (see below) to find a new triangulation
@@ -29,7 +29,7 @@ This directory implements the following modules:
     ```
     make randomise
     ```
-    from within this directory by running
+    from within this directory.
 
 - updown\
     Uses a new heuristic for attempting to simplify hard 3-manifold
@@ -39,4 +39,14 @@ This directory implements the following modules:
     ```
     make updown
     ```
-    from within this directory by running
+    from within this directory.
+
+You can also build all of the above modules at once by running either
+```
+make all
+```
+or simply
+```
+make
+```
+from within this directory.
