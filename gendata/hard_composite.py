@@ -30,6 +30,13 @@ _DESCRIPTION = "Try to generate hard diagrams of composite knots by " +\
         "randomly composing prime knots using the folding braid  " +\
         "construction, and record the data in " +\
         "experiments/Output/Composite/"
+_TOTAL_HELP = "The total number of hard composite knot diagrams to generate"
+_ATTEMPTS_HELP = "The number of simplification attempts to use to check " +\
+        "whether a candidate diagram is hard"
+_WORKERS_HELP = "The number of parallel worker processes to use to " +\
+        "generate and check candidate diagrams. If this optional " +\
+        "argument is omitted, then the program defaults to using " +\
+        "`os.cpu_count() - 1` workers"
 
 
 if __name__ == "__main__":
@@ -38,19 +45,14 @@ if __name__ == "__main__":
     # Positional arguments.
     parser.add_argument(
             "total", metavar="<total>", action="store", type=int,
-            help="The total number of hard composite knot diagrams to " +\
-                    "generate" )
+            help=_TOTAL_HELP )
     parser.add_argument(
             "attempts", metavar="<attempts>", action="store", type=int,
-            help="The number of simplification attempts to use to check " +\
-                    "whether a candidate diagram is hard" )
+            help=_ATTEMPTS_HELP )
     parser.add_argument(
             "workers", metavar="<workers>", action="store", type=int,
             nargs="?", default=cpu_count() - 1,
-            help="The number of parallel worker processes to use to " +\
-                    "generate and check candidate diagrams. If this " +\
-                    "optional argument is omitted, then the program " +\
-                    "defaults to using os.cpu_count() - 1 workers")
+            help=_WORKERS_HELP )
 
     # Run hard composite knot generation with requested parameters.
     args = parser.parse_args()
