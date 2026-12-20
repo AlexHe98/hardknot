@@ -3,7 +3,7 @@ Compose knot diagrams using a non-standard construction that overlays the
 knots on top of each other.
 """
 import snappy
-from aux.braid import braidWidth
+from ancil.braid import braidWidth
 from impl.pd import PDBuilder
 
 

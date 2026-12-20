@@ -6,7 +6,7 @@ from sys import argv, stdout
 from timeit import default_timer
 from regina import *
 import snappy
-from aux.braid import braidWidth, doubleBraid
+from ancil.braid import braidWidth, doubleBraid
 from impl.overlay import overlayBraids
 from impl.pd import PDBuilder
 from simplify import simplifyLevel

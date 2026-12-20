@@ -21,7 +21,7 @@ except NameError:
 else:
     if PARENT_DIR not in sys.path:
         sys.path.insert(0, PARENT_DIR)
-from aux.fileman import recordHardDiagram
+from ancil.fileman import recordHardDiagram
 from genrand.unknot import randomHardUnknot
 
 

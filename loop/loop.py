@@ -4,8 +4,8 @@ Embedded loops in a 3-manifold triangulation, which play two main roles:
 --> Boundary loops on triangulations with real boundary.
 """
 from regina import *
-from loop.aux.looperror import NotLoop, BoundsDisc
-from loop.aux.edgeemb import edgesFromEmbeddings, edgeOrientationFromEmbedding
+from loop.ancil.looperror import NotLoop, BoundsDisc
+from loop.ancil.edgeemb import edgesFromEmbeddings, edgeOrientationFromEmbedding
 from loop.segment import OrientedSegment
 from loop.chord import NormalChord
 

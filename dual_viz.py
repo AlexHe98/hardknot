@@ -7,7 +7,7 @@ display a help message which explains how to use this script.
 from argparse import ArgumentParser
 import subprocess
 from regina import *
-from aux.fileman import get_line
+from ancil.fileman import get_line
 from experiments.analyse import OBJECT_TYPE_FOLDER_NAME
 
 

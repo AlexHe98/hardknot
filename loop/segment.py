@@ -3,7 +3,7 @@ Oriented segments resulting from splitting edges along normal surfaces.
 """
 from enum import Enum, auto
 from regina import *
-from loop.aux.quad import tetHasQuads, tetQuads
+from loop.ancil.quad import tetHasQuads, tetQuads
 
 
 class OrientedSegment:

@@ -5,7 +5,7 @@ Most users should not need to access this script directly. Instead, the best
 way to query our data is to use ../info_data.py
 """
 from math import sqrt
-from aux.fileman import get_line, get_lines
+from ancil.fileman import get_line, get_lines
 
 
 # Maps object types to the names of the subfolders of experiments/Output

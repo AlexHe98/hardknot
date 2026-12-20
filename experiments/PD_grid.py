@@ -19,7 +19,7 @@ except NameError:
 else:
     if PARENT_DIR not in sys.path:
         sys.path.insert(0, PARENT_DIR)
-from aux.fileman import sequenceToFile, PDFileToLists, iteratePDFile
+from ancil.fileman import sequenceToFile, PDFileToLists, iteratePDFile
 from grid.diagram2grid import formatGridDiagram, gridDiagramCoordinates
 
 

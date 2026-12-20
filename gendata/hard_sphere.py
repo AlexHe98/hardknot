@@ -26,8 +26,8 @@ except NameError:
 else:
     if PARENT_DIR not in sys.path:
         sys.path.insert(0, PARENT_DIR)
-from aux.fileman import FileSize, FileToLists, knotSigToTri
-from aux.fileman import recordHardDiagram, recordHardSphere, recordHardTorus
+from ancil.fileman import FileSize, FileToLists, knotSigToTri
+from ancil.fileman import recordHardDiagram, recordHardSphere, recordHardTorus
 from gendata.hard_torus import attemptHardComplement
 from genrand.unknot import randomHardUnknot
 from glueknots import glueKnotExteriors

@@ -6,9 +6,9 @@ triangulation, while preserving the topological embedding of the loops.
 """
 from regina import *
 from loop.loop import EmbeddedLoop, IdealLoop, BoundaryLoop
-from loop.aux.looperror import BoundsDisc
-from loop.aux.edgeemb import embeddingsFromEdgeIndices
-from loop.aux.surface import SurfaceType, hasOnlyNonTrivialBoundaryCurves
+from loop.ancil.looperror import BoundsDisc
+from loop.ancil.edgeemb import embeddingsFromEdgeIndices
+from loop.ancil.surface import SurfaceType, hasOnlyNonTrivialBoundaryCurves
 from loop.retriangulate.moves import twoThree, threeTwo, twoZero, twoOne, fourFour
 from loop.retriangulate.insert import snapEdge, layerOn
 from loop.retriangulate.edgelabel import EdgeLabelling

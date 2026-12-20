@@ -2,7 +2,7 @@
 Construct candidate hard unknot diagrams using a scheme with 4 parallel sets
 of strands.
 """
-from aux.braid import braidWidth, quadBraid
+from ancil.braid import braidWidth, quadBraid
 from impl.overlay import overlayBraids
 from impl.pd import PDBuilder
 
